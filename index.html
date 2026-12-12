@@ -8,6 +8,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Homologous Month Series</title>
+  <script src="https://google.com" async defer></script>
   <style>
     :root{
       --bg:#0b1020;--card:#141b31;--txt:#eef2ff;--muted:#9aa4c7;
@@ -50,6 +51,13 @@
     </section>
 
     <section class="card">
+      <div class="row" style="margin-bottom:10px; justify-content:space-between">
+        <span id="syncStatus" class="muted">Not signed in</span>
+        <div class="row">
+          <button id="loginBtn">Sign in with Google</button>
+          <button id="logoutBtn" style="display:none">Sign out</button>
+        </div>
+      </div>
       <h2>Add period entry</h2>
       <div class="row">
         <label>Start month
@@ -77,14 +85,25 @@
 
       <h2 style="margin-top:12px">Entries (selected year)</h2>
       <div id="entries" class="entries"></div>
-      <p class="muted">Stored only in this browser (localStorage).</p>
+      <p class="muted">Stored privately in your Google Drive app folder.</p>
     </section>
   </div>
 
   <script>
     const MONTHS = ["Monober","Diober","Triober","Tetrober","Pentober","Hexober","September","October","November","December","Undecember","Duodecember","Tredecember"];
     const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-    const KEY = "hms-period-tracker-v1";
+
+    const CLIENT_ID = "498225518385-2t52eks1pbgh8u1ksqi6h6alc1t7irq0.apps.googleusercontent.com";
+    const DRIVE_SCOPE = "https://googleapis.com";
+    const DRIVE_FILE = "hms-periods.json";
+    
+    let accessToken = null;
+    let driveFileId = null;
+    let tokenClient = null;
+    
+    const syncStatus = q("syncStatus");
+    const loginBtn = q("loginBtn");
+    const logoutBtn = q("logoutBtn");
 
     const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [] };
 
@@ -92,6 +111,120 @@
       prev: q("prev"), next: q("next"), label: q("label"), cal: q("calendar"),
       yearInput: q("yearInput"), jump: q("jump"), sm: q("sm"), em: q("em"),
       sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll")
+    };
+    
+    function setStatus(msg) {
+      syncStatus.textContent = msg;
+    }
+    
+    async function driveFetch(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error(`Drive API error: ${res.status}`);
+      return res;
+    }
+    
+    async function loadFromDrive() {
+      setStatus("Syncing with Google Drive...");
+      const qParams = encodeURIComponent(`name='${DRIVE_FILE}' and trashed=false`);
+      const listRes = await driveFetch(
+        `https://googleapis.com{qParams}&fields=files(id,name)`
+      );
+      const { files } = await listRes.json();
+    
+      if (files && files.length > 0) {
+        driveFileId = files[0].id;
+        const fileRes = await driveFetch(
+          `https://googleapis.com{driveFileId}?alt=media`
+        );
+        state.entries = await fileRes.json();
+      } else {
+        state.entries = [];
+        await persistToDrive();
+      }
+    
+      renderCalendar();
+      renderEntries();
+      setStatus("Synced with Google Drive ✓");
+    }
+    
+    async function persistToDrive() {
+      if (!accessToken) {
+        alert("Please sign in with Google first to save entries.");
+        return;
+      }
+      setStatus("Saving to Google Drive...");
+      const body = JSON.stringify(state.entries);
+    
+      if (driveFileId) {
+        await driveFetch(
+          `https://googleapis.com{driveFileId}?uploadType=media`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body
+          }
+        );
+      } else {
+        const boundary = "hms_boundary_13";
+        const metadata = JSON.stringify({ name: DRIVE_FILE, parents: ["appDataFolder"] });
+        const multipartBody =
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n` +
+          `--${boundary}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${boundary}--`;
+    
+        const createRes = await driveFetch(
+          "https://googleapis.com",
+          {
+            method: "POST",
+            headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+            body: multipartBody
+          }
+        );
+        const created = await createRes.json();
+        driveFileId = created.id;
+      }
+    
+      setStatus("Synced with Google Drive ✓");
+    }
+    
+    function initGoogleAuth() {
+      if (!window.google || !google.accounts) return;
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: async (resp) => {
+          if (resp.error) {
+            setStatus("Sign-in failed");
+            return;
+          }
+          accessToken = resp.access_token;
+          loginBtn.style.display = "none";
+          logoutBtn.style.display = "inline-block";
+          await loadFromDrive();
+        }
+      });
+    }
+    
+    loginBtn.onclick = () => {
+      if (!tokenClient) initGoogleAuth();
+      tokenClient.requestAccessToken({ prompt: "" });
+    };
+    
+    logoutBtn.onclick = () => {
+      if (accessToken) google.accounts.oauth2.revoke(accessToken);
+      accessToken = null;
+      driveFileId = null;
+      state.entries = [];
+      loginBtn.style.display = "inline-block";
+      logoutBtn.style.display = "none";
+      setStatus("Signed out");
+      renderCalendar();
+      renderEntries();
     };
     function q(id){ return document.getElementById(id); }
 
@@ -108,11 +241,6 @@
       const jan1 = new Date(y,0,1);
       return Math.floor((t-jan1)/86400000)+1;
     }
-
-    function load(){
-      try { state.entries = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { state.entries = []; }
-    }
-    function persist(){ localStorage.setItem(KEY, JSON.stringify(state.entries)); }
 
     function monthOptions(){
       const opts = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
@@ -173,11 +301,11 @@
         const b = t.inter ? `Intercalary ${t.d}` : `${MONTHS[t.m]} ${t.d}`;
         return `<div class="entry"><strong>${a} → ${b}</strong><div class="muted">Day ${e.start}–${e.end}</div>${e.notes?`<div>${escapeHtml(e.notes)}</div>`:""}<div style="margin-top:6px"><button data-del="${idx}">Delete</button></div></div>`;
       }).join("");
-      el.entries.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
-        const viewList = state.entries.filter(e=>e.year===state.year).sort((a,b)=>a.start-b.start);
+      el.entries.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+        const viewList = state.entries.filter(e => e.year === state.year).sort((a, b) => a.start - b.start);
         const victim = viewList[Number(b.dataset.del)];
-        state.entries = state.entries.filter(e=>!(e.year===victim.year && e.start===victim.start && e.end===victim.end && e.notes===victim.notes));
-        persist(); renderCalendar(); renderEntries();
+        state.entries = state.entries.filter(e => !(e.year === victim.year && e.start === victim.start && e.end === victim.end && e.notes === victim.notes));
+        await persistToDrive(); renderCalendar(); renderEntries();
       });
     }
 
@@ -214,19 +342,19 @@
       state.year = y; renderCalendar(); renderEntries();
     };
 
-    el.save.onclick = ()=>{
+    el.save.onclick = async () => {
       const m1 = Number(el.sm.value), d1 = Number(el.sd.value), m2 = Number(el.em.value), d2 = Number(el.ed.value);
-      if(d1<1||d1>28||d2<1||d2>28) return alert("Days must be 1..28.");
-      let start = toOrdinal(m1,d1), end = toOrdinal(m2,d2);
-      if(start > end) [start,end] = [end,start];
-      if(end > maxOrdinal(state.year)) return alert("Range exceeds this year's day count.");
+      if (d1 < 1 || d1 > 28 || d2 < 1 || d2 > 28) return alert("Days must be 1..28.");
+      let start = toOrdinal(m1, d1), end = toOrdinal(m2, d2);
+      if (start > end) [start, end] = [end, start];
+      if (end > maxOrdinal(state.year)) return alert("Range exceeds this year's day count.");
       state.entries.push({ year: state.year, start, end, notes: el.notes.value.trim() });
-      persist(); renderCalendar(); renderEntries(); el.notes.value="";
+      await persistToDrive(); renderCalendar(); renderEntries(); el.notes.value = "";
     };
 
-    el.clearAll.onclick = ()=>{
-      if(!confirm("Delete all entries for all years?")) return;
-      state.entries = []; persist(); renderCalendar(); renderEntries();
+    el.clearAll.onclick = async () => {
+      if (!confirm("Delete all entries for all years?")) return;
+      state.entries = []; await persistToDrive(); renderCalendar(); renderEntries();
     };
 
     const todayOrd = todayOrdinalInYear(state.year);
@@ -235,7 +363,6 @@
       state.monthIndex = todayInfo.inter ? 13 : todayInfo.m;
     }
     
-    load();
     monthOptions();
 
     if (todayOrd) {
