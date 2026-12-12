@@ -1,8 +1,7 @@
-# [The Homologous Month Series](https://www.quantumchemist.de/The-Homologous-Month-Series/)
-The homologous series of months:
 ![HTML/JS](https://img.shields.io/badge/HTML%2FJS-Frontend-E34F26?style=flat-square&logo=html5&logoColor=white) ![PWA](https://img.shields.io/badge/PWA-Enabled-5A0FC8?style=flat-square&logo=pwa&logoColor=white) ![Google Drive API](https://img.shields.io/badge/Google%20Drive%20API-Integrated-4285F4?style=flat-square&logo=google-drive&logoColor=white)
 
-
+# [The Homologous Month Series](https://www.quantumchemist.de/The-Homologous-Month-Series/)
+The homologous series of months:
 
 | Month | Language | Cardinal Prefix | Name | Abbreviation |
 | :--- | :--- | :--- | :--- | :--- |
