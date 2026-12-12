@@ -34,3 +34,5 @@ Day 365/366: Intercalary days
 ### Terms of Service
 * **As-Is Personal Tool:** This application is provided free of charge "as is", without warranties of any kind.
 * **Not Medical Advice:** This calendar and cycle tracker is intended purely for personal organization and informational purposes and does not constitute medical advice or contraception guidance.
+
+`Copyright (c) 2026 Christina Ertural – All Rights Reserved`
