@@ -183,8 +183,31 @@
 
     function escapeHtml(s){ return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
 
-    el.prev.onclick = ()=>{ state.monthIndex = (state.monthIndex+13)%14; renderCalendar(); };
-    el.next.onclick = ()=>{ state.monthIndex = (state.monthIndex+1)%14; renderCalendar(); };
+ //   el.prev.onclick = ()=>{ state.monthIndex = (state.monthIndex+13)%14; renderCalendar(); };
+ //   el.next.onclick = ()=>{ state.monthIndex = (state.monthIndex+1)%14; renderCalendar(); };
+    el.prev.onclick = () => {
+      if (state.monthIndex === 0) {
+        state.year = Math.max(1, state.year - 1);
+        state.monthIndex = 13;
+        el.yearInput.value = String(state.year);
+        renderEntries();
+      } else {
+        state.monthIndex -= 1;
+      }
+      renderCalendar();
+    };
+    
+    el.next.onclick = () => {
+      if (state.monthIndex === 13) {
+        state.year += 1;
+        state.monthIndex = 0;
+        el.yearInput.value = String(state.year);
+        renderEntries();
+      } else {
+        state.monthIndex += 1;
+      }
+      renderCalendar();
+    };
     el.jump.onclick = ()=>{
       const y = Number(el.yearInput.value);
       if(!Number.isInteger(y) || y<1) return;
