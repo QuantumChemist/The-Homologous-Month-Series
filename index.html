@@ -97,9 +97,10 @@
     const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
     const CLIENT_ID = "498225518385-2t52eks1pbgh8u1ksqi6h6alc1t7irq0.apps.googleusercontent.com";
-    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata openid email";
     const DRIVE_FILE = "hms-periods.json";
     const REMEMBER_SIGNIN_KEY = "hms-remember-signin";
+    const LOGIN_HINT_KEY = "hms-login-hint";
     
     let accessToken = null;
     let driveFileId = null;
@@ -130,6 +131,29 @@
 
     function wantsRememberSignin() {
       return localStorage.getItem(REMEMBER_SIGNIN_KEY) === "1";
+    }
+
+    function getLoginHint() {
+      return localStorage.getItem(LOGIN_HINT_KEY) || "";
+    }
+
+    function setLoginHint(email) {
+      const normalized = (email || "").trim();
+      if (normalized) localStorage.setItem(LOGIN_HINT_KEY, normalized);
+    }
+
+    async function persistLoginHintFromGoogle() {
+      if (!accessToken) return;
+      try {
+        const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        if (!res.ok) return;
+        const info = await res.json();
+        if (info && info.email) setLoginHint(info.email);
+      } catch (err) {
+        console.warn("Could not persist login hint", err);
+      }
     }
     
     async function driveFetch(url, options = {}) {
@@ -224,6 +248,7 @@
           accessToken = resp.access_token;
           loginBtn.style.display = "none";
           logoutBtn.style.display = "inline-block";
+          await persistLoginHintFromGoogle();
           await loadFromDrive();
         }
       });
@@ -236,7 +261,10 @@
         setStatus("Google Auth not ready");
         return;
       }
-      tokenClient.requestAccessToken({ prompt: promptMode });
+      const request = { prompt: promptMode };
+      const hint = getLoginHint();
+      if (hint) request.login_hint = hint;
+      tokenClient.requestAccessToken(request);
     }
 
     function trySilentRestore(attempt = 0) {
