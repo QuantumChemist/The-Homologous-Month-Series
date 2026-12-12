@@ -100,6 +100,7 @@
     let accessToken = null;
     let driveFileId = null;
     let tokenClient = null;
+    let authPromptMode = "consent";
     
     const syncStatus = q("syncStatus");
     const loginBtn = q("loginBtn");
@@ -199,7 +200,11 @@
         scope: DRIVE_SCOPE,
         callback: async (resp) => {
           if (resp.error) {
-            setStatus("Sign-in failed");
+            if (authPromptMode === "") {
+              setStatus("Not signed in");
+              return;
+            }
+            setStatus(`Sign-in failed: ${resp.error}`);
             return;
           }
           accessToken = resp.access_token;
@@ -209,10 +214,29 @@
         }
       });
     }
+
+    function requestGoogleToken(promptMode) {
+      authPromptMode = promptMode;
+      if (!tokenClient) initGoogleAuth();
+      if (!tokenClient) {
+        setStatus("Google Auth not ready");
+        return;
+      }
+      tokenClient.requestAccessToken({ prompt: promptMode });
+    }
+
+    function trySilentRestore(attempt = 0) {
+      if (window.google && google.accounts && google.accounts.oauth2) {
+        requestGoogleToken("");
+        return;
+      }
+      if (attempt < 20) {
+        setTimeout(() => trySilentRestore(attempt + 1), 150);
+      }
+    }
     
     loginBtn.onclick = () => {
-      if (!tokenClient) initGoogleAuth();
-      tokenClient.requestAccessToken({ prompt: "consent" });
+      requestGoogleToken("consent");
     };
     
     logoutBtn.onclick = () => {
@@ -380,6 +404,7 @@
     el.yearInput.value = String(state.year);
     renderCalendar();
     renderEntries();
+    trySilentRestore();
   </script>
   <script>
   if ("serviceWorker" in navigator) {
