@@ -237,6 +237,19 @@
     
     load();
     monthOptions();
+
+    if (todayOrd) {
+      const startInfo = fromOrdinal(todayOrd);
+      el.sm.value = String(Math.min(startInfo.inter ? 12 : startInfo.m, 12));
+      el.sd.value = String(startInfo.inter ? 28 : startInfo.d);
+    
+      // +4 ergibt eine 5-Tage-Periode (z. B. Tag 10 bis 14), +5 genau 5 Tage später
+      const endOrd = Math.min(todayOrd + 4, 364);
+      const endInfo = fromOrdinal(endOrd);
+      el.em.value = String(endInfo.m);
+      el.ed.value = String(endInfo.d);
+    }
+    
     el.yearInput.value = String(state.year);
     renderCalendar();
     renderEntries();
