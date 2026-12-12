@@ -8,7 +8,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Homologous Month Series</title>
-  <script src="https://google.com" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root{
       --bg:#0b1020;--card:#141b31;--txt:#eef2ff;--muted:#9aa4c7;
@@ -94,7 +94,7 @@
     const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
     const CLIENT_ID = "498225518385-2t52eks1pbgh8u1ksqi6h6alc1t7irq0.apps.googleusercontent.com";
-    const DRIVE_SCOPE = "https://googleapis.com";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
     const DRIVE_FILE = "hms-periods.json";
     
     let accessToken = null;
@@ -131,16 +131,16 @@
     
     async function loadFromDrive() {
       setStatus("Syncing with Google Drive...");
-      const qParams = encodeURIComponent(`name='${DRIVE_FILE}' and trashed=false`);
+      const qParams = encodeURIComponent(`name='${DRIVE_FILE}' and trashed=false and 'appDataFolder' in parents`);
       const listRes = await driveFetch(
-        `https://googleapis.com{qParams}&fields=files(id,name)`
+        `https://www.googleapis.com/drive/v3/files?q=${qParams}&spaces=appDataFolder&fields=files(id,name)`
       );
       const { files } = await listRes.json();
     
       if (files && files.length > 0) {
         driveFileId = files[0].id;
         const fileRes = await driveFetch(
-          `https://googleapis.com{driveFileId}?alt=media`
+          `https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`
         );
         state.entries = await fileRes.json();
       } else {
@@ -163,7 +163,7 @@
     
       if (driveFileId) {
         await driveFetch(
-          `https://googleapis.com{driveFileId}?uploadType=media`,
+          `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,
           {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -178,7 +178,7 @@
           `--${boundary}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${boundary}--`;
     
         const createRes = await driveFetch(
-          "https://googleapis.com",
+          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
           {
             method: "POST",
             headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
@@ -212,7 +212,7 @@
     
     loginBtn.onclick = () => {
       if (!tokenClient) initGoogleAuth();
-      tokenClient.requestAccessToken({ prompt: "" });
+      tokenClient.requestAccessToken({ prompt: "consent" });
     };
     
     logoutBtn.onclick = () => {
