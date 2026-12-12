@@ -139,7 +139,11 @@
 
     function setLoginHint(email) {
       const normalized = (email || "").trim();
-      if (normalized) localStorage.setItem(LOGIN_HINT_KEY, normalized);
+      if (normalized) {
+        localStorage.setItem(LOGIN_HINT_KEY, normalized);
+      } else {
+        localStorage.removeItem(LOGIN_HINT_KEY);
+      }
     }
 
     async function persistLoginHintFromGoogle() {
@@ -262,8 +266,10 @@
         return;
       }
       const request = { prompt: promptMode };
-      const hint = getLoginHint();
-      if (hint) request.login_hint = hint;
+      if (promptMode === "") {
+        const hint = getLoginHint();
+        if (hint) request.login_hint = hint;
+      }
       tokenClient.requestAccessToken(request);
     }
 
@@ -283,7 +289,7 @@
 
     loginBtn.onclick = () => {
       setRememberSignin(rememberMe.checked);
-      requestGoogleToken("consent");
+      requestGoogleToken("select_account consent");
     };
     
     logoutBtn.onclick = () => {
@@ -292,6 +298,7 @@
       driveFileId = null;
       state.entries = [];
       setRememberSignin(false);
+      setLoginHint("");
       loginBtn.style.display = "inline-block";
       logoutBtn.style.display = "none";
       setStatus("Signed out");
