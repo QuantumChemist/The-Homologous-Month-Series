@@ -205,6 +205,12 @@
       state.entries = []; persist(); renderCalendar(); renderEntries();
     };
 
+    const todayOrd = todayOrdinalInYear(state.year);
+    if (todayOrd) {
+      const todayInfo = fromOrdinal(todayOrd);
+      state.monthIndex = todayInfo.inter ? 13 : todayInfo.m;
+    }
+    
     load();
     monthOptions();
     el.yearInput.value = String(state.year);
