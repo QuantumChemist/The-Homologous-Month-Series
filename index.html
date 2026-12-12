@@ -249,6 +249,10 @@
       }
     }
     
+    rememberMe.onchange = () => {
+      setRememberSignin(rememberMe.checked);
+    };
+
     loginBtn.onclick = () => {
       setRememberSignin(rememberMe.checked);
       requestGoogleToken("consent");
