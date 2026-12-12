@@ -54,6 +54,9 @@
       <div class="row" style="margin-bottom:10px; justify-content:space-between">
         <span id="syncStatus" class="muted">Not signed in</span>
         <div class="row">
+          <label class="muted" style="display:flex;align-items:center;gap:6px;">
+            <input id="rememberMe" type="checkbox" /> Stay signed in
+          </label>
           <button id="loginBtn">Sign in with Google</button>
           <button id="logoutBtn" style="display:none">Sign out</button>
         </div>
@@ -96,6 +99,7 @@
     const CLIENT_ID = "498225518385-2t52eks1pbgh8u1ksqi6h6alc1t7irq0.apps.googleusercontent.com";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
     const DRIVE_FILE = "hms-periods.json";
+    const REMEMBER_SIGNIN_KEY = "hms-remember-signin";
     
     let accessToken = null;
     let driveFileId = null;
@@ -105,6 +109,7 @@
     const syncStatus = q("syncStatus");
     const loginBtn = q("loginBtn");
     const logoutBtn = q("logoutBtn");
+    const rememberMe = q("rememberMe");
 
     const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [] };
 
@@ -116,6 +121,15 @@
     
     function setStatus(msg) {
       syncStatus.textContent = msg;
+    }
+
+    function setRememberSignin(enabled) {
+      localStorage.setItem(REMEMBER_SIGNIN_KEY, enabled ? "1" : "0");
+      rememberMe.checked = enabled;
+    }
+
+    function wantsRememberSignin() {
+      return localStorage.getItem(REMEMBER_SIGNIN_KEY) === "1";
     }
     
     async function driveFetch(url, options = {}) {
@@ -236,6 +250,7 @@
     }
     
     loginBtn.onclick = () => {
+      setRememberSignin(rememberMe.checked);
       requestGoogleToken("consent");
     };
     
@@ -244,6 +259,7 @@
       accessToken = null;
       driveFileId = null;
       state.entries = [];
+      setRememberSignin(false);
       loginBtn.style.display = "inline-block";
       logoutBtn.style.display = "none";
       setStatus("Signed out");
@@ -401,9 +417,15 @@
       el.ed.value = String(endInfo.d);
     }
     
+    setRememberSignin(wantsRememberSignin());
+
     el.yearInput.value = String(state.year);
     renderCalendar();
     renderEntries();
+
+    if (wantsRememberSignin()) {
+      trySilentRestore();
+    }
   </script>
   <script>
   if ("serviceWorker" in navigator) {
