@@ -3,622 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Period Tracker</title>
+  <title>Homologous Month Period Tracker</title>
   <style>
-    :root {
-      --bg: #0b1020;
-      --card: #131a2e;
-      --muted: #9aa4c7;
-      --text: #eef2ff;
-      --accent: #7c8cff;
-      --period: #ff6b8a;
-      --predicted: #f7c948;
-      --today: #35d0ba;
-      --border: #2b365f;
+    :root{
+      --bg:#0b1020;--card:#141b31;--txt:#eef2ff;--muted:#9aa4c7;
+      --line:#2b365f;--btn:#1d2852;--period:#ff6b8a;--today:#35d0ba;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(180deg, #0b1020 0%, #0f1730 100%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 20px;
-    }
-    .wrap {
-      max-width: 1000px;
-      margin: 0 auto;
-      display: grid;
-      gap: 16px;
-      grid-template-columns: 1.2fr 1fr;
-    }
-    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 8px 28px rgba(0,0,0,.25);
-    }
-    h1 { margin: 0 0 12px; font-size: 1.35rem; }
-    h2 { margin: 0 0 10px; font-size: 1.05rem; }
-    .muted { color: var(--muted); font-size: .92rem; }
-
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .toolbar .nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    button, .btn {
-      background: #1c2750;
-      color: var(--text);
-      border: 1px solid #334584;
-      border-radius: 10px;
-      padding: 8px 10px;
-      cursor: pointer;
-      font-size: .92rem;
-    }
-    button:hover, .btn:hover { filter: brightness(1.08); }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-
-    .calendar {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .weekday {
-      text-align: center;
-      font-size: .82rem;
-      color: var(--muted);
-      padding: 6px 0;
-    }
-    .day {
-      min-height: 78px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px;
-      position: relative;
-      background: #101935;
-    }
-    .day.outside { opacity: .35; }
-    .day .num { font-size: .9rem; }
-    .dot {
-      position: absolute;
-      right: 6px;
-      bottom: 6px;
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-    }
-    .period { outline: 2px solid rgba(255,107,138,.45); background: rgba(255,107,138,.08); }
-    .predicted { outline: 2px dashed rgba(247,201,72,.5); background: rgba(247,201,72,.09); }
-    .today { box-shadow: inset 0 0 0 2px var(--today); }
-
-    form {
-      display: grid;
-      gap: 10px;
-    }
-    label {
-      font-size: .9rem;
-      color: var(--muted);
-      display: grid;
-      gap: 6px;
-    }
-    input, textarea {
-      width: 100%;
-      background: #0f1730;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font: inherit;
-    }
-    textarea { min-height: 70px; resize: vertical; }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .legend {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      font-size: .86rem;
-      color: var(--muted);
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .swatch {
-      width: 11px; height: 11px; border-radius: 999px;
-      border: 1px solid #fff2;
-    }
-    .entries {
-      display: grid;
-      gap: 8px;
-      max-height: 280px;
-      overflow: auto;
-      margin-top: 8px;
-      padding-right: 4px;
-    }
-    .entry {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      background: #0f1730;
-      font-size: .9rem;
-    }
-    .entry .top {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      align-items: center;
-    }
-    .entry small { color: var(--muted); }
-    .entry .actions { display: flex; gap: 6px; margin-top: 6px; }
-
-    .stats {
-      display: grid;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: .92rem;
-    }
-    .stats b { color: #d7ddff; }
-    .fine {
-      font-size: .8rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .actions-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-    .danger { border-color: #7a2c3f; background: #3a1722; }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;padding:20px}
+    .wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+    @media (max-width:900px){.wrap{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    button,select,input,textarea{background:#0f1730;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
+    button{background:var(--btn);cursor:pointer}
+    .muted{color:var(--muted);font-size:.9rem}
+    .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+    .wd{font-size:.8rem;color:var(--muted);text-align:center}
+    .day{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#101935;position:relative}
+    .period{outline:2px solid rgba(255,107,138,.5);background:rgba(255,107,138,.1)}
+    .today{box-shadow:inset 0 0 0 2px var(--today)}
+    .dot{position:absolute;right:6px;bottom:6px;width:9px;height:9px;border-radius:999px;background:var(--period)}
+    .entries{max-height:250px;overflow:auto;display:grid;gap:8px;margin-top:10px}
+    .entry{border:1px solid var(--line);border-radius:8px;padding:8px;background:#0f1730}
+    h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
   </style>
 </head>
 <body>
   <div class="wrap">
     <section class="card">
-      <h1>Period Tracker</h1>
-      <div class="toolbar">
-        <div class="nav">
-          <button id="prevMonth" aria-label="Previous month">◀</button>
-          <strong id="monthLabel"></strong>
-          <button id="nextMonth" aria-label="Next month">▶</button>
-        </div>
-        <button id="goToday">Today</button>
+      <h1>Homologous Month Calendar</h1>
+      <div class="row">
+        <button id="prev">◀</button>
+        <strong id="label"></strong>
+        <button id="next">▶</button>
+        <span style="flex:1"></span>
+        <label>Year <input id="yearInput" type="number" min="1" value="2026" style="width:90px"></label>
+        <button id="jump">Go</button>
       </div>
-
-      <div id="calendar" class="calendar" aria-live="polite"></div>
-
-      <div class="legend">
-        <span class="chip"><span class="swatch" style="background:var(--period)"></span>Logged period day</span>
-        <span class="chip"><span class="swatch" style="background:var(--predicted)"></span>Predicted next period window</span>
-        <span class="chip"><span class="swatch" style="background:var(--today)"></span>Today</span>
-      </div>
-      <p class="fine">Data is saved only in this browser (localStorage).</p>
+      <div id="calendar"></div>
+      <p class="muted" style="margin-top:8px">Months are fixed 28 days (Sun–Sat). Day 365/366 are intercalary.</p>
     </section>
 
     <section class="card">
-      <h2>Add / Edit Entry</h2>
-      <form id="entryForm">
-        <div class="row">
-          <label>
-            Start date
-            <input id="startDate" type="date" required />
-          </label>
-          <label>
-            End date (optional)
-            <input id="endDate" type="date" />
-          </label>
-        </div>
-        <label>
-          Notes (optional)
-          <textarea id="notes" placeholder="Symptoms, mood, flow, etc."></textarea>
+      <h2>Add period entry</h2>
+      <div class="row">
+        <label>Start month
+          <select id="sm"></select>
         </label>
-        <div class="actions-bar">
-          <button type="submit" id="saveBtn">Save entry</button>
-          <button type="button" id="cancelEdit" hidden>Cancel edit</button>
-        </div>
-      </form>
-
-      <div class="stats" id="stats"></div>
-
-      <h2 style="margin-top:14px;">Entries</h2>
-      <div id="entries" class="entries"></div>
-
-      <div class="actions-bar">
-        <button id="exportBtn" type="button">Export JSON</button>
-        <label class="btn" for="importFile" style="margin:0;">Import JSON</label>
-        <input id="importFile" type="file" accept="application/json" hidden />
-        <button id="clearBtn" class="danger" type="button">Clear all</button>
+        <label>Start day
+          <input id="sd" type="number" min="1" max="28" value="1" style="width:80px">
+        </label>
       </div>
+      <div class="row" style="margin-top:8px">
+        <label>End month
+          <select id="em"></select>
+        </label>
+        <label>End day
+          <input id="ed" type="number" min="1" max="28" value="5" style="width:80px">
+        </label>
+      </div>
+      <label style="display:block;margin-top:8px">Notes
+        <textarea id="notes" rows="3" placeholder="Optional"></textarea>
+      </label>
+      <div class="row" style="margin-top:8px">
+        <button id="save">Save</button>
+        <button id="clearAll">Clear all</button>
+      </div>
+
+      <h2 style="margin-top:12px">Entries (selected year)</h2>
+      <div id="entries" class="entries"></div>
+      <p class="muted">Stored only in this browser (localStorage).</p>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "periodTrackerDataV1";
+    const MONTHS = ["Monober","Diober","Triober","Tetrober","Pentober","Hexober","September","October","November","December","Undecember","Duodecember","Tredecember"];
+    const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const KEY = "hms-period-tracker-v1";
 
-    const state = {
-      entries: [],
-      viewYear: new Date().getFullYear(),
-      viewMonth: new Date().getMonth(),
-      editingId: null
+    const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [] };
+
+    const el = {
+      prev: q("prev"), next: q("next"), label: q("label"), cal: q("calendar"),
+      yearInput: q("yearInput"), jump: q("jump"), sm: q("sm"), em: q("em"),
+      sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll")
     };
+    function q(id){ return document.getElementById(id); }
 
-    const els = {
-      monthLabel: document.getElementById("monthLabel"),
-      calendar: document.getElementById("calendar"),
-      prevMonth: document.getElementById("prevMonth"),
-      nextMonth: document.getElementById("nextMonth"),
-      goToday: document.getElementById("goToday"),
-      form: document.getElementById("entryForm"),
-      startDate: document.getElementById("startDate"),
-      endDate: document.getElementById("endDate"),
-      notes: document.getElementById("notes"),
-      entries: document.getElementById("entries"),
-      stats: document.getElementById("stats"),
-      saveBtn: document.getElementById("saveBtn"),
-      cancelEdit: document.getElementById("cancelEdit"),
-      exportBtn: document.getElementById("exportBtn"),
-      importFile: document.getElementById("importFile"),
-      clearBtn: document.getElementById("clearBtn")
-    };
-
-    function toISO(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+    function isLeap(y){ return (y%4===0 && y%100!==0) || (y%400===0); }
+    function maxOrdinal(y){ return isLeap(y) ? 366 : 365; }
+    function toOrdinal(m, d){ return m*28 + d; } // m:0..12, d:1..28 => 1..364
+    function fromOrdinal(o){
+      if(o<=364){ const m=Math.floor((o-1)/28), d=((o-1)%28)+1; return {m,d,inter:false}; }
+      return {inter:true, d:o-364}; // 1 or 2
+    }
+    function todayOrdinalInYear(y){
+      const t = new Date();
+      if(t.getFullYear()!==y) return null;
+      const jan1 = new Date(y,0,1);
+      return Math.floor((t-jan1)/86400000)+1;
     }
 
-    function parseISO(iso) {
-      const [y, m, d] = iso.split("-").map(Number);
-      return new Date(y, m - 1, d);
+    function load(){
+      try { state.entries = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { state.entries = []; }
+    }
+    function persist(){ localStorage.setItem(KEY, JSON.stringify(state.entries)); }
+
+    function monthOptions(){
+      const opts = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
+      el.sm.innerHTML = opts; el.em.innerHTML = opts;
+      el.sm.value = "0"; el.em.value = "0";
     }
 
-    function addDays(iso, days) {
-      const d = parseISO(iso);
-      d.setDate(d.getDate() + days);
-      return toISO(d);
-    }
-
-    function daysBetween(aISO, bISO) {
-      const ms = parseISO(bISO) - parseISO(aISO);
-      return Math.round(ms / 86400000);
-    }
-
-    function normalizeEntry(e) {
-      const start = e.start;
-      const end = e.end || e.start;
-      const fixed = start <= end ? { start, end } : { start: end, end: start };
-      return {
-        id: e.id || crypto.randomUUID(),
-        start: fixed.start,
-        end: fixed.end,
-        notes: e.notes || ""
-      };
-    }
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
-    }
-
-    function load() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        state.entries = Array.isArray(parsed) ? parsed.map(normalizeEntry) : [];
-      } catch {
-        state.entries = [];
-      }
-      sortEntries();
-    }
-
-    function sortEntries() {
-      state.entries.sort((a, b) => a.start.localeCompare(b.start));
-    }
-
-    function getPeriodDaySet() {
+    function periodSetForView(){
       const set = new Set();
-      for (const e of state.entries) {
-        let cur = e.start;
-        while (cur <= e.end) {
-          set.add(cur);
-          cur = addDays(cur, 1);
+      for(const e of state.entries){
+        if(e.year !== state.year) continue;
+        for(let o=e.start; o<=e.end; o++) set.add(o);
+      }
+      return set;
+    }
+
+    function renderCalendar(){
+      const per = periodSetForView();
+      const today = todayOrdinalInYear(state.year);
+      const interView = state.monthIndex === 13;
+      el.label.textContent = interView ? `Intercalary Days — ${state.year}` : `${MONTHS[state.monthIndex]} — ${state.year}`;
+
+      if(interView){
+        const maxI = isLeap(state.year) ? 2 : 1;
+        let html = `<div class="grid">${WD.map(w=>`<div class="wd">${w}</div>`).join("")}</div><div class="row" style="margin-top:8px">`;
+        for(let i=1;i<=maxI;i++){
+          const ord = 364 + i;
+          const cls = ["day"];
+          if(per.has(ord)) cls.push("period");
+          if(today===ord) cls.push("today");
+          html += `<div class="${cls.join(" ")}" style="width:120px"><div>Intercalary ${i}</div><small>Day ${ord}</small>${per.has(ord)?'<span class="dot"></span>':''}</div>`;
         }
+        html += `</div>`;
+        el.cal.innerHTML = html;
+        return;
       }
-      return set;
+
+      let html = `<div class="grid">${WD.map(w=>`<div class="wd">${w}</div>`).join("")}`;
+      for(let d=1; d<=28; d++){
+        const ord = toOrdinal(state.monthIndex, d);
+        const cls = ["day"];
+        if(per.has(ord)) cls.push("period");
+        if(today===ord) cls.push("today");
+        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${per.has(ord)?'<span class="dot"></span>':''}</div>`;
+      }
+      html += `</div>`;
+      el.cal.innerHTML = html;
     }
 
-    function computeStats() {
-      if (!state.entries.length) return null;
-      const starts = state.entries.map(e => e.start).sort();
-      const lastStart = starts[starts.length - 1];
-
-      const cycleLens = [];
-      for (let i = 1; i < starts.length; i++) {
-        const diff = daysBetween(starts[i - 1], starts[i]);
-        if (diff >= 15 && diff <= 60) cycleLens.push(diff);
-      }
-
-      const avgCycle = cycleLens.length
-        ? Math.round(cycleLens.reduce((a, b) => a + b, 0) / cycleLens.length)
-        : null;
-
-      const nextPredictedStart = avgCycle ? addDays(lastStart, avgCycle) : null;
-      const predictedWindow = nextPredictedStart
-        ? [nextPredictedStart, addDays(nextPredictedStart, 4)]
-        : null;
-
-      const todayISO = toISO(new Date());
-      const currentCycleDay = lastStart <= todayISO ? daysBetween(lastStart, todayISO) + 1 : null;
-
-      return {
-        entries: state.entries.length,
-        avgCycle,
-        lastStart,
-        nextPredictedStart,
-        predictedWindow,
-        currentCycleDay
-      };
-    }
-
-    function getPredictedSet(stats) {
-      const set = new Set();
-      if (!stats?.predictedWindow) return set;
-      let cur = stats.predictedWindow[0];
-      const end = stats.predictedWindow[1];
-      while (cur <= end) {
-        set.add(cur);
-        cur = addDays(cur, 1);
-      }
-      return set;
-    }
-
-    function renderCalendar() {
-      const y = state.viewYear;
-      const m = state.viewMonth;
-      els.monthLabel.textContent = new Date(y, m, 1).toLocaleDateString(undefined, {
-        month: "long",
-        year: "numeric"
-      });
-
-      const first = new Date(y, m, 1);
-      const last = new Date(y, m + 1, 0);
-
-      const startWeekday = first.getDay(); // 0=Sun
-      const daysInMonth = last.getDate();
-
-      const prevLast = new Date(y, m, 0).getDate();
-      const cells = [];
-
-      for (let i = startWeekday - 1; i >= 0; i--) {
-        const d = prevLast - i;
-        const dt = new Date(y, m - 1, d);
-        cells.push({ date: dt, outside: true });
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        cells.push({ date: new Date(y, m, d), outside: false });
-      }
-      while (cells.length % 7 !== 0) {
-        const d = cells.length - (startWeekday + daysInMonth) + 1;
-        cells.push({ date: new Date(y, m + 1, d), outside: true });
-      }
-
-      const periodSet = getPeriodDaySet();
-      const stats = computeStats();
-      const predictedSet = getPredictedSet(stats);
-      const todayISO = toISO(new Date());
-
-      const weekdays = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
-        .map(w => `<div class="weekday">${w}</div>`).join("");
-
-      const dayCells = cells.map(({ date, outside }) => {
-        const iso = toISO(date);
-        const classes = ["day"];
-        if (outside) classes.push("outside");
-        if (periodSet.has(iso)) classes.push("period");
-        if (!periodSet.has(iso) && predictedSet.has(iso)) classes.push("predicted");
-        if (iso === todayISO) classes.push("today");
-
-        const hasDot = periodSet.has(iso) || predictedSet.has(iso);
-        const dotColor = periodSet.has(iso) ? "var(--period)" : "var(--predicted)";
-
-        return `
-          <div class="${classes.join(" ")}" title="${iso}">
-            <div class="num">${date.getDate()}</div>
-            ${hasDot ? `<span class="dot" style="background:${dotColor}"></span>` : ""}
-          </div>
-        `;
+    function renderEntries(){
+      const list = state.entries
+        .filter(e=>e.year===state.year)
+        .sort((a,b)=>a.start-b.start);
+      if(!list.length){ el.entries.innerHTML = `<div class="muted">No entries yet.</div>`; return; }
+      el.entries.innerHTML = list.map((e,idx)=>{
+        const s = fromOrdinal(e.start), t = fromOrdinal(e.end);
+        const a = s.inter ? `Intercalary ${s.d}` : `${MONTHS[s.m]} ${s.d}`;
+        const b = t.inter ? `Intercalary ${t.d}` : `${MONTHS[t.m]} ${t.d}`;
+        return `<div class="entry"><strong>${a} → ${b}</strong><div class="muted">Day ${e.start}–${e.end}</div>${e.notes?`<div>${escapeHtml(e.notes)}</div>`:""}<div style="margin-top:6px"><button data-del="${idx}">Delete</button></div></div>`;
       }).join("");
-
-      els.calendar.innerHTML = weekdays + dayCells;
-    }
-
-    function renderEntries() {
-      if (!state.entries.length) {
-        els.entries.innerHTML = `<p class="muted" style="margin:0;">No entries yet.</p>`;
-        return;
-      }
-
-      els.entries.innerHTML = [...state.entries]
-        .sort((a, b) => b.start.localeCompare(a.start))
-        .map(e => `
-          <div class="entry">
-            <div class="top">
-              <strong>${e.start}${e.end !== e.start ? ` → ${e.end}` : ""}</strong>
-              <small>${daysBetween(e.start, e.end) + 1} day(s)</small>
-            </div>
-            ${e.notes ? `<div style="margin-top:6px; white-space:pre-wrap;">${escapeHtml(e.notes)}</div>` : ""}
-            <div class="actions">
-              <button data-edit="${e.id}" type="button">Edit</button>
-              <button data-del="${e.id}" type="button" class="danger">Delete</button>
-            </div>
-          </div>
-        `).join("");
-
-      els.entries.querySelectorAll("[data-edit]").forEach(btn => {
-        btn.addEventListener("click", () => startEdit(btn.dataset.edit));
-      });
-      els.entries.querySelectorAll("[data-del]").forEach(btn => {
-        btn.addEventListener("click", () => deleteEntry(btn.dataset.del));
+      el.entries.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+        const viewList = state.entries.filter(e=>e.year===state.year).sort((a,b)=>a.start-b.start);
+        const victim = viewList[Number(b.dataset.del)];
+        state.entries = state.entries.filter(e=>!(e.year===victim.year && e.start===victim.start && e.end===victim.end && e.notes===victim.notes));
+        persist(); renderCalendar(); renderEntries();
       });
     }
 
-    function renderStats() {
-      const s = computeStats();
-      if (!s) {
-        els.stats.innerHTML = `<div class="muted">Add at least one entry to see stats.</div>`;
-        return;
-      }
+    function escapeHtml(s){ return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
 
-      els.stats.innerHTML = `
-        <div><b>Total entries:</b> ${s.entries}</div>
-        <div><b>Last start:</b> ${s.lastStart}</div>
-        <div><b>Average cycle length:</b> ${s.avgCycle ? `${s.avgCycle} days` : "Need more data"}</div>
-        <div><b>Predicted next start:</b> ${s.nextPredictedStart || "Need more data"}</div>
-        <div><b>Current cycle day:</b> ${s.currentCycleDay || "—"}</div>
-      `;
-    }
+    el.prev.onclick = ()=>{ state.monthIndex = (state.monthIndex+13)%14; renderCalendar(); };
+    el.next.onclick = ()=>{ state.monthIndex = (state.monthIndex+1)%14; renderCalendar(); };
+    el.jump.onclick = ()=>{
+      const y = Number(el.yearInput.value);
+      if(!Number.isInteger(y) || y<1) return;
+      state.year = y; renderCalendar(); renderEntries();
+    };
 
-    function rerenderAll() {
-      sortEntries();
-      save();
-      renderCalendar();
-      renderEntries();
-      renderStats();
-    }
+    el.save.onclick = ()=>{
+      const m1 = Number(el.sm.value), d1 = Number(el.sd.value), m2 = Number(el.em.value), d2 = Number(el.ed.value);
+      if(d1<1||d1>28||d2<1||d2>28) return alert("Days must be 1..28.");
+      let start = toOrdinal(m1,d1), end = toOrdinal(m2,d2);
+      if(start > end) [start,end] = [end,start];
+      if(end > maxOrdinal(state.year)) return alert("Range exceeds this year's day count.");
+      state.entries.push({ year: state.year, start, end, notes: el.notes.value.trim() });
+      persist(); renderCalendar(); renderEntries(); el.notes.value="";
+    };
 
-    function resetForm() {
-      state.editingId = null;
-      els.form.reset();
-      els.saveBtn.textContent = "Save entry";
-      els.cancelEdit.hidden = true;
-    }
-
-    function startEdit(id) {
-      const e = state.entries.find(x => x.id === id);
-      if (!e) return;
-      state.editingId = id;
-      els.startDate.value = e.start;
-      els.endDate.value = e.end === e.start ? "" : e.end;
-      els.notes.value = e.notes || "";
-      els.saveBtn.textContent = "Update entry";
-      els.cancelEdit.hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function deleteEntry(id) {
-      state.entries = state.entries.filter(e => e.id !== id);
-      if (state.editingId === id) resetForm();
-      rerenderAll();
-    }
-
-    function escapeHtml(s) {
-      return s
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
-    }
-
-    els.form.addEventListener("submit", (ev) => {
-      ev.preventDefault();
-      const start = els.startDate.value;
-      if (!start) return;
-      const end = els.endDate.value || start;
-      const notes = els.notes.value.trim();
-
-      const entry = normalizeEntry({
-        id: state.editingId || crypto.randomUUID(),
-        start,
-        end,
-        notes
-      });
-
-      if (state.editingId) {
-        const i = state.entries.findIndex(e => e.id === state.editingId);
-        if (i !== -1) state.entries[i] = entry;
-      } else {
-        state.entries.push(entry);
-      }
-
-      resetForm();
-      rerenderAll();
-    });
-
-    els.cancelEdit.addEventListener("click", resetForm);
-
-    els.prevMonth.addEventListener("click", () => {
-      state.viewMonth--;
-      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
-      renderCalendar();
-    });
-
-    els.nextMonth.addEventListener("click", () => {
-      state.viewMonth++;
-      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
-      renderCalendar();
-    });
-
-    els.goToday.addEventListener("click", () => {
-      const d = new Date();
-      state.viewYear = d.getFullYear();
-      state.viewMonth = d.getMonth();
-      renderCalendar();
-    });
-
-    els.exportBtn.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state.entries, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "period-tracker-data.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    els.importFile.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const txt = await file.text();
-        const parsed = JSON.parse(txt);
-        if (!Array.isArray(parsed)) throw new Error("Invalid format");
-        state.entries = parsed.map(normalizeEntry);
-        resetForm();
-        rerenderAll();
-        alert("Import complete.");
-      } catch {
-        alert("Could not import file. Please use a valid JSON export from this app.");
-      } finally {
-        e.target.value = "";
-      }
-    });
-
-    els.clearBtn.addEventListener("click", () => {
-      if (!confirm("Delete all entries from this browser?")) return;
-      state.entries = [];
-      resetForm();
-      rerenderAll();
-    });
+    el.clearAll.onclick = ()=>{
+      if(!confirm("Delete all entries for all years?")) return;
+      state.entries = []; persist(); renderCalendar(); renderEntries();
+    };
 
     load();
-    rerenderAll();
+    monthOptions();
+    el.yearInput.value = String(state.year);
+    renderCalendar();
+    renderEntries();
   </script>
 </body>
 </html>
