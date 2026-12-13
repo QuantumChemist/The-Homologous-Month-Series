@@ -492,6 +492,22 @@
       el.bdd.value = String(fallback.d);
     }
 
+    function resetPeriodFormToToday() {
+      const todayOrd = todayOrdinalInYear(state.year);
+      if (!todayOrd) return;
+
+      const startInfo = fromOrdinal(todayOrd);
+      el.sm.value = String(startInfo.inter ? 13 : startInfo.m);
+      setDayLimit(el.sm, el.sd);
+      el.sd.value = String(startInfo.d);
+
+      const endOrd = Math.min(todayOrd + 4, maxOrdinal(state.year));
+      const endInfo = fromOrdinal(endOrd);
+      el.em.value = String(endInfo.inter ? 13 : endInfo.m);
+      setDayLimit(el.em, el.ed);
+      el.ed.value = String(endInfo.d);
+    }
+
     function periodSetForView(){
       const set = new Set();
       for(const e of state.entries){
@@ -703,6 +719,8 @@
       state.editingEntry = null;
       el.save.textContent = "Save";
       el.cancelEdit.hidden = true;
+      el.notes.value = "";
+      resetPeriodFormToToday();
     };
 
     el.save.onclick = async () => {
@@ -777,17 +795,7 @@
     syncBirthdayInputsFromState();
 
     if (todayOrd) {
-      const startInfo = fromOrdinal(todayOrd);
-      el.sm.value = String(startInfo.inter ? 13 : startInfo.m);
-      setDayLimit(el.sm, el.sd);
-      el.sd.value = String(startInfo.d);
-
-      // +4 ergibt eine 5-Tage-Periode (z. B. Tag 10 bis 14)
-      const endOrd = Math.min(todayOrd + 4, maxOrdinal(state.year));
-      const endInfo = fromOrdinal(endOrd);
-      el.em.value = String(endInfo.inter ? 13 : endInfo.m);
-      setDayLimit(el.em, el.ed);
-      el.ed.value = String(endInfo.d);
+      resetPeriodFormToToday();
     }
     
     setRememberSignin(wantsRememberSignin());
