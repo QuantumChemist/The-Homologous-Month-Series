@@ -294,8 +294,16 @@
           accessToken = resp.access_token;
           loginBtn.style.display = "none";
           logoutBtn.style.display = "inline-block";
-          await persistLoginHintFromGoogle();
-          await loadFromDrive();
+          try {
+            await persistLoginHintFromGoogle();
+            await loadFromDrive();
+          } catch (err) {
+            console.error("Drive sync failed:", err);
+            setStatus(`Sync error: ${err.message || err}`);
+            syncBirthdayInputsFromState();
+            renderCalendar();
+            renderEntries();
+          }
         }
       });
     }
