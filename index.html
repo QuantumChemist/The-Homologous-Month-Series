@@ -51,7 +51,7 @@
       </div>
       <div id="calendar"></div>
       <p class="muted" style="margin-top:8px">Months are fixed 28 days (4 × 7-day weeks). Day 365/366 are intercalary.</p>
-      <p class="muted" style="margin-top:8px">You can find an overview in the <a href="https://github.com/QuantumChemist/The-Homologous-Month-Series">repo</a>.</p>
+      <p class="muted" style="margin-top:8px">You can find an overview in the <a href="https://github.com/QuantumChemist/The-Homologous-Month-Series">repo</a> · <a href="privacy.html">Privacy &amp; Terms</a>.</p>
     </section>
 
     <section class="card">
@@ -434,12 +434,13 @@
     }
 
     function syncBirthdayInputsFromState() {
-      const ord = state.profile?.birthdayOrd;
-      if (Number.isInteger(ord) && ord >= 1 && ord <= maxOrdinal(state.year)) {
-        const info = fromOrdinal(ord);
-        el.bdm.value = String(info.inter ? 13 : info.m);
+      const rawOrd = state.profile?.birthdayOrd;
+      const targetOrd = rawOrd === 366 && !isLeap(state.year) ? 365 : rawOrd;
+      if (Number.isInteger(targetOrd) && targetOrd >= 1 && targetOrd <= maxOrdinal(state.year)) {
+        const mapped = fromOrdinal(targetOrd);
+        el.bdm.value = String(mapped.inter ? 13 : mapped.m);
         updateDayInputLimit(el.bdm, el.bdd);
-        el.bdd.value = String(info.d);
+        el.bdd.value = String(mapped.d);
         return;
       }
       const todayOrd = todayOrdinalInYear(state.year);
