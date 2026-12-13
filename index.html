@@ -24,6 +24,8 @@
     .muted{color:var(--muted);font-size:.9rem}
     .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
     .wd,.dow{font-size:.8rem;color:var(--muted);text-align:center}
+    .dow.weekend-col{color:#cfd8ff;background:rgba(124,140,255,.12);border-radius:6px;padding:3px 0}
+    .day.weekend{background:rgba(124,140,255,.09);border-color:#3a4880}
     .day{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#101935;position:relative}
     .period{outline:2px solid rgba(255,107,138,.5);background:rgba(255,107,138,.1)}
     .today{box-shadow:inset 0 0 0 2px var(--today)}
@@ -463,9 +465,12 @@
       const firstOrd = isIntercalary ? 365 : state.monthIndex * 28 + 1;
       const startWeekday = new Date(state.year, 0, firstOrd).getDay();
       const dowCount = isIntercalary ? (isLeap(state.year) ? 2 : 1) : 7;
-      const dowHeaders = Array.from({ length: 7 }, (_, i) =>
-        `<div class="dow">${i < dowCount ? WD[(startWeekday + i) % 7] : ""}</div>`
-      ).join("");
+      const dowHeaders = Array.from({ length: 7 }, (_, i) => {
+        if (i >= dowCount) return `<div class="dow"></div>`;
+        const wdIndex = (startWeekday + i) % 7;
+        const weekendClass = (wdIndex === 0 || wdIndex === 6) ? " weekend-col" : "";
+        return `<div class="dow${weekendClass}">${WD[wdIndex]}</div>`;
+      }).join("");
 
       el.monthLabel.textContent = isIntercalary ? `Intercalary Days — ${state.year}` : `${MONTHS[state.monthIndex]} — ${state.year}`;
       fitMonthLabel();
@@ -476,9 +481,11 @@
         for(let i=1;i<=maxI;i++){
           const ord = 364 + i;
           const cls = ["day"];
+          const wdIndex = (startWeekday + (i - 1)) % 7;
+          if (wdIndex === 0 || wdIndex === 6) cls.push("weekend");
           if(per.has(ord)) cls.push("period");
           if(today===ord) cls.push("today");
-          const weekday = WD[(startWeekday + (i - 1)) % 7];
+          const weekday = WD[wdIndex];
           const astro = astroEvent(state.year, ord);
           html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}${per.has(ord)?'<span class="dot"></span>':''}</div>`;
         }
@@ -490,7 +497,9 @@
       let html = `<div class="grid">${dowHeaders}`;
       for(let d=1; d<=28; d++){
         const ord = toOrdinal(state.monthIndex, d);
+        const wdIndex = (startWeekday + (d - 1)) % 7;
         const cls = ["day"];
+        if (wdIndex === 0 || wdIndex === 6) cls.push("weekend");
         if(per.has(ord)) cls.push("period");
         if(today===ord) cls.push("today");
         const astro = astroEvent(state.year, ord);
