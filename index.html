@@ -553,6 +553,9 @@
         state.monthIndex = info.inter ? 13 : info.m;
       }
       el.yearInput.value = String(state.year);
+      updateDayInputLimit(el.sm, el.sd);
+      updateDayInputLimit(el.em, el.ed);
+      updateDayInputLimit(el.bdm, el.bdd);
       renderCalendar();
       renderEntries();
     };
@@ -618,6 +621,8 @@
       const endInfo = fromOrdinal(endOrd);
       el.em.value = String(endInfo.inter ? 13 : endInfo.m);
       el.ed.value = String(endInfo.d);
+      updateDayInputLimit(el.sm, el.sd);
+      updateDayInputLimit(el.em, el.ed);
     }
     
     setRememberSignin(wantsRememberSignin());
