@@ -17,7 +17,7 @@
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;padding:20px}
     .wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
     @media (max-width:900px){.wrap{grid-template-columns:1fr}}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column}
     .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     button,select,input,textarea{background:#0f1730;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
     button{background:var(--btn);cursor:pointer}
@@ -45,6 +45,7 @@
     .yo-day.period.weekend{background:rgba(255,107,138,.8)}
     a{color:#38d6c0}
     .astro{font-size:.68rem;color:#f9a825;margin-top:2px}
+    .card-footer-bottom{margin-top:auto}
     #yearInput{width:6ch;min-width:6ch;padding:6px 3px;text-align:center;appearance:textfield;-moz-appearance:textfield}
     #yearInput::-webkit-outer-spin-button,
     #yearInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -66,8 +67,10 @@
       </div>
       <div id="calendar"></div>
       <div id="yearOverview" class="year-overview" hidden></div>
-      <p class="muted" style="margin-top:8px">Months are fixed 28 days (4 × 7-day weeks). Day 365/366 are intercalary.</p>
-      <p class="muted" style="margin-top:8px">You can find an overview in the <a href="https://github.com/QuantumChemist/The-Homologous-Month-Series">repo</a> · <a href="privacy.html">Privacy &amp; Terms</a>.</p>
+      <div class="card-footer-bottom">
+        <p class="muted" style="margin-top:8px">Months are fixed 28 days (4 × 7-day weeks). Day 365/366 are intercalary.</p>
+        <p class="muted" style="margin-top:8px">You can find an overview in the <a href="https://github.com/QuantumChemist/The-Homologous-Month-Series">repo</a> · <a href="privacy.html">Privacy &amp; Terms</a>.</p>
+      </div>
     </section>
 
     <section class="card">
@@ -119,7 +122,7 @@
 
       <h2 style="margin-top:12px">Entries (selected year)</h2>
       <div id="entries" class="entries"></div>
-      <p class="muted">Stored privately in your Google Drive app folder.</p>
+      <p class="muted card-footer-bottom">Stored privately in your Google Drive app folder.</p>
     </section>
   </div>
 
