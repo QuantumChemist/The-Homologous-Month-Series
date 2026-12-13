@@ -89,6 +89,17 @@
         <button id="clearAll">Clear all</button>
       </div>
 
+      <div class="row" style="margin-top:10px">
+        <label>Birthday month
+          <select id="bdm"></select>
+        </label>
+        <label>Birthday day
+          <input id="bdd" type="number" min="1" max="28" value="1" style="width:80px">
+        </label>
+        <button id="saveBirthday">Save birthday</button>
+        <button id="clearBirthday">Clear birthday</button>
+      </div>
+
       <h2 style="margin-top:12px">Entries (selected year)</h2>
       <div id="entries" class="entries"></div>
       <p class="muted">Stored privately in your Google Drive app folder.</p>
@@ -115,12 +126,13 @@
     const logoutBtn = q("logoutBtn");
     const rememberMe = q("rememberMe");
 
-    const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [] };
+    const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [], profile: { birthdayOrd: null } };
 
     const el = {
       prev: q("prev"), next: q("next"), label: q("label"), cal: q("calendar"),
       yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), sm: q("sm"), em: q("em"),
-      sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll")
+      sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll"),
+      bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday")
     };
     
     function setStatus(msg) {
@@ -174,6 +186,27 @@
       if (!res.ok) throw new Error(`Drive API error: ${res.status}`);
       return res;
     }
+
+    function normalizeDriveData(raw) {
+      if (Array.isArray(raw)) {
+        return { entries: raw, profile: { birthdayOrd: null } };
+      }
+      if (raw && typeof raw === "object") {
+        const entries = Array.isArray(raw.entries) ? raw.entries : [];
+        const birthdayOrd = Number.isInteger(raw.profile?.birthdayOrd) ? raw.profile.birthdayOrd : null;
+        return { entries, profile: { birthdayOrd } };
+      }
+      return { entries: [], profile: { birthdayOrd: null } };
+    }
+
+    function serializeDriveData() {
+      return {
+        entries: state.entries,
+        profile: {
+          birthdayOrd: Number.isInteger(state.profile?.birthdayOrd) ? state.profile.birthdayOrd : null
+        }
+      };
+    }
     
     async function loadFromDrive() {
       setStatus("Syncing with Google Drive...");
@@ -188,12 +221,17 @@
         const fileRes = await driveFetch(
           `https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`
         );
-        state.entries = await fileRes.json();
+        const rawData = await fileRes.json();
+        const normalized = normalizeDriveData(rawData);
+        state.entries = normalized.entries;
+        state.profile = normalized.profile;
       } else {
         state.entries = [];
+        state.profile = { birthdayOrd: null };
         await persistToDrive();
       }
-    
+
+      syncBirthdayInputsFromState();
       renderCalendar();
       renderEntries();
       setStatus("Synced with Google Drive ✓");
@@ -205,7 +243,7 @@
         return;
       }
       setStatus("Saving to Google Drive...");
-      const body = JSON.stringify(state.entries);
+      const body = JSON.stringify(serializeDriveData());
     
       if (driveFileId) {
         await driveFetch(
@@ -300,8 +338,10 @@
       accessToken = null;
       driveFileId = null;
       state.entries = [];
+      state.profile = { birthdayOrd: null };
       setRememberSignin(false);
       setLoginHint("");
+      syncBirthdayInputsFromState();
       loginBtn.style.display = "inline-block";
       logoutBtn.style.display = "none";
       setStatus("Signed out");
@@ -325,20 +365,44 @@
     }
 
     function astroEvent(year, ord) {
-      const s = isLeap(year) ? 1 : 0;
-      const events = {
-        [79 + s]: "🌱 Equinox",
-        [172 + s]: "☀️ Solstice",
-        [265 + s]: "🍂 Equinox",
-        [355 + s]: "❄️ Solstice"
+      const shift = isLeap(year) ? 1 : 0;
+      const labels = [];
+      const fixedEvents = {
+        [79 + shift]: "🌱 Equinox",
+        [172 + shift]: "☀️ Solstice",
+        [265 + shift]: "🍂 Equinox",
+        [355 + shift]: "❄️ Solstice",
+        [365 + shift]: "✨ Sylvester"
       };
-      return events[ord] || "";
+      if (fixedEvents[ord]) labels.push(fixedEvents[ord]);
+      if (state.profile?.birthdayOrd === ord) labels.push("🎂 Birthday");
+      return labels.join(" · ");
     }
 
     function monthOptions(){
       const opts = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
-      el.sm.innerHTML = opts; el.em.innerHTML = opts;
-      el.sm.value = "0"; el.em.value = "0";
+      el.sm.innerHTML = opts;
+      el.em.innerHTML = opts;
+      el.bdm.innerHTML = opts;
+      el.sm.value = "0";
+      el.em.value = "0";
+      el.bdm.value = "0";
+    }
+
+    function syncBirthdayInputsFromState() {
+      const ord = state.profile?.birthdayOrd;
+      if (Number.isInteger(ord) && ord >= 1 && ord <= 364) {
+        const info = fromOrdinal(ord);
+        if (!info.inter) {
+          el.bdm.value = String(info.m);
+          el.bdd.value = String(info.d);
+          return;
+        }
+      }
+      const todayOrd = todayOrdinalInYear(state.year);
+      const fallback = todayOrd ? fromOrdinal(Math.min(todayOrd, 364)) : { m: 0, d: 1, inter: false };
+      el.bdm.value = String(fallback.inter ? 0 : fallback.m);
+      el.bdd.value = String(fallback.inter ? 1 : fallback.d);
     }
 
     function periodSetForView(){
@@ -468,6 +532,23 @@
       await persistToDrive(); renderCalendar(); renderEntries(); el.notes.value = "";
     };
 
+
+    el.saveBirthday.onclick = async () => {
+      const m = Number(el.bdm.value);
+      const d = Number(el.bdd.value);
+      if (d < 1 || d > 28) return alert("Birthday day must be 1..28.");
+      state.profile.birthdayOrd = toOrdinal(m, d);
+      await persistToDrive();
+      renderCalendar();
+    };
+
+    el.clearBirthday.onclick = async () => {
+      state.profile.birthdayOrd = null;
+      await persistToDrive();
+      syncBirthdayInputsFromState();
+      renderCalendar();
+    };
+
     el.clearAll.onclick = async () => {
       if (!confirm("Delete all entries for all years?")) return;
       state.entries = []; await persistToDrive(); renderCalendar(); renderEntries();
@@ -480,6 +561,7 @@
     }
     
     monthOptions();
+    syncBirthdayInputsFromState();
 
     if (todayOrd) {
       const startInfo = fromOrdinal(todayOrd);
