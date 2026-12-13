@@ -106,6 +106,7 @@
       </label>
       <div class="row" style="margin-top:8px">
         <button id="save">Save</button>
+        <button id="clearYear">Clear year</button>
         <button id="clearAll">Clear all</button>
       </div>
 
@@ -151,7 +152,7 @@
     const el = {
       prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"),
       yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), overviewBtn: q("overviewBtn"), yearOverview: q("yearOverview"), sm: q("sm"), em: q("em"),
-      sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll"),
+      sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearYear: q("clearYear"), clearAll: q("clearAll"),
       bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday")
     };
     
@@ -703,6 +704,14 @@
       await persistToDrive();
       syncBirthdayInputsFromState();
       renderCalendar();
+    };
+
+    el.clearYear.onclick = async () => {
+      if (!confirm(`Delete all entries for ${state.year}?`)) return;
+      state.entries = state.entries.filter(e => e.year !== state.year);
+      await persistToDrive();
+      renderCalendar();
+      renderEntries();
     };
 
     el.clearAll.onclick = async () => {
