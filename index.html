@@ -346,9 +346,9 @@
       loginBtn.style.display = "inline-block";
       logoutBtn.style.display = "none";
       setStatus("Signed out");
-      updateDayInputLimit(el.sm, el.sd);
-      updateDayInputLimit(el.em, el.ed);
-      updateDayInputLimit(el.bdm, el.bdd);
+      setDayLimit(el.sm, el.sd);
+      setDayLimit(el.em, el.ed);
+      setDayLimit(el.bdm, el.bdd, true);
       renderCalendar();
       renderEntries();
     };
@@ -376,9 +376,9 @@
       return monthIndex === 13 ? 364 + day : toOrdinal(monthIndex, day);
     }
 
-    function updateDayInputLimit(monthSelect, dayInput) {
+    function setDayLimit(monthSelect, dayInput, allowLeap = false) {
       const monthIndex = Number(monthSelect.value);
-      const max = maxDayForMonth(monthIndex, state.year);
+      const max = monthIndex === 13 ? ((allowLeap || isLeap(state.year)) ? 2 : 1) : 28;
       const current = Number(dayInput.value) || 1;
       dayInput.innerHTML = Array.from({ length: max }, (_, i) => {
         const day = i + 1;
@@ -436,17 +436,17 @@
     function syncBirthdayInputsFromState() {
       const rawOrd = state.profile?.birthdayOrd;
       const targetOrd = rawOrd === 366 && !isLeap(state.year) ? 365 : rawOrd;
-      if (Number.isInteger(targetOrd) && targetOrd >= 1 && targetOrd <= maxOrdinal(state.year)) {
+      if (Number.isInteger(rawOrd) && rawOrd >= 1 && rawOrd <= 366) {
         const mapped = fromOrdinal(targetOrd);
         el.bdm.value = String(mapped.inter ? 13 : mapped.m);
-        updateDayInputLimit(el.bdm, el.bdd);
-        el.bdd.value = String(mapped.d);
+        setDayLimit(el.bdm, el.bdd, true);
+        el.bdd.value = String(rawOrd === 366 ? 2 : mapped.d);
         return;
       }
       const todayOrd = todayOrdinalInYear(state.year);
       const fallback = todayOrd ? fromOrdinal(Math.min(todayOrd, maxOrdinal(state.year))) : { m: 0, d: 1, inter: false };
       el.bdm.value = String(fallback.inter ? 13 : fallback.m);
-      updateDayInputLimit(el.bdm, el.bdd);
+      setDayLimit(el.bdm, el.bdd, true);
       el.bdd.value = String(fallback.d);
     }
 
@@ -586,9 +586,9 @@
     };
 
 
-    el.sm.onchange = () => updateDayInputLimit(el.sm, el.sd);
-    el.em.onchange = () => updateDayInputLimit(el.em, el.ed);
-    el.bdm.onchange = () => updateDayInputLimit(el.bdm, el.bdd);
+    el.sm.onchange = () => setDayLimit(el.sm, el.sd);
+    el.em.onchange = () => setDayLimit(el.em, el.ed);
+    el.bdm.onchange = () => setDayLimit(el.bdm, el.bdd, true);
     window.addEventListener("resize", fitMonthLabel);
 
     el.save.onclick = async () => {
@@ -609,7 +609,7 @@
     el.saveBirthday.onclick = async () => {
       const m = Number(el.bdm.value);
       const d = Number(el.bdd.value);
-      const maxD = maxDayForMonth(m, state.year);
+      const maxD = m === 13 ? 2 : 28;
       if (d < 1 || d > maxD) return alert(`Birthday day must be 1..${maxD}.`);
       state.profile.birthdayOrd = selectionToOrdinal(m, d, state.year);
       await persistToDrive();
@@ -640,14 +640,14 @@
     if (todayOrd) {
       const startInfo = fromOrdinal(todayOrd);
       el.sm.value = String(startInfo.inter ? 13 : startInfo.m);
-      updateDayInputLimit(el.sm, el.sd);
+      setDayLimit(el.sm, el.sd);
       el.sd.value = String(startInfo.d);
 
       // +4 ergibt eine 5-Tage-Periode (z. B. Tag 10 bis 14)
       const endOrd = Math.min(todayOrd + 4, maxOrdinal(state.year));
       const endInfo = fromOrdinal(endOrd);
       el.em.value = String(endInfo.inter ? 13 : endInfo.m);
-      updateDayInputLimit(el.em, el.ed);
+      setDayLimit(el.em, el.ed);
       el.ed.value = String(endInfo.d);
     }
     
