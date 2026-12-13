@@ -21,7 +21,11 @@ The homologous series of months:
 
 Day 365/366: Intercalary days
 
-28 days/moth, Sun--Sat
+28 days/moth, Sun--Sat (rotating with actual weekday)
+
+## A Feminist, Ruler-Free Calendar
+
+Built around a fixed 28-day menstrual cycle rhythm instead of forcing bodies into irregular 30/31-day months, this system leaves behind the Gregorian calendar, named after Pope Gregory XIII, and replaces months named after Roman emperors (like Julius Caesar and Augustus) with purely mathematical, IUPAC-inspired cardinal nomenclature.
 
 ## Privacy Policy & Terms of Service
 
