@@ -39,14 +39,13 @@
   <div class="wrap">
     <section class="card">
       <h1> The Homologous Month Series Calendar</h1>
-      <div class="row">
-        <button id="prev">◀</button>
-        <strong id="label"></strong>
-        <button id="next">▶</button>
-        <span style="flex:1"></span>
-        <label>Year <input id="yearInput" type="number" min="1" value="2026" style="width:90px"></label>
-        <button id="jump">Go</button>
-        <button id="todayBtn">Today</button>
+      <div class="row" style="margin-bottom:10px; flex-wrap:nowrap; gap:4px">
+        <button id="prev" style="padding:6px 8px">◀</button>
+        <strong id="monthLabel" style="flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden"></strong>
+        <button id="next" style="padding:6px 8px">▶</button>
+        <input id="yearInput" type="number" min="1" value="2026" aria-label="Year" style="width:54px; padding:6px 4px" />
+        <button id="jump" style="padding:6px 8px">Go</button>
+        <button id="todayBtn" style="padding:6px 8px">Today</button>
       </div>
       <div id="calendar"></div>
       <p class="muted" style="margin-top:8px">Months are fixed 28 days (4 × 7-day weeks). Day 365/366 are intercalary.</p>
@@ -129,7 +128,7 @@
     const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [], profile: { birthdayOrd: null } };
 
     const el = {
-      prev: q("prev"), next: q("next"), label: q("label"), cal: q("calendar"),
+      prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"),
       yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), sm: q("sm"), em: q("em"),
       sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll"),
       bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday")
@@ -386,6 +385,15 @@
       dayInput.value = String(Math.min(Math.max(current, 1), max));
     }
 
+    function fitMonthLabel() {
+      let size = 16;
+      el.monthLabel.style.fontSize = size + "px";
+      while (el.monthLabel.scrollWidth > el.monthLabel.clientWidth && size > 9) {
+        size -= 0.5;
+        el.monthLabel.style.fontSize = size + "px";
+      }
+    }
+
     function astroEvent(year, ord) {
       const shift = isLeap(year) ? 1 : 0;
       const labels = [];
@@ -452,7 +460,8 @@
         `<div class="dow">${i < dowCount ? WD[(startWeekday + i) % 7] : ""}</div>`
       ).join("");
 
-      el.label.textContent = isIntercalary ? `Intercalary Days — ${state.year}` : `${MONTHS[state.monthIndex]} — ${state.year}`;
+      el.monthLabel.textContent = isIntercalary ? `Intercalary Days — ${state.year}` : `${MONTHS[state.monthIndex]} — ${state.year}`;
+      fitMonthLabel();
 
       if(isIntercalary){
         const maxI = isLeap(state.year) ? 2 : 1;
@@ -567,6 +576,7 @@
     el.sm.onchange = () => updateDayInputLimit(el.sm, el.sd);
     el.em.onchange = () => updateDayInputLimit(el.em, el.ed);
     el.bdm.onchange = () => updateDayInputLimit(el.bdm, el.bdd);
+    window.addEventListener("resize", fitMonthLabel);
 
     el.save.onclick = async () => {
       const m1 = Number(el.sm.value), d1 = Number(el.sd.value), m2 = Number(el.em.value), d2 = Number(el.ed.value);
