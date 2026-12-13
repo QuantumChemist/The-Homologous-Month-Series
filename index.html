@@ -46,6 +46,7 @@
         <span style="flex:1"></span>
         <label>Year <input id="yearInput" type="number" min="1" value="2026" style="width:90px"></label>
         <button id="jump">Go</button>
+        <button id="todayBtn">Today</button>
       </div>
       <div id="calendar"></div>
       <p class="muted" style="margin-top:8px">Months are fixed 28 days (4 × 7-day weeks). Day 365/366 are intercalary.</p>
@@ -118,7 +119,7 @@
 
     const el = {
       prev: q("prev"), next: q("next"), label: q("label"), cal: q("calendar"),
-      yearInput: q("yearInput"), jump: q("jump"), sm: q("sm"), em: q("em"),
+      yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), sm: q("sm"), em: q("em"),
       sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll")
     };
     
@@ -442,6 +443,19 @@
       const y = Number(el.yearInput.value);
       if(!Number.isInteger(y) || y<1) return;
       state.year = y; renderCalendar(); renderEntries();
+    };
+
+    el.todayBtn.onclick = () => {
+      const now = new Date();
+      state.year = now.getFullYear();
+      const ord = todayOrdinalInYear(state.year);
+      if (ord) {
+        const info = fromOrdinal(ord);
+        state.monthIndex = info.inter ? 13 : info.m;
+      }
+      el.yearInput.value = String(state.year);
+      renderCalendar();
+      renderEntries();
     };
 
     el.save.onclick = async () => {
