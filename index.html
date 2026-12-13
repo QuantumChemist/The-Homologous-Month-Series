@@ -367,11 +367,13 @@
     }
 
     function maxDayForMonth(monthIndex, year) {
-      return monthIndex === 13 ? (isLeap(year) ? 2 : 1) : 28;
+      return monthIndex >= 13 ? 1 : 28;
     }
 
     function selectionToOrdinal(monthIndex, day, year) {
-      return monthIndex === 13 ? 364 + day : toOrdinal(monthIndex, day);
+      if (monthIndex === 13) return 365;
+      if (monthIndex === 14) return 366;
+      return toOrdinal(monthIndex, day);
     }
 
     function updateDayInputLimit(monthSelect, dayInput) {
@@ -411,33 +413,37 @@
 
     function monthOptions(){
       const monthOpts = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
-      const intercalaryOpt = `<option value="13">Intercalary day(s)</option>`;
-      const opts = monthOpts + intercalaryOpt;
-      el.sm.innerHTML = opts;
-      el.em.innerHTML = opts;
-      el.bdm.innerHTML = opts;
-      el.sm.value = "0";
-      el.em.value = "0";
-      el.bdm.value = "0";
-      updateDayInputLimit(el.sm, el.sd);
-      updateDayInputLimit(el.em, el.ed);
-      updateDayInputLimit(el.bdm, el.bdd);
+      const intercalaryOpts = [`<option value="13">Intercalary day 1</option>`];
+      if (isLeap(state.year)) intercalaryOpts.push(`<option value="14">Intercalary day 2</option>`);
+      const opts = monthOpts + intercalaryOpts.join("");
+
+      const bindMonthSelect = (monthSelect, daySelect, defaultValue = 0) => {
+        const previous = Number(monthSelect.value);
+        monthSelect.innerHTML = opts;
+        const hasPrevious = Number.isInteger(previous) && [...monthSelect.options].some(o => Number(o.value) === previous);
+        monthSelect.value = hasPrevious ? String(previous) : String(defaultValue);
+        updateDayInputLimit(monthSelect, daySelect);
+      };
+
+      bindMonthSelect(el.sm, el.sd, 0);
+      bindMonthSelect(el.em, el.ed, 0);
+      bindMonthSelect(el.bdm, el.bdd, 0);
     }
 
     function syncBirthdayInputsFromState() {
       const ord = state.profile?.birthdayOrd;
       if (Number.isInteger(ord) && ord >= 1 && ord <= maxOrdinal(state.year)) {
         const info = fromOrdinal(ord);
-        el.bdm.value = String(info.inter ? 13 : info.m);
-        el.bdd.value = String(info.d);
+        el.bdm.value = String(info.inter ? (12 + info.d) : info.m);
         updateDayInputLimit(el.bdm, el.bdd);
+        el.bdd.value = String(info.inter ? 1 : info.d);
         return;
       }
       const todayOrd = todayOrdinalInYear(state.year);
       const fallback = todayOrd ? fromOrdinal(Math.min(todayOrd, maxOrdinal(state.year))) : { m: 0, d: 1, inter: false };
-      el.bdm.value = String(fallback.inter ? 13 : fallback.m);
-      el.bdd.value = String(fallback.d);
+      el.bdm.value = String(fallback.inter ? (12 + fallback.d) : fallback.m);
       updateDayInputLimit(el.bdm, el.bdd);
+      el.bdd.value = String(fallback.inter ? 1 : fallback.d);
     }
 
     function periodSetForView(){
@@ -521,10 +527,9 @@
         state.year = Math.max(1, state.year - 1);
         state.monthIndex = 13;
         el.yearInput.value = String(state.year);
+        monthOptions();
+        syncBirthdayInputsFromState();
         renderEntries();
-        updateDayInputLimit(el.sm, el.sd);
-        updateDayInputLimit(el.em, el.ed);
-        updateDayInputLimit(el.bdm, el.bdd);
       } else {
         state.monthIndex -= 1;
       }
@@ -536,10 +541,9 @@
         state.year += 1;
         state.monthIndex = 0;
         el.yearInput.value = String(state.year);
+        monthOptions();
+        syncBirthdayInputsFromState();
         renderEntries();
-        updateDayInputLimit(el.sm, el.sd);
-        updateDayInputLimit(el.em, el.ed);
-        updateDayInputLimit(el.bdm, el.bdd);
       } else {
         state.monthIndex += 1;
       }
@@ -549,9 +553,8 @@
       const y = Number(el.yearInput.value);
       if(!Number.isInteger(y) || y<1) return;
       state.year = y;
-      updateDayInputLimit(el.sm, el.sd);
-      updateDayInputLimit(el.em, el.ed);
-      updateDayInputLimit(el.bdm, el.bdd);
+      monthOptions();
+      syncBirthdayInputsFromState();
       renderCalendar();
       renderEntries();
     };
@@ -565,9 +568,8 @@
         state.monthIndex = info.inter ? 13 : info.m;
       }
       el.yearInput.value = String(state.year);
-      updateDayInputLimit(el.sm, el.sd);
-      updateDayInputLimit(el.em, el.ed);
-      updateDayInputLimit(el.bdm, el.bdd);
+      monthOptions();
+      syncBirthdayInputsFromState();
       renderCalendar();
       renderEntries();
     };
@@ -626,16 +628,16 @@
 
     if (todayOrd) {
       const startInfo = fromOrdinal(todayOrd);
-      el.sm.value = String(startInfo.inter ? 13 : startInfo.m);
-      el.sd.value = String(startInfo.d);
+      el.sm.value = String(startInfo.inter ? (12 + startInfo.d) : startInfo.m);
+      updateDayInputLimit(el.sm, el.sd);
+      el.sd.value = String(startInfo.inter ? 1 : startInfo.d);
 
       // +4 ergibt eine 5-Tage-Periode (z. B. Tag 10 bis 14)
       const endOrd = Math.min(todayOrd + 4, maxOrdinal(state.year));
       const endInfo = fromOrdinal(endOrd);
-      el.em.value = String(endInfo.inter ? 13 : endInfo.m);
-      el.ed.value = String(endInfo.d);
-      updateDayInputLimit(el.sm, el.sd);
+      el.em.value = String(endInfo.inter ? (12 + endInfo.d) : endInfo.m);
       updateDayInputLimit(el.em, el.ed);
+      el.ed.value = String(endInfo.inter ? 1 : endInfo.d);
     }
     
     setRememberSignin(wantsRememberSignin());
