@@ -45,6 +45,9 @@
     .yo-day.period.weekend{background:rgba(255,107,138,.8)}
     a{color:#38d6c0}
     .astro{font-size:.68rem;color:#f9a825;margin-top:2px}
+    #yearInput{width:68px;padding:6px 6px;appearance:textfield;-moz-appearance:textfield}
+    #yearInput::-webkit-outer-spin-button,
+    #yearInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
   </style>
 </head>
@@ -56,7 +59,7 @@
         <button id="prev" style="padding:6px 8px">◀</button>
         <strong id="monthLabel" style="flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden"></strong>
         <button id="next" style="padding:6px 8px">▶</button>
-        <input id="yearInput" type="number" min="1" value="2026" aria-label="Year" style="width:54px; padding:6px 4px" />
+        <input id="yearInput" type="number" min="1" value="2026" aria-label="Year" />
         <button id="jump" style="padding:6px 8px">Go</button>
         <button id="todayBtn" style="padding:6px 8px">Today</button>
         <button id="overviewBtn" style="padding:6px 8px">Year in Pixels</button>
