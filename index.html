@@ -425,7 +425,7 @@
         monthSelect.innerHTML = opts;
         const hasPrevious = Number.isInteger(previous) && [...monthSelect.options].some(o => Number(o.value) === previous);
         monthSelect.value = hasPrevious ? String(previous) : String(defaultValue);
-        updateDayInputLimit(monthSelect, daySelect);
+        setDayLimit(monthSelect, daySelect, monthSelect === el.bdm);
       };
 
       bindMonthSelect(el.sm, el.sd, 0);
