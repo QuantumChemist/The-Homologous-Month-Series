@@ -734,6 +734,7 @@
       if (start > end) [start, end] = [end, start];
       if (end > maxOrdinal(state.year)) return alert("Range exceeds this year's day count.");
       const updated = { year: state.year, start, end, notes: el.notes.value.trim() };
+      const wasEditing = Boolean(state.editingEntry);
       if (state.editingEntry) {
         const idx = state.entries.indexOf(state.editingEntry);
         if (idx >= 0) state.entries[idx] = updated;
@@ -745,6 +746,7 @@
       el.save.textContent = "Save";
       el.cancelEdit.hidden = true;
       await persistToDrive(); renderCalendar(); renderEntries(); el.notes.value = "";
+      if (wasEditing) resetPeriodFormToToday();
     };
 
 
