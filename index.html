@@ -23,13 +23,15 @@
     button{background:var(--btn);cursor:pointer}
     .muted{color:var(--muted);font-size:.9rem}
     .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
-    .wd{font-size:.8rem;color:var(--muted);text-align:center}
+    .wd,.dow{font-size:.8rem;color:var(--muted);text-align:center}
     .day{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#101935;position:relative}
     .period{outline:2px solid rgba(255,107,138,.5);background:rgba(255,107,138,.1)}
     .today{box-shadow:inset 0 0 0 2px var(--today)}
     .dot{position:absolute;right:6px;bottom:6px;width:9px;height:9px;border-radius:999px;background:var(--period)}
     .entries{max-height:250px;overflow:auto;display:grid;gap:8px;margin-top:10px}
     .entry{border:1px solid var(--line);border-radius:8px;padding:8px;background:#0f1730}
+    a{color:#38d6c0}
+    .astro{font-size:.68rem;color:#f9a825;margin-top:2px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
   </style>
 </head>
@@ -46,7 +48,7 @@
         <button id="jump">Go</button>
       </div>
       <div id="calendar"></div>
-      <p class="muted" style="margin-top:8px">Months are fixed 28 days (Sun–Sat). Day 365/366 are intercalary.</p>
+      <p class="muted" style="margin-top:8px">Months are fixed 28 days (4 × 7-day weeks). Day 365/366 are intercalary.</p>
       <p class="muted" style="margin-top:8px">You can find an overview in the <a href="https://github.com/QuantumChemist/The-Homologous-Month-Series">repo</a>.</p>
     </section>
 
@@ -321,6 +323,17 @@
       return Math.floor((t-jan1)/86400000)+1;
     }
 
+    function astroEvent(year, ord) {
+      const s = isLeap(year) ? 1 : 0;
+      const events = {
+        [79 + s]: "🌱 Equinox",
+        [172 + s]: "☀️ Solstice",
+        [265 + s]: "🍂 Equinox",
+        [355 + s]: "❄️ Solstice"
+      };
+      return events[ord] || "";
+    }
+
     function monthOptions(){
       const opts = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
       el.sm.innerHTML = opts; el.em.innerHTML = opts;
@@ -339,31 +352,41 @@
     function renderCalendar(){
       const per = periodSetForView();
       const today = todayOrdinalInYear(state.year);
-      const interView = state.monthIndex === 13;
-      el.label.textContent = interView ? `Intercalary Days — ${state.year}` : `${MONTHS[state.monthIndex]} — ${state.year}`;
+      const isIntercalary = state.monthIndex === 13;
+      const firstOrd = isIntercalary ? 365 : state.monthIndex * 28 + 1;
+      const startWeekday = new Date(state.year, 0, firstOrd).getDay();
+      const dowCount = isIntercalary ? (isLeap(state.year) ? 2 : 1) : 7;
+      const dowHeaders = Array.from({ length: 7 }, (_, i) =>
+        `<div class="dow">${i < dowCount ? WD[(startWeekday + i) % 7] : ""}</div>`
+      ).join("");
 
-      if(interView){
+      el.label.textContent = isIntercalary ? `Intercalary Days — ${state.year}` : `${MONTHS[state.monthIndex]} — ${state.year}`;
+
+      if(isIntercalary){
         const maxI = isLeap(state.year) ? 2 : 1;
-        let html = `<div class="grid">${WD.map(w=>`<div class="wd">${w}</div>`).join("")}</div><div class="row" style="margin-top:8px">`;
+        let html = `<div class="grid">${dowHeaders}</div><div class="row" style="margin-top:8px">`;
         for(let i=1;i<=maxI;i++){
           const ord = 364 + i;
           const cls = ["day"];
           if(per.has(ord)) cls.push("period");
           if(today===ord) cls.push("today");
-          html += `<div class="${cls.join(" ")}" style="width:120px"><div>Intercalary ${i}</div><small>Day ${ord}</small>${per.has(ord)?'<span class="dot"></span>':''}</div>`;
+          const weekday = WD[(startWeekday + (i - 1)) % 7];
+          const astro = astroEvent(state.year, ord);
+          html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}${per.has(ord)?'<span class="dot"></span>':''}</div>`;
         }
         html += `</div>`;
         el.cal.innerHTML = html;
         return;
       }
 
-      let html = `<div class="grid">${WD.map(w=>`<div class="wd">${w}</div>`).join("")}`;
+      let html = `<div class="grid">${dowHeaders}`;
       for(let d=1; d<=28; d++){
         const ord = toOrdinal(state.monthIndex, d);
         const cls = ["day"];
         if(per.has(ord)) cls.push("period");
         if(today===ord) cls.push("today");
-        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${per.has(ord)?'<span class="dot"></span>':''}</div>`;
+        const astro = astroEvent(state.year, ord);
+        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}${per.has(ord)?'<span class="dot"></span>':''}</div>`;
       }
       html += `</div>`;
       el.cal.innerHTML = html;
