@@ -45,7 +45,7 @@
     .yo-day.period.weekend{background:rgba(255,107,138,.8)}
     a{color:#38d6c0}
     .astro{font-size:.68rem;color:#f9a825;margin-top:2px}
-    #yearInput{width:56px;padding:6px 3px;appearance:textfield;-moz-appearance:textfield}
+    #yearInput{width:6ch;min-width:6ch;padding:6px 3px;appearance:textfield;-moz-appearance:textfield}
     #yearInput::-webkit-outer-spin-button,
     #yearInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
@@ -420,6 +420,16 @@
       }
     }
 
+    function fitYearInputWidth() {
+      const digits = Math.max(4, el.yearInput.value.trim().length || 1);
+      el.yearInput.style.width = `${digits + 2}ch`;
+    }
+
+    function setYearInput(year) {
+      el.yearInput.value = String(year);
+      fitYearInputWidth();
+    }
+
     function astroEvent(year, ord) {
       const shift = isLeap(year) ? 1 : 0;
       const labels = [];
@@ -595,7 +605,7 @@
       if (state.monthIndex === 0) {
         state.year = Math.max(1, state.year - 1);
         state.monthIndex = 13;
-        el.yearInput.value = String(state.year);
+        setYearInput(state.year);
         monthOptions();
         syncBirthdayInputsFromState();
         renderEntries();
@@ -609,7 +619,7 @@
       if (state.monthIndex === 13) {
         state.year += 1;
         state.monthIndex = 0;
-        el.yearInput.value = String(state.year);
+        setYearInput(state.year);
         monthOptions();
         syncBirthdayInputsFromState();
         renderEntries();
@@ -622,6 +632,7 @@
       const y = Number(el.yearInput.value);
       if(!Number.isInteger(y) || y<1) return;
       state.year = y;
+      setYearInput(state.year);
       monthOptions();
       syncBirthdayInputsFromState();
       renderCalendar();
@@ -636,7 +647,7 @@
         const info = fromOrdinal(ord);
         state.monthIndex = info.inter ? 13 : info.m;
       }
-      el.yearInput.value = String(state.year);
+      setYearInput(state.year);
       monthOptions();
       syncBirthdayInputsFromState();
       renderCalendar();
@@ -655,6 +666,8 @@
     el.sm.onchange = () => setDayLimit(el.sm, el.sd);
     el.em.onchange = () => setDayLimit(el.em, el.ed);
     el.bdm.onchange = () => setDayLimit(el.bdm, el.bdd, true);
+    el.yearInput.addEventListener("input", fitYearInputWidth);
+    el.yearInput.addEventListener("change", fitYearInputWidth);
     window.addEventListener("resize", fitMonthLabel);
 
     el.save.onclick = async () => {
@@ -719,7 +732,7 @@
     
     setRememberSignin(wantsRememberSignin());
 
-    el.yearInput.value = String(state.year);
+    setYearInput(state.year);
     renderCalendar();
     renderEntries();
 
