@@ -32,6 +32,17 @@
     .dot{position:absolute;right:6px;bottom:6px;width:9px;height:9px;border-radius:999px;background:var(--period)}
     .entries{max-height:250px;overflow:auto;display:grid;gap:8px;margin-top:10px}
     .entry{border:1px solid var(--line);border-radius:8px;padding:8px;background:#0f1730}
+    .year-overview{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#0f1730}
+    .year-overview[hidden]{display:none}
+    .yo-row{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;margin-bottom:4px}
+    .yo-label{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .yo-days{display:grid;grid-template-columns:repeat(28,1fr);gap:3px}
+    .yo-days.intercalary{grid-template-columns:repeat(2,1fr);max-width:62px}
+    .yo-day{width:100%;aspect-ratio:1/1;border-radius:3px;background:#1a2346;border:1px solid #2b365f}
+    .yo-day.period{background:rgba(255,107,138,.72);border-color:#ff6b8a}
+    .yo-day.today{outline:1px solid var(--today)}
+    .yo-day.weekend{background:rgba(124,140,255,.2)}
+    .yo-day.period.weekend{background:rgba(255,107,138,.8)}
     a{color:#38d6c0}
     .astro{font-size:.68rem;color:#f9a825;margin-top:2px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
@@ -48,8 +59,10 @@
         <input id="yearInput" type="number" min="1" value="2026" aria-label="Year" style="width:54px; padding:6px 4px" />
         <button id="jump" style="padding:6px 8px">Go</button>
         <button id="todayBtn" style="padding:6px 8px">Today</button>
+        <button id="overviewBtn" style="padding:6px 8px">Year overview</button>
       </div>
       <div id="calendar"></div>
+      <div id="yearOverview" class="year-overview" hidden></div>
       <p class="muted" style="margin-top:8px">Months are fixed 28 days (4 × 7-day weeks). Day 365/366 are intercalary.</p>
       <p class="muted" style="margin-top:8px">You can find an overview in the <a href="https://github.com/QuantumChemist/The-Homologous-Month-Series">repo</a> · <a href="privacy.html">Privacy &amp; Terms</a>.</p>
     </section>
@@ -131,7 +144,7 @@
 
     const el = {
       prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"),
-      yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), sm: q("sm"), em: q("em"),
+      yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), overviewBtn: q("overviewBtn"), yearOverview: q("yearOverview"), sm: q("sm"), em: q("em"),
       sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), entries: q("entries"), clearAll: q("clearAll"),
       bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday")
     };
@@ -467,9 +480,43 @@
       return set;
     }
 
+    function renderYearOverview(periodSet, todayOrd) {
+      if (el.yearOverview.hidden) return;
+      const rows = [];
+      for (let m = 0; m < MONTHS.length; m++) {
+        const cells = [];
+        for (let d = 1; d <= 28; d++) {
+          const ord = toOrdinal(m, d);
+          const wd = new Date(state.year, 0, ord).getDay();
+          const cls = ["yo-day"];
+          if (wd === 0 || wd === 6) cls.push("weekend");
+          if (periodSet.has(ord)) cls.push("period");
+          if (todayOrd === ord) cls.push("today");
+          cells.push(`<div class="${cls.join(" ")}" title="${MONTHS[m]} ${d} (Day ${ord})"></div>`);
+        }
+        rows.push(`<div class="yo-row"><div class="yo-label">${MONTHS[m]}</div><div class="yo-days">${cells.join("")}</div></div>`);
+      }
+
+      const interCount = isLeap(state.year) ? 2 : 1;
+      const interCells = [];
+      for (let i = 1; i <= interCount; i++) {
+        const ord = 364 + i;
+        const wd = new Date(state.year, 0, ord).getDay();
+        const cls = ["yo-day"];
+        if (wd === 0 || wd === 6) cls.push("weekend");
+        if (periodSet.has(ord)) cls.push("period");
+        if (todayOrd === ord) cls.push("today");
+        interCells.push(`<div class="${cls.join(" ")}" title="Intercalary ${i} (Day ${ord})"></div>`);
+      }
+      rows.push(`<div class="yo-row"><div class="yo-label">Intercalary</div><div class="yo-days intercalary">${interCells.join("")}</div></div>`);
+
+      el.yearOverview.innerHTML = rows.join("");
+    }
+
     function renderCalendar(){
       const per = periodSetForView();
       const today = todayOrdinalInYear(state.year);
+      renderYearOverview(per, today);
       const isIntercalary = state.monthIndex === 13;
       const firstOrd = isIntercalary ? 365 : state.monthIndex * 28 + 1;
       const startWeekday = new Date(state.year, 0, firstOrd).getDay();
@@ -591,6 +638,14 @@
       syncBirthdayInputsFromState();
       renderCalendar();
       renderEntries();
+    };
+
+
+    el.overviewBtn.onclick = () => {
+      el.yearOverview.hidden = !el.yearOverview.hidden;
+      if (!el.yearOverview.hidden) {
+        renderYearOverview(periodSetForView(), todayOrdinalInYear(state.year));
+      }
     };
 
 
