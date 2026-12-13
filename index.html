@@ -70,7 +70,7 @@
           <select id="sm"></select>
         </label>
         <label>Start day
-          <input id="sd" type="number" min="1" max="28" value="1" style="width:80px">
+          <select id="sd"></select>
         </label>
       </div>
       <div class="row" style="margin-top:8px">
@@ -78,7 +78,7 @@
           <select id="em"></select>
         </label>
         <label>End day
-          <input id="ed" type="number" min="1" max="28" value="5" style="width:80px">
+          <select id="ed"></select>
         </label>
       </div>
       <label style="display:block;margin-top:8px">Notes
@@ -94,7 +94,7 @@
           <select id="bdm"></select>
         </label>
         <label>Birthday day
-          <input id="bdd" type="number" min="1" max="28" value="1" style="width:80px">
+          <select id="bdd"></select>
         </label>
         <button id="saveBirthday">Save birthday</button>
         <button id="clearBirthday">Clear birthday</button>
@@ -378,8 +378,11 @@
     function updateDayInputLimit(monthSelect, dayInput) {
       const monthIndex = Number(monthSelect.value);
       const max = maxDayForMonth(monthIndex, state.year);
-      dayInput.max = String(max);
       const current = Number(dayInput.value) || 1;
+      dayInput.innerHTML = Array.from({ length: max }, (_, i) => {
+        const day = i + 1;
+        return `<option value="${day}">${day}</option>`;
+      }).join("");
       dayInput.value = String(Math.min(Math.max(current, 1), max));
     }
 
