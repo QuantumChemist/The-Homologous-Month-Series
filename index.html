@@ -399,13 +399,17 @@
       const labels = [];
       const fixedEvents = {
         [79 + shift]: "🌱 Equinox",
-        [172 + shift]: "☀️ Solstice",
+        [172 + shift]: "☀ Solstice",
         [265 + shift]: "🍂 Equinox",
-        [355 + shift]: "❄️ Solstice",
+        [355 + shift]: "❄ Solstice",
         [365 + shift]: "✨ Sylvester"
       };
       if (fixedEvents[ord]) labels.push(fixedEvents[ord]);
-      if (state.profile?.birthdayOrd === ord) labels.push("🎂 Birthday");
+
+      const bday = state.profile?.birthdayOrd;
+      if (bday === ord || (bday === 366 && !isLeap(year) && ord === 365)) {
+        labels.push("🎂 Birthday");
+      }
       return labels.join(" · ");
     }
 
