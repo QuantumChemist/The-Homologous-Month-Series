@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0b1020" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://accounts.google.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>The Homologous Month Series</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -210,15 +211,40 @@
     }
 
     function normalizeDriveData(raw) {
-      if (Array.isArray(raw)) {
-        return { entries: raw, profile: { birthdayOrd: null } };
-      }
-      if (raw && typeof raw === "object") {
-        const entries = Array.isArray(raw.entries) ? raw.entries : [];
-        const birthdayOrd = Number.isInteger(raw.profile?.birthdayOrd) ? raw.profile.birthdayOrd : null;
-        return { entries, profile: { birthdayOrd } };
-      }
-      return { entries: [], profile: { birthdayOrd: null } };
+      const rawEntries = Array.isArray(raw)
+        ? raw
+        : (raw && typeof raw === "object" && Array.isArray(raw.entries) ? raw.entries : []);
+
+      const entries = rawEntries
+        .filter((e) => e && typeof e === "object")
+        .map((e) => {
+          const year = Number.isInteger(e.year) ? e.year : null;
+          const start = Number.isInteger(e.start) ? e.start : null;
+          const end = Number.isInteger(e.end) ? e.end : null;
+          const notes = typeof e.notes === "string" ? e.notes : "";
+          if (!Number.isInteger(year) || year < 1 || !Number.isInteger(start) || !Number.isInteger(end)) {
+            return null;
+          }
+
+          let normalizedStart = start;
+          let normalizedEnd = end;
+          if (normalizedStart > normalizedEnd) {
+            [normalizedStart, normalizedEnd] = [normalizedEnd, normalizedStart];
+          }
+
+          const max = maxOrdinal(year);
+          if (normalizedStart < 1 || normalizedEnd < 1 || normalizedStart > max || normalizedEnd > max) {
+            return null;
+          }
+
+          return { year, start: normalizedStart, end: normalizedEnd, notes };
+        })
+        .filter(Boolean);
+
+      const rawBirthday = raw && typeof raw === "object" ? raw.profile?.birthdayOrd : null;
+      const birthdayOrd = Number.isInteger(rawBirthday) && rawBirthday >= 1 && rawBirthday <= 366 ? rawBirthday : null;
+
+      return { entries, profile: { birthdayOrd } };
     }
 
     function serializeDriveData() {
