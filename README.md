@@ -29,7 +29,7 @@ The homologous series of months:
 
 Day 365/366: Intercalary days
 
-28 days/moth, Sun--Sat (rotating with actual weekday)
+28 days/month, Sun--Sat (rotating with actual weekday)
 
 ## A Feminist, Ruler-Free Calendar
 
@@ -47,4 +47,8 @@ Built around a fixed 28-day menstrual cycle rhythm instead of forcing bodies int
 * **As-Is Personal Tool:** This application is provided free of charge "as is", without warranties of any kind.
 * **Not Medical Advice:** This calendar and cycle tracker is intended purely for personal organization and informational purposes and does not constitute medical advice or contraception guidance.
 
-`Copyright (c) 2026 Christina Ertural – All Rights Reserved`
+## License
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org) — free to use, modify, and share for non-commercial purposes; commercial use is reserved exclusively for the author.
+
+Required Notice: Copyright (c) 2026 Christina Ertural
