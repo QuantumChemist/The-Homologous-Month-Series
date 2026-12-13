@@ -411,7 +411,7 @@
 
     function monthOptions(){
       const monthOpts = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
-      const intercalaryOpt = `<option value="13">Intercalary day(s)</option>`;
+      const intercalaryOpt = `<option value="13">Intercalary day</option>`;
       const opts = monthOpts + intercalaryOpt;
 
       const bindMonthSelect = (monthSelect, daySelect, defaultValue = 0) => {
