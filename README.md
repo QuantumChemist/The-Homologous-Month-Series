@@ -29,7 +29,7 @@ The homologous series of months:
 
 Day 365/366: Intercalary days
 
-28 days/month, Sun--Sat (rotating with actual weekday)
+28 days/month, D1--D7 (rotating with actual weekday)
 
 ## A Feminist, Ruler-Free Calendar
 
