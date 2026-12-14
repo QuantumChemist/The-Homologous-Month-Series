@@ -172,6 +172,25 @@
       syncStatus.textContent = msg;
     }
 
+    function resetEditState() {
+      state.editingEntry = null;
+      el.save.textContent = "Save";
+      el.cancelEdit.hidden = true;
+    }
+
+    function applyYearChange(newYear) {
+      state.year = newYear;
+      setYearInput(state.year);
+      monthOptions();
+      syncBirthdayInputsFromState();
+    }
+
+    function getEntriesForYear(year = state.year) {
+      return state.entries
+        .filter((e) => e.year === year)
+        .sort((a, b) => a.start - b.start);
+    }
+
 
     function initCycleLengthOptions() {
       el.cycleLength.innerHTML = Array.from({ length: 46 }, (_, i) => {
@@ -417,13 +436,11 @@
       driveFileId = null;
       state.entries = [];
       state.profile = { birthdayOrd: null, cycleLength: 28 };
-      state.editingEntry = null;
       setRememberSignin(false);
       setLoginHint("");
       syncBirthdayInputsFromState();
       el.cycleLength.value = "28";
-      el.save.textContent = "Save";
-      el.cancelEdit.hidden = true;
+      resetEditState();
       loginBtn.style.display = "inline-block";
       logoutBtn.style.display = "none";
       setStatus("Signed out");
@@ -449,8 +466,8 @@
       return Math.floor((t-jan1)/86400000)+1;
     }
 
-    function maxDayForMonth(monthIndex, year) {
-      return monthIndex === 13 ? (isLeap(year) ? 2 : 1) : 28;
+    function maxDayForMonth(monthIndex, year, allowLeap = false) {
+      return monthIndex === 13 ? ((allowLeap || isLeap(year)) ? 2 : 1) : 28;
     }
 
     function selectionToOrdinal(monthIndex, day, year) {
@@ -459,7 +476,7 @@
 
     function setDayLimit(monthSelect, dayInput, allowLeap = false) {
       const monthIndex = Number(monthSelect.value);
-      const max = monthIndex === 13 ? ((allowLeap || isLeap(state.year)) ? 2 : 1) : 28;
+      const max = maxDayForMonth(monthIndex, state.year, allowLeap);
       const current = Number(dayInput.value) || 1;
       dayInput.innerHTML = Array.from({ length: max }, (_, i) => {
         const day = i + 1;
@@ -677,19 +694,16 @@
     }
 
     function renderEntries(){
-      const list = state.entries
-        .filter(e=>e.year===state.year)
-        .sort((a,b)=>a.start-b.start);
-      if(!list.length){ el.entries.innerHTML = `<div class="muted">No entries yet.</div>`; renderNextPeriodEstimate(); return; }
-      el.entries.innerHTML = list.map((e,idx)=>{
+      const yearEntries = getEntriesForYear();
+      if(!yearEntries.length){ el.entries.innerHTML = `<div class="muted">No entries yet.</div>`; renderNextPeriodEstimate(); return; }
+      el.entries.innerHTML = yearEntries.map((e,idx)=>{
         const s = fromOrdinal(e.start), t = fromOrdinal(e.end);
         const a = s.inter ? `Intercalary ${s.d}` : `${MONTHS[s.m]} ${s.d}`;
         const b = t.inter ? `Intercalary ${t.d}` : `${MONTHS[t.m]} ${t.d}`;
         return `<div class="entry"><strong>${a} → ${b}</strong><div class="muted">Day ${e.start}–${e.end}</div>${e.notes?`<div>${escapeHtml(e.notes)}</div>`:""}<div style="margin-top:6px"><button data-edit="${idx}">Edit</button> <button data-del="${idx}">Delete</button></div></div>`;
       }).join("");
       el.entries.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
-        const viewList = state.entries.filter(e => e.year === state.year).sort((a, b) => a.start - b.start);
-        const victim = viewList[Number(b.dataset.edit)];
+        const victim = yearEntries[Number(b.dataset.edit)];
         if (!victim) return;
         const startInfo = fromOrdinal(victim.start);
         const endInfo = fromOrdinal(victim.end);
@@ -705,13 +719,11 @@
         el.cancelEdit.hidden = false;
       });
       el.entries.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
-        const viewList = state.entries.filter(e => e.year === state.year).sort((a, b) => a.start - b.start);
-        const victim = viewList[Number(b.dataset.del)];
+        const victim = yearEntries[Number(b.dataset.del)];
+        if (!victim) return;
         state.entries = state.entries.filter(e => !(e.year === victim.year && e.start === victim.start && e.end === victim.end && e.notes === victim.notes));
         if (state.editingEntry === victim) {
-          state.editingEntry = null;
-          el.save.textContent = "Save";
-          el.cancelEdit.hidden = true;
+          resetEditState();
         }
         await persistToDrive(); renderCalendar(); renderEntries();
       });
@@ -724,11 +736,8 @@
  //   el.next.onclick = ()=>{ state.monthIndex = (state.monthIndex+1)%14; renderCalendar(); };
     el.prev.onclick = () => {
       if (state.monthIndex === 0) {
-        state.year = Math.max(1, state.year - 1);
+        applyYearChange(Math.max(1, state.year - 1));
         state.monthIndex = 13;
-        setYearInput(state.year);
-        monthOptions();
-        syncBirthdayInputsFromState();
         renderEntries();
       } else {
         state.monthIndex -= 1;
@@ -738,11 +747,8 @@
     
     el.next.onclick = () => {
       if (state.monthIndex === 13) {
-        state.year += 1;
+        applyYearChange(state.year + 1);
         state.monthIndex = 0;
-        setYearInput(state.year);
-        monthOptions();
-        syncBirthdayInputsFromState();
         renderEntries();
       } else {
         state.monthIndex += 1;
@@ -752,25 +758,19 @@
     el.jump.onclick = ()=>{
       const y = Number(el.yearInput.value);
       if(!Number.isInteger(y) || y<1) return;
-      state.year = y;
-      setYearInput(state.year);
-      monthOptions();
-      syncBirthdayInputsFromState();
+      applyYearChange(y);
       renderCalendar();
       renderEntries();
     };
 
     el.todayBtn.onclick = () => {
       const now = new Date();
-      state.year = now.getFullYear();
+      applyYearChange(now.getFullYear());
       const ord = todayOrdinalInYear(state.year);
       if (ord) {
         const info = fromOrdinal(ord);
         state.monthIndex = info.inter ? 13 : info.m;
       }
-      setYearInput(state.year);
-      monthOptions();
-      syncBirthdayInputsFromState();
       renderCalendar();
       renderEntries();
     };
@@ -798,9 +798,7 @@
     el.yearInput.addEventListener("change", fitYearInputWidth);
     window.addEventListener("resize", fitMonthLabel);
     el.cancelEdit.onclick = () => {
-      state.editingEntry = null;
-      el.save.textContent = "Save";
-      el.cancelEdit.hidden = true;
+      resetEditState();
       el.notes.value = "";
       resetPeriodFormToToday();
     };
@@ -824,9 +822,7 @@
       } else {
         state.entries.push(updated);
       }
-      state.editingEntry = null;
-      el.save.textContent = "Save";
-      el.cancelEdit.hidden = true;
+      resetEditState();
       await persistToDrive(); renderCalendar(); renderEntries(); el.notes.value = "";
       if (wasEditing) resetPeriodFormToToday();
     };
@@ -835,7 +831,7 @@
     el.saveBirthday.onclick = async () => {
       const m = Number(el.bdm.value);
       const d = Number(el.bdd.value);
-      const maxD = m === 13 ? 2 : 28;
+      const maxD = maxDayForMonth(m, state.year, true);
       if (d < 1 || d > maxD) return alert(`Birthday day must be 1..${maxD}.`);
       state.profile.birthdayOrd = selectionToOrdinal(m, d, state.year);
       await persistToDrive();
@@ -852,9 +848,7 @@
     el.clearYear.onclick = async () => {
       if (!confirm(`Delete all entries for ${state.year}?`)) return;
       state.entries = state.entries.filter(e => e.year !== state.year);
-      state.editingEntry = null;
-      el.save.textContent = "Save";
-      el.cancelEdit.hidden = true;
+      resetEditState();
       await persistToDrive();
       renderCalendar();
       renderEntries();
@@ -863,9 +857,7 @@
     el.clearAll.onclick = async () => {
       if (!confirm("Delete all entries for all years?")) return;
       state.entries = [];
-      state.editingEntry = null;
-      el.save.textContent = "Save";
-      el.cancelEdit.hidden = true;
+      resetEditState();
       await persistToDrive(); renderCalendar(); renderEntries();
     };
 
