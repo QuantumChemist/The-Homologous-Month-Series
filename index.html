@@ -124,6 +124,12 @@
       </div>
 
       <h2 style="margin-top:12px">Entries (selected year)</h2>
+      <div class="row" style="margin-top:4px">
+        <label class="muted">Cycle days
+          <input id="cycleLength" type="number" min="15" max="60" value="28" style="width:64px" />
+        </label>
+        <span id="nextPeriodText" class="muted">Next period (est.): —</span>
+      </div>
       <div id="entries" class="entries"></div>
       <p class="muted card-footer-bottom" style="padding-top:10px">Stored privately in your Google Drive app folder.</p>
     </section>
@@ -149,12 +155,12 @@
     const logoutBtn = q("logoutBtn");
     const rememberMe = q("rememberMe");
 
-    const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [], profile: { birthdayOrd: null }, editingEntry: null };
+    const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [], profile: { birthdayOrd: null, cycleLength: 28 }, editingEntry: null };
 
     const el = {
       prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"),
       yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), overviewBtn: q("overviewBtn"), yearOverview: q("yearOverview"), sm: q("sm"), em: q("em"),
-      sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), cancelEdit: q("cancelEdit"), entries: q("entries"), clearYear: q("clearYear"), clearAll: q("clearAll"),
+      sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), cancelEdit: q("cancelEdit"), cycleLength: q("cycleLength"), nextPeriodText: q("nextPeriodText"), entries: q("entries"), clearYear: q("clearYear"), clearAll: q("clearAll"),
       bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday")
     };
     
@@ -243,15 +249,18 @@
 
       const rawBirthday = raw && typeof raw === "object" ? raw.profile?.birthdayOrd : null;
       const birthdayOrd = Number.isInteger(rawBirthday) && rawBirthday >= 1 && rawBirthday <= 366 ? rawBirthday : null;
+      const rawCycleLength = raw && typeof raw === "object" ? raw.profile?.cycleLength : null;
+      const cycleLength = Number.isInteger(rawCycleLength) && rawCycleLength >= 15 && rawCycleLength <= 60 ? rawCycleLength : 28;
 
-      return { entries, profile: { birthdayOrd } };
+      return { entries, profile: { birthdayOrd, cycleLength } };
     }
 
     function serializeDriveData() {
       return {
         entries: state.entries,
         profile: {
-          birthdayOrd: Number.isInteger(state.profile?.birthdayOrd) ? state.profile.birthdayOrd : null
+          birthdayOrd: Number.isInteger(state.profile?.birthdayOrd) ? state.profile.birthdayOrd : null,
+          cycleLength: Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28
         }
       };
     }
@@ -275,11 +284,12 @@
         state.profile = normalized.profile;
       } else {
         state.entries = [];
-        state.profile = { birthdayOrd: null };
+        state.profile = { birthdayOrd: null, cycleLength: 28 };
         await persistToDrive();
       }
 
       syncBirthdayInputsFromState();
+      el.cycleLength.value = String(state.profile.cycleLength || 28);
       renderCalendar();
       renderEntries();
       setStatus("Synced with Google Drive ✓");
@@ -394,11 +404,12 @@
       accessToken = null;
       driveFileId = null;
       state.entries = [];
-      state.profile = { birthdayOrd: null };
+      state.profile = { birthdayOrd: null, cycleLength: 28 };
       state.editingEntry = null;
       setRememberSignin(false);
       setLoginHint("");
       syncBirthdayInputsFromState();
+      el.cycleLength.value = "28";
       el.save.textContent = "Save";
       el.cancelEdit.hidden = true;
       loginBtn.style.display = "inline-block";
@@ -534,6 +545,31 @@
       el.ed.value = String(endInfo.d);
     }
 
+    function formatDateDE(date) {
+      const d = String(date.getDate()).padStart(2, "0");
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const y = date.getFullYear();
+      return `${d}.${m}.${y}`;
+    }
+
+    function renderNextPeriodEstimate() {
+      const cycle = Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28;
+      const validEntries = state.entries
+        .filter((e) => Number.isInteger(e?.year) && Number.isInteger(e?.start))
+        .sort((a, b) => (a.year - b.year) || (a.start - b.start));
+
+      if (!validEntries.length) {
+        el.nextPeriodText.textContent = "Next period (est.): —";
+        return;
+      }
+
+      const latest = validEntries[validEntries.length - 1];
+      const base = new Date(latest.year, 0, latest.start);
+      const next = new Date(base);
+      next.setDate(next.getDate() + cycle);
+      el.nextPeriodText.textContent = `Next period (est.): ${formatDateDE(next)}`;
+    }
+
     function periodSetForView(){
       const set = new Set();
       for(const e of state.entries){
@@ -632,7 +668,7 @@
       const list = state.entries
         .filter(e=>e.year===state.year)
         .sort((a,b)=>a.start-b.start);
-      if(!list.length){ el.entries.innerHTML = `<div class="muted">No entries yet.</div>`; return; }
+      if(!list.length){ el.entries.innerHTML = `<div class="muted">No entries yet.</div>`; renderNextPeriodEstimate(); return; }
       el.entries.innerHTML = list.map((e,idx)=>{
         const s = fromOrdinal(e.start), t = fromOrdinal(e.end);
         const a = s.inter ? `Intercalary ${s.d}` : `${MONTHS[s.m]} ${s.d}`;
@@ -667,6 +703,7 @@
         }
         await persistToDrive(); renderCalendar(); renderEntries();
       });
+      renderNextPeriodEstimate();
     }
 
     function escapeHtml(s){ return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
@@ -738,6 +775,15 @@
     el.sm.onchange = () => setDayLimit(el.sm, el.sd);
     el.em.onchange = () => setDayLimit(el.em, el.ed);
     el.bdm.onchange = () => setDayLimit(el.bdm, el.bdd, true);
+    el.cycleLength.addEventListener("change", async () => {
+      let cycle = Number(el.cycleLength.value);
+      if (!Number.isInteger(cycle)) cycle = 28;
+      cycle = Math.min(60, Math.max(15, cycle));
+      state.profile.cycleLength = cycle;
+      el.cycleLength.value = String(cycle);
+      renderNextPeriodEstimate();
+      if (accessToken) await persistToDrive();
+    });
     el.yearInput.addEventListener("input", fitYearInputWidth);
     el.yearInput.addEventListener("change", fitYearInputWidth);
     window.addEventListener("resize", fitMonthLabel);
