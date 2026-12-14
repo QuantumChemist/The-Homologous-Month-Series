@@ -2,9 +2,9 @@
 
 <div align="right">
 
-*„Wann hat dein Kumpel eigentlich Geburtstag?“*  
+*„Wann hat deine Bestie eigentlich Geburtstag?“*  
 „Am 14. Dio— *rastet komplett aus* **DIOOOOOOOO WRYYYYYYY! KONO DIOBER DA!**   ✨💖🔥🤸🏻‍♀️ —ber. 😁“
-
+ 
 </div>
 
 
