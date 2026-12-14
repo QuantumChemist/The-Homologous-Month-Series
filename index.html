@@ -50,7 +50,7 @@
     #yearInput{width:6ch;min-width:6ch;padding:6px 3px;text-align:center;appearance:textfield;-moz-appearance:textfield}
     #yearInput::-webkit-outer-spin-button,
     #yearInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-    #bdd,#cycleLength{width:72px}
+    .select-number{width:72px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
   </style>
 </head>
@@ -92,7 +92,7 @@
           <select id="sm"></select>
         </label>
         <label>Start day
-          <select id="sd"></select>
+          <select id="sd" class="select-number"></select>
         </label>
       </div>
       <div class="row" style="margin-top:8px">
@@ -100,7 +100,7 @@
           <select id="em"></select>
         </label>
         <label>End day
-          <select id="ed"></select>
+          <select id="ed" class="select-number"></select>
         </label>
       </div>
       <label style="display:block;margin-top:8px">Notes
@@ -118,7 +118,7 @@
           <select id="bdm"></select>
         </label>
         <label>Birthday day
-          <select id="bdd"></select>
+          <select id="bdd" class="select-number"></select>
         </label>
         <button id="saveBirthday">Save birthday</button>
         <button id="clearBirthday">Clear birthday</button>
@@ -127,7 +127,7 @@
       <h2 style="margin-top:12px">Entries (selected year)</h2>
       <div class="row" style="margin-top:4px">
         <label class="muted">Cycle days
-          <select id="cycleLength"></select>
+          <select id="cycleLength" class="select-number"></select>
         </label>
         <span id="nextPeriodText" class="muted">Next period (est.): —</span>
       </div>
