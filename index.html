@@ -126,7 +126,7 @@
       <h2 style="margin-top:12px">Entries (selected year)</h2>
       <div class="row" style="margin-top:4px">
         <label class="muted">Cycle days
-          <input id="cycleLength" type="number" min="15" max="60" value="28" style="width:64px" />
+          <select id="cycleLength" style="width:72px"></select>
         </label>
         <span id="nextPeriodText" class="muted">Next period (est.): —</span>
       </div>
@@ -166,6 +166,14 @@
     
     function setStatus(msg) {
       syncStatus.textContent = msg;
+    }
+
+
+    function initCycleLengthOptions() {
+      el.cycleLength.innerHTML = Array.from({ length: 46 }, (_, i) => {
+        const v = 15 + i;
+        return `<option value="${v}">${v}</option>`;
+      }).join("");
     }
 
     function setRememberSignin(enabled) {
@@ -776,9 +784,7 @@
     el.em.onchange = () => setDayLimit(el.em, el.ed);
     el.bdm.onchange = () => setDayLimit(el.bdm, el.bdd, true);
     el.cycleLength.addEventListener("change", async () => {
-      let cycle = Number(el.cycleLength.value);
-      if (!Number.isInteger(cycle)) cycle = 28;
-      cycle = Math.min(60, Math.max(15, cycle));
+      const cycle = Math.min(60, Math.max(15, Number(el.cycleLength.value) || 28));
       state.profile.cycleLength = cycle;
       el.cycleLength.value = String(cycle);
       renderNextPeriodEstimate();
@@ -866,6 +872,7 @@
     }
     
     monthOptions();
+    initCycleLengthOptions();
     syncBirthdayInputsFromState();
 
     if (todayOrd) {
