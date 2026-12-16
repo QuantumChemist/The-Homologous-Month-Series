@@ -187,7 +187,8 @@
     const WD = ["D7","D1","D2","D3","D4","D5","D6"];
 
     const CLIENT_ID = "498225518385-2t52eks1pbgh8u1ksqi6h6alc1t7irq0.apps.googleusercontent.com";
-    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.app.created openid email";
+    const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar";
+    const DRIVE_SCOPE = `https://www.googleapis.com/auth/drive.appdata ${CALENDAR_SCOPE} openid email`;
     const DRIVE_FILE = "hms-periods.json";
     const APP_CALENDAR_SUMMARY = "The Homologous Month Series";
     const REMEMBER_SIGNIN_KEY = "hms-remember-signin";
@@ -197,6 +198,7 @@
     let driveFileId = null;
     let tokenClient = null;
     let authPromptMode = "consent";
+    let grantedScopes = new Set();
     
     const syncStatus = q("syncStatus");
     const loginBtn = q("loginBtn");
@@ -299,7 +301,17 @@
           ...(options.headers || {})
         }
       });
-      if (!res.ok) throw new Error(`Calendar API error: ${res.status}`);
+      if (!res.ok) {
+        let detail = "";
+        try {
+          const data = await res.json();
+          detail = data?.error?.message || "";
+        } catch (_err) {
+          detail = "";
+        }
+        const suffix = detail ? ` — ${detail}` : "";
+        throw new Error(`Calendar API error: ${res.status}${suffix}`);
+      }
       return res;
     }
 
@@ -431,6 +443,12 @@
           await syncNextPeriodCalendarEvent();
         } catch (err) {
           console.warn("Calendar sync skipped:", err);
+          const message = String(err?.message || "");
+          if (message.includes("missing_calendar_scope")) {
+            setStatus("Synced with Google Drive ✓ · Calendar reminders need re-login consent.");
+          } else {
+            setStatus("Synced with Google Drive ✓ · Calendar reminder sync failed.");
+          }
         }
       }
     }
@@ -450,6 +468,7 @@
             return;
           }
           accessToken = resp.access_token;
+          grantedScopes = new Set(String(resp.scope || "").split(/\s+/).filter(Boolean));
           loginBtn.style.display = "none";
           logoutBtn.style.display = "inline-block";
           try {
@@ -481,6 +500,11 @@
       tokenClient.requestAccessToken(request);
     }
 
+    function hasCalendarScope() {
+      if (!grantedScopes.size) return false;
+      return grantedScopes.has(CALENDAR_SCOPE);
+    }
+
     function trySilentRestore(attempt = 0) {
       if (window.google && google.accounts && google.accounts.oauth2) {
         requestGoogleToken("");
@@ -503,6 +527,7 @@
     logoutBtn.onclick = () => {
       if (accessToken) google.accounts.oauth2.revoke(accessToken);
       accessToken = null;
+      grantedScopes = new Set();
       driveFileId = null;
       state.entries = [];
       state.profile = { birthdayOrd: null, cycleLength: 28, calendarId: null, nextPeriodEventId: null };
@@ -709,6 +734,9 @@
 
     async function syncNextPeriodCalendarEvent() {
       if (!accessToken) return;
+      if (!hasCalendarScope()) {
+        throw new Error("missing_calendar_scope");
+      }
       const latest = getLatestPeriodStart();
       if (!latest) {
         if (state.profile?.calendarId && state.profile?.nextPeriodEventId) {
