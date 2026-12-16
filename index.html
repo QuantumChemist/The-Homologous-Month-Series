@@ -555,11 +555,12 @@
       if(o<=364){ const m=Math.floor((o-1)/28), d=((o-1)%28)+1; return {m,d,inter:false}; }
       return {inter:true, d:o-364}; // 1 or 2
     }
-    function todayOrdinalInYear(y){
+    function todayOrdinalInYear(y) {
       const t = new Date();
-      if(t.getFullYear()!==y) return null;
-      const jan1 = new Date(y,0,1);
-      return Math.floor((t-jan1)/86400000)+1;
+      if (t.getFullYear() !== y) return null;
+      const utcToday = Date.UTC(y, t.getMonth(), t.getDate());
+      const utcJan1 = Date.UTC(y, 0, 1);
+      return Math.round((utcToday - utcJan1) / 86400000) + 1;
     }
 
     function maxDayForMonth(monthIndex, year, allowLeap = false) {
@@ -686,8 +687,9 @@
 
     function formatHmsDateFromDate(date) {
       const year = date.getFullYear();
-      const jan1 = new Date(year, 0, 1);
-      const ord = Math.floor((date - jan1) / 86400000) + 1;
+      const utcDate = Date.UTC(year, date.getMonth(), date.getDate());
+      const utcJan1 = Date.UTC(year, 0, 1);
+      const ord = Math.round((utcDate - utcJan1) / 86400000) + 1;
       const mapped = fromOrdinal(Math.min(Math.max(ord, 1), maxOrdinal(year)));
       return mapped.inter ? `Intercalary ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
     }
