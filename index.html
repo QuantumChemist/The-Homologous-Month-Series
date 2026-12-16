@@ -187,8 +187,9 @@
     const WD = ["D7","D1","D2","D3","D4","D5","D6"];
 
     const CLIENT_ID = "498225518385-2t52eks1pbgh8u1ksqi6h6alc1t7irq0.apps.googleusercontent.com";
-    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata openid email";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar openid email";
     const DRIVE_FILE = "hms-periods.json";
+    const APP_CALENDAR_SUMMARY = "The Homologous Month Series";
     const REMEMBER_SIGNIN_KEY = "hms-remember-signin";
     const LOGIN_HINT_KEY = "hms-login-hint";
     
@@ -202,7 +203,7 @@
     const logoutBtn = q("logoutBtn");
     const rememberMe = q("rememberMe");
 
-    const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [], profile: { birthdayOrd: null, cycleLength: 28 }, editingEntry: null };
+    const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [], profile: { birthdayOrd: null, cycleLength: 28, calendarId: null, nextPeriodEventId: null }, editingEntry: null };
 
     const el = {
       prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"),
@@ -290,6 +291,18 @@
       return res;
     }
 
+    async function calendarFetch(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error(`Calendar API error: ${res.status}`);
+      return res;
+    }
+
     function normalizeDriveData(raw) {
       const rawEntries = Array.isArray(raw)
         ? raw
@@ -325,8 +338,12 @@
       const birthdayOrd = Number.isInteger(rawBirthday) && rawBirthday >= 1 && rawBirthday <= 366 ? rawBirthday : null;
       const rawCycleLength = raw && typeof raw === "object" ? raw.profile?.cycleLength : null;
       const cycleLength = Number.isInteger(rawCycleLength) && rawCycleLength >= 15 && rawCycleLength <= 60 ? rawCycleLength : 28;
+      const rawCalendarId = raw && typeof raw === "object" ? raw.profile?.calendarId : null;
+      const calendarId = typeof rawCalendarId === "string" && rawCalendarId.trim() ? rawCalendarId : null;
+      const rawNextPeriodEventId = raw && typeof raw === "object" ? raw.profile?.nextPeriodEventId : null;
+      const nextPeriodEventId = typeof rawNextPeriodEventId === "string" && rawNextPeriodEventId.trim() ? rawNextPeriodEventId : null;
 
-      return { entries, profile: { birthdayOrd, cycleLength } };
+      return { entries, profile: { birthdayOrd, cycleLength, calendarId, nextPeriodEventId } };
     }
 
     function serializeDriveData() {
@@ -334,7 +351,9 @@
         entries: state.entries,
         profile: {
           birthdayOrd: Number.isInteger(state.profile?.birthdayOrd) ? state.profile.birthdayOrd : null,
-          cycleLength: Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28
+          cycleLength: Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28,
+          calendarId: state.profile?.calendarId || null,
+          nextPeriodEventId: state.profile?.nextPeriodEventId || null
         }
       };
     }
@@ -358,7 +377,7 @@
         state.profile = normalized.profile;
       } else {
         state.entries = [];
-        state.profile = { birthdayOrd: null, cycleLength: 28 };
+        state.profile = { birthdayOrd: null, cycleLength: 28, calendarId: null, nextPeriodEventId: null };
         await persistToDrive();
       }
 
@@ -369,7 +388,8 @@
       setStatus("Synced with Google Drive ✓");
     }
     
-    async function persistToDrive() {
+    async function persistToDrive(options = {}) {
+      const { skipCalendarSync = false } = options;
       if (!accessToken) {
         alert("Please sign in with Google first to save entries.");
         return;
@@ -406,6 +426,13 @@
       }
     
       setStatus("Synced with Google Drive ✓");
+      if (!skipCalendarSync) {
+        try {
+          await syncNextPeriodCalendarEvent();
+        } catch (err) {
+          console.warn("Calendar sync skipped:", err);
+        }
+      }
     }
     
     function initGoogleAuth() {
@@ -478,7 +505,7 @@
       accessToken = null;
       driveFileId = null;
       state.entries = [];
-      state.profile = { birthdayOrd: null, cycleLength: 28 };
+      state.profile = { birthdayOrd: null, cycleLength: 28, calendarId: null, nextPeriodEventId: null };
       setRememberSignin(false);
       setLoginHint("");
       syncBirthdayInputsFromState();
@@ -624,18 +651,157 @@
       return `${d}.${m}.${y}`;
     }
 
-    function renderNextPeriodEstimate() {
-      const cycle = Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28;
+    function formatDateISO(date) {
+      const d = String(date.getDate()).padStart(2, "0");
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const y = date.getFullYear();
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLatestPeriodStart() {
       const validEntries = state.entries
         .filter((e) => Number.isInteger(e?.year) && Number.isInteger(e?.start))
         .sort((a, b) => (a.year - b.year) || (a.start - b.start));
+      if (!validEntries.length) return null;
+      return validEntries[validEntries.length - 1];
+    }
 
-      if (!validEntries.length) {
+    async function ensureAppCalendar() {
+      if (state.profile?.calendarId) return state.profile.calendarId;
+
+      let pageToken = "";
+      do {
+        const tokenPart = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "";
+        const listRes = await calendarFetch(`https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=owner${tokenPart}`);
+        const listData = await listRes.json();
+        const match = (listData.items || []).find((cal) => cal && cal.summary === APP_CALENDAR_SUMMARY);
+        if (match?.id) {
+          state.profile.calendarId = match.id;
+          await persistToDrive({ skipCalendarSync: true });
+          return match.id;
+        }
+        pageToken = listData.nextPageToken || "";
+      } while (pageToken);
+
+      const createRes = await calendarFetch("https://www.googleapis.com/calendar/v3/calendars", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          summary: APP_CALENDAR_SUMMARY,
+          description: "Auto-managed by The Homologous Month Series app."
+        })
+      });
+      const created = await createRes.json();
+      const id = created?.id || null;
+      if (!id) throw new Error("Calendar API error: missing calendar id");
+      state.profile.calendarId = id;
+      await persistToDrive({ skipCalendarSync: true });
+      return id;
+    }
+
+    async function syncNextPeriodCalendarEvent() {
+      if (!accessToken) return;
+      const latest = getLatestPeriodStart();
+      if (!latest) {
+        if (state.profile?.calendarId && state.profile?.nextPeriodEventId) {
+          const calendarId = encodeURIComponent(state.profile.calendarId);
+          const eventId = encodeURIComponent(state.profile.nextPeriodEventId);
+          try {
+            await calendarFetch(`https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${eventId}`, {
+              method: "DELETE"
+            });
+          } catch (err) {
+            if (!String(err?.message || "").includes("404")) throw err;
+          }
+          state.profile.nextPeriodEventId = null;
+          await persistToDrive({ skipCalendarSync: true });
+        }
+        return;
+      }
+
+      let calendarId = await ensureAppCalendar();
+      const cycle = Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28;
+      const base = new Date(latest.year, 0, latest.start);
+      const nextStart = new Date(base);
+      nextStart.setDate(nextStart.getDate() + cycle);
+      const nextEnd = new Date(nextStart);
+      nextEnd.setDate(nextEnd.getDate() + 5);
+
+      const eventPayload = {
+        summary: "🌸 Next period (estimate)",
+        description: "Gentle reminder from The Homologous Month Series app. You got this, UwU ✨",
+        start: { date: formatDateISO(nextStart) },
+        end: { date: formatDateISO(nextEnd) },
+        reminders: {
+          useDefault: false,
+          overrides: [{ method: "popup", minutes: 4320 }]
+        }
+      };
+
+      const encodedCalendarId = encodeURIComponent(calendarId);
+      const existingEventId = state.profile?.nextPeriodEventId;
+      if (existingEventId) {
+        const encodedEventId = encodeURIComponent(existingEventId);
+        try {
+          await calendarFetch(
+            `https://www.googleapis.com/calendar/v3/calendars/${encodedCalendarId}/events/${encodedEventId}`,
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(eventPayload)
+            }
+          );
+          return;
+        } catch (err) {
+          const msg = String(err?.message || "");
+          if (!msg.includes("404")) throw err;
+          state.profile.nextPeriodEventId = null;
+          await persistToDrive({ skipCalendarSync: true });
+        }
+      }
+
+      try {
+        const createRes = await calendarFetch(
+          `https://www.googleapis.com/calendar/v3/calendars/${encodedCalendarId}/events`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(eventPayload)
+          }
+        );
+        const created = await createRes.json();
+        if (!created?.id) throw new Error("Calendar API error: missing event id");
+        state.profile.nextPeriodEventId = created.id;
+        await persistToDrive({ skipCalendarSync: true });
+      } catch (err) {
+        const msg = String(err?.message || "");
+        if (!msg.includes("404")) throw err;
+        state.profile.calendarId = null;
+        await persistToDrive({ skipCalendarSync: true });
+        calendarId = await ensureAppCalendar();
+        const retryRes = await calendarFetch(
+          `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(eventPayload)
+          }
+        );
+        const retryCreated = await retryRes.json();
+        if (!retryCreated?.id) throw new Error("Calendar API error: missing event id");
+        state.profile.nextPeriodEventId = retryCreated.id;
+        await persistToDrive({ skipCalendarSync: true });
+      }
+    }
+
+    function renderNextPeriodEstimate() {
+      const latest = getLatestPeriodStart();
+      if (!latest) {
         el.nextPeriodText.textContent = "Next period (est.): —";
         return;
       }
 
-      const latest = validEntries[validEntries.length - 1];
+      const cycle = Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28;
       const base = new Date(latest.year, 0, latest.start);
       const next = new Date(base);
       next.setDate(next.getDate() + cycle);
