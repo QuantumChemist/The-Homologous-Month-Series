@@ -178,7 +178,7 @@
         </span>
       </div>
       <div id="entries" class="entries"></div>
-      <p class="muted card-footer-bottom" style="padding-top:10px">Stored privately in your Google Drive app folder.</p>
+      <p class="muted card-footer-bottom" style="padding-top:10px">Stored privately in your Google Drive & Calendar.</p>
     </section>
   </div>
 
@@ -438,7 +438,7 @@
         driveFileId = created.id;
       }
     
-      setStatus("Synced with Google Drive ✓");
+      setStatus("Synced: Drive & Calendar ✓");
       if (!skipCalendarSync) {
         try {
           await syncNextPeriodCalendarEvent();
