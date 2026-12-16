@@ -658,6 +658,14 @@
       return `${y}-${m}-${d}`;
     }
 
+    function formatHmsDateFromDate(date) {
+      const year = date.getFullYear();
+      const jan1 = new Date(year, 0, 1);
+      const ord = Math.floor((date - jan1) / 86400000) + 1;
+      const mapped = fromOrdinal(Math.min(Math.max(ord, 1), maxOrdinal(year)));
+      return mapped.inter ? `Intercalary ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
+    }
+
     function getLatestPeriodStart() {
       const validEntries = state.entries
         .filter((e) => Number.isInteger(e?.year) && Number.isInteger(e?.start))
@@ -725,16 +733,18 @@
       const nextStart = new Date(base);
       nextStart.setDate(nextStart.getDate() + cycle);
       const nextEnd = new Date(nextStart);
-      nextEnd.setDate(nextEnd.getDate() + 5);
+      nextEnd.setDate(nextEnd.getDate() + 1);
+      const hmsLabel = formatHmsDateFromDate(nextStart);
+      const nextDateDE = formatDateDE(nextStart);
 
       const eventPayload = {
-        summary: "🌸 Next period (estimate)",
-        description: "Gentle reminder from The Homologous Month Series app. You got this, UwU ✨",
+        summary: `🩸 Next period (est. — ${hmsLabel})`,
+        description: `Heads up, cutie! Your next period is estimated to start around ${nextDateDE}. Time to stock up on cozy snacks, hot tea & extra self-care — you got this! UwU 💖✨`,
         start: { date: formatDateISO(nextStart) },
         end: { date: formatDateISO(nextEnd) },
         reminders: {
           useDefault: false,
-          overrides: [{ method: "popup", minutes: 4320 }]
+          overrides: [{ method: "popup", minutes: 7200 }, { method: "popup", minutes: 4320 }]
         }
       };
 
