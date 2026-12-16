@@ -187,7 +187,8 @@
     const WD = ["D7","D1","D2","D3","D4","D5","D6"];
 
     const CLIENT_ID = "498225518385-2t52eks1pbgh8u1ksqi6h6alc1t7irq0.apps.googleusercontent.com";
-    const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar";
+    const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+    const FALLBACK_CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar";
     const DRIVE_SCOPE = `https://www.googleapis.com/auth/drive.appdata ${CALENDAR_SCOPE} openid email`;
     const DRIVE_FILE = "hms-periods.json";
     const APP_CALENDAR_SUMMARY = "The Homologous Month Series";
@@ -502,7 +503,7 @@
 
     function hasCalendarScope() {
       if (!grantedScopes.size) return false;
-      return grantedScopes.has(CALENDAR_SCOPE);
+      return grantedScopes.has(CALENDAR_SCOPE) || grantedScopes.has(FALLBACK_CALENDAR_SCOPE);
     }
 
     function trySilentRestore(attempt = 0) {
@@ -700,21 +701,19 @@
     }
 
     async function ensureAppCalendar() {
-      if (state.profile?.calendarId) return state.profile.calendarId;
-
-      let pageToken = "";
-      do {
-        const tokenPart = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "";
-        const listRes = await calendarFetch(`https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=owner${tokenPart}`);
-        const listData = await listRes.json();
-        const match = (listData.items || []).find((cal) => cal && cal.summary === APP_CALENDAR_SUMMARY);
-        if (match?.id) {
-          state.profile.calendarId = match.id;
+      if (state.profile?.calendarId) {
+        const storedId = state.profile.calendarId;
+        try {
+          await calendarFetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(storedId)}`);
+          return storedId;
+        } catch (err) {
+          const msg = String(err?.message || "");
+          if (!msg.includes("404")) throw err;
+          state.profile.calendarId = null;
+          state.profile.nextPeriodEventId = null;
           await persistToDrive({ skipCalendarSync: true });
-          return match.id;
         }
-        pageToken = listData.nextPageToken || "";
-      } while (pageToken);
+      }
 
       const createRes = await calendarFetch("https://www.googleapis.com/calendar/v3/calendars", {
         method: "POST",
