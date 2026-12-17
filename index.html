@@ -64,6 +64,7 @@
     .wrapped-cta:focus{filter:brightness(1.08);transform:translateY(-1px)}
     .wrapped-cta[hidden]{display:none}
     .calendar-utility{justify-content:flex-end;margin-top:8px}
+    .calendar-utility.intercalary-pos{margin-top:-86px;margin-bottom:60px}
     .mt-8{margin-top:8px}
     .mt-10{margin-top:10px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
@@ -148,7 +149,7 @@
         <button id="overviewBtn">Year in Pixels</button>
       </div>
       <div id="calendar"></div>
-      <div class="row calendar-utility">
+      <div id="wrappedDock" class="row calendar-utility">
         <button id="wrappedBtn" class="wrapped-cta" hidden>✨ Wrapped</button>
       </div>
       <div id="yearOverview" class="year-overview" hidden></div>
@@ -279,6 +280,7 @@
       yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), overviewBtn: q("overviewBtn"), yearOverview: q("yearOverview"), sm: q("sm"), em: q("em"),
       sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), cancelEdit: q("cancelEdit"), cycleLength: q("cycleLength"), nextPeriodText: q("nextPeriodText"), entries: q("entries"), clearYear: q("clearYear"), clearAll: q("clearAll"),
       bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday"),
+      wrappedDock: q("wrappedDock"),
       wrappedBtn: q("wrappedBtn"), wrappedModal: q("wrappedModal"), wrappedTitle: q("wrappedTitle"), wrappedBody: q("wrappedBody"),
       wrappedClose: q("wrappedClose"), wrappedPrev: q("wrappedPrev"), wrappedNext: q("wrappedNext"), wrappedStep: q("wrappedStep")
     };
@@ -962,6 +964,7 @@
       const today = todayOrdinalInYear(state.year);
       renderYearOverview(per, today);
       const isIntercalary = state.monthIndex === 13;
+      el.wrappedDock.classList.toggle("intercalary-pos", isIntercalary);
       const firstOrd = isIntercalary ? 365 : state.monthIndex * 28 + 1;
       const startWeekday = new Date(state.year, 0, firstOrd).getDay();
       const dowCount = isIntercalary ? (isLeap(state.year) ? 2 : 1) : 7;
@@ -1215,22 +1218,7 @@
           </div>`
         },
         {
-          title: "Slide 4 · Shareable summary card",
-          html: `<div class="wrapped-slide">
-            <div class="wrapped-summary">
-              <strong>Homologous Month Series Wrapped ${year}</strong><br>
-              • Logged days: <b>${dayCount}</b><br>
-              • Longest streak: <b>${streak} days</b><br>
-              • Busiest month: <b>${escapeHtml(busiestMonth)}</b><br>
-              • Avg cycle: <b>${avgCycle == null ? "—" : `${avgCycle.toFixed(1)} days`}</b><br>
-              • Next period (est.): <b>${escapeHtml(nextText)}</b><br><br>
-              Thanks for tracking with care — keep being kind to yourself, cutie. UwU 💜
-            </div>
-            <p class="muted" style="margin:8px 0 0">Tip: screenshot this card to share your Wrapped.</p>
-          </div>`
-        },
-        {
-          title: "Slide 5 · Words of your year",
+          title: "Slide 4 · Words of your year",
           html: `<div class="wrapped-slide">
             <h3>Words of your year</h3>
             <div class="wrapped-kpi-grid">
@@ -1243,6 +1231,21 @@
               ${topWords.length ? topWords.map(([word, count]) => `<span class="wrapped-chip">${escapeHtml(word)} · ${count}</span>`).join("") : `<span class="muted">No note words yet.</span>`}
             </div>
             ${longestNote ? `<p class="muted mt-8" style="margin-bottom:0"><strong>Longest note preview:</strong> “${escapeHtml(longestNote.notes.slice(0, 110))}${longestNote.notes.length > 110 ? "…" : ""}”</p>` : ""}
+          </div>`
+        },
+        {
+          title: "Slide 5 · Shareable summary card",
+          html: `<div class="wrapped-slide">
+            <div class="wrapped-summary">
+              <strong>Homologous Month Series Wrapped ${year}</strong><br>
+              • Logged days: <b>${dayCount}</b><br>
+              • Longest streak: <b>${streak} days</b><br>
+              • Busiest month: <b>${escapeHtml(busiestMonth)}</b><br>
+              • Avg cycle: <b>${avgCycle == null ? "—" : `${avgCycle.toFixed(1)} days`}</b><br>
+              • Next period (est.): <b>${escapeHtml(nextText)}</b><br><br>
+              Thanks for tracking with care — keep being kind to yourself, cutie. UwU 💜
+            </div>
+            <p class="muted" style="margin:8px 0 0">Tip: screenshot this card to share your Wrapped.</p>
           </div>`
         }
       ];
