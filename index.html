@@ -143,6 +143,13 @@
     .wrapped-step{font-size:.84rem;color:var(--muted)}
     .wrapped-word-cloud{display:flex;flex-wrap:wrap;gap:6px}
     .wrapped-chip{border:1px solid #3a4678;border-radius:999px;padding:3px 8px;background:#162044;font-size:.84rem}
+    .wrapped-share-row{margin-top:10px;display:flex;justify-content:flex-end}
+    .wrapped-share-btn{
+      background:linear-gradient(135deg,#30d4c2,#4a8dff);
+      border:1px solid #8cc9ff;
+      color:#fff;
+      font-weight:700
+    }
   </style>
 </head>
 <body>
@@ -277,6 +284,7 @@
     let grantedScopes = new Set();
     let wrappedSlides = [];
     let wrappedIndex = 0;
+    let wrappedShareData = null;
     
     const syncStatus = q("syncStatus");
     const loginBtn = q("loginBtn");
@@ -1114,6 +1122,113 @@
       return mapped.inter ? `Intercalary ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
     }
 
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      let line = "";
+      let yy = y;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+          continue;
+        }
+        if (line) {
+          ctx.fillText(line, x, yy);
+          yy += lineHeight;
+        }
+        line = word;
+      }
+      if (line) {
+        ctx.fillText(line, x, yy);
+        yy += lineHeight;
+      }
+      return yy;
+    }
+
+    async function shareWrappedSummary() {
+      if (!wrappedShareData) return;
+      const { year, dayCount, streak, busiestMonth, avgCycle, nextText } = wrappedShareData;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 1400;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      bg.addColorStop(0, "#2a1e54");
+      bg.addColorStop(0.55, "#1a2348");
+      bg.addColorStop(1, "#0f1633");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#5f72c8";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(38, 38, canvas.width - 76, canvas.height - 76);
+
+      ctx.fillStyle = "#eef2ff";
+      ctx.font = "700 56px system-ui, sans-serif";
+      ctx.fillText("✨ Homologous Month Series Wrapped", 86, 150);
+      ctx.font = "600 46px system-ui, sans-serif";
+      ctx.fillText(String(year), 86, 220);
+
+      ctx.fillStyle = "#9aa4c7";
+      ctx.font = "500 32px system-ui, sans-serif";
+      ctx.fillText("Your 13×28 year summary", 86, 276);
+
+      ctx.fillStyle = "#dfe6ff";
+      ctx.font = "600 34px system-ui, sans-serif";
+      let y = 380;
+      const lines = [
+        `• Logged days: ${dayCount}`,
+        `• Longest streak: ${streak} days`,
+        `• Busiest month: ${busiestMonth || "—"}`,
+        `• Avg cycle: ${avgCycle == null ? "—" : `${avgCycle.toFixed(1)} days`}`,
+        `• Next period (est.): ${nextText || "—"}`
+      ];
+      for (const line of lines) {
+        ctx.fillText(line, 86, y);
+        y += 68;
+      }
+
+      ctx.fillStyle = "#ffcae5";
+      ctx.font = "600 30px system-ui, sans-serif";
+      y += 24;
+      y = wrapCanvasText(
+        ctx,
+        "Heads up, cutie! Time to stock up on cozy snacks, tea & self-care. You got this! UwU 💖",
+        86,
+        y,
+        canvas.width - 172,
+        46
+      );
+
+      ctx.fillStyle = "#9aa4c7";
+      ctx.font = "500 26px system-ui, sans-serif";
+      ctx.fillText("Generated locally in your browser • No server upload", 86, canvas.height - 90);
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) return;
+      const fileName = `hms-wrapped-${year}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: `My 13×28 Wrapped ${year}`,
+          files: [file]
+        });
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
     function buildWrappedSlides(year) {
       const yearEntries = getEntriesForYear(year);
       const periodDays = getPeriodDaySet(year);
@@ -1198,6 +1313,14 @@
         next.setDate(next.getDate() + cycle);
         nextText = `${monthLabelFromOrdinal(next.getFullYear(), Math.round((Date.UTC(next.getFullYear(), next.getMonth(), next.getDate()) - Date.UTC(next.getFullYear(), 0, 1)) / 86400000) + 1)} · ${formatDateDE(next)}`;
       }
+      wrappedShareData = {
+        year,
+        dayCount,
+        streak,
+        busiestMonth,
+        avgCycle,
+        nextText
+      };
 
       return [
         {
@@ -1267,6 +1390,9 @@
               Thanks for tracking with care — keep being kind to yourself, cutie. UwU 💜
             </div>
             <p class="muted" style="margin:8px 0 0">Tip: screenshot this card to share your Wrapped.</p>
+            <div class="wrapped-share-row">
+              <button id="wrappedShareBtn" class="wrapped-share-btn">Share / Save PNG</button>
+            </div>
           </div>`
         }
       ];
@@ -1361,6 +1487,17 @@
     };
     el.wrappedModal.onclick = (event) => {
       if (event.target === el.wrappedModal) closeWrapped();
+    };
+    el.wrappedBody.onclick = async (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.id !== "wrappedShareBtn") return;
+      try {
+        await shareWrappedSummary();
+      } catch (err) {
+        console.warn("Wrapped share failed:", err);
+        alert("Could not share right now. Please try again.");
+      }
     };
 
 
