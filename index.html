@@ -52,6 +52,17 @@
     .select-number{width:72px}
     .cal-nav{margin-bottom:10px;flex-wrap:nowrap;gap:4px}
     .cal-nav button{padding:6px 8px}
+    .wrapped-cta{
+      background:linear-gradient(135deg,#7d5cff,#ff73b3);
+      border:1px solid #bca3ff;
+      color:#fff;
+      font-weight:700;
+      box-shadow:0 0 0 1px rgba(255,255,255,.07) inset,0 6px 14px rgba(125,92,255,.35);
+      text-shadow:0 1px 0 rgba(0,0,0,.2)
+    }
+    .wrapped-cta:hover,
+    .wrapped-cta:focus{filter:brightness(1.08);transform:translateY(-1px)}
+    .wrapped-cta[hidden]{display:none}
     .mt-8{margin-top:8px}
     .mt-10{margin-top:10px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
@@ -129,12 +140,12 @@
       <div class="row cal-nav">
         <button id="prev">◀</button>
         <strong id="monthLabel" style="flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden"></strong>
+        <button id="wrappedBtn" class="wrapped-cta" hidden>✨ Wrapped</button>
         <button id="next">▶</button>
         <input id="yearInput" type="number" min="1" value="2026" aria-label="Year" />
         <button id="jump">Go</button>
         <button id="todayBtn">Today</button>
         <button id="overviewBtn">Year in Pixels</button>
-        <button id="wrappedBtn" hidden>Wrapped</button>
       </div>
       <div id="calendar"></div>
       <div id="yearOverview" class="year-overview" hidden></div>
