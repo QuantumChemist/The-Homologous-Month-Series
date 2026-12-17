@@ -74,7 +74,8 @@
       font-size:1.05rem
     }
     .calendar-utility{justify-content:flex-end;margin-top:8px;display:none}
-    .wrapped-inline-slot{width:140px;padding:0;display:flex}
+    .wrapped-inline-slot{width:140px;padding:0;display:flex;align-items:center;justify-content:center}
+    .wrapped-inline-slot.inactive{color:#b7c0da;font-weight:600;letter-spacing:.02em}
     .mt-8{margin-top:8px}
     .mt-10{margin-top:10px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
@@ -993,6 +994,7 @@
 
       if(isIntercalary){
         const maxI = isLeap(state.year) ? 2 : 1;
+        const wrappedEnabled = !el.wrappedBtn.hidden;
         let html = `<div class="grid">${dowHeaders}</div><div class="row mt-8">`;
         for(let i=1;i<=maxI;i++){
           const ord = 364 + i;
@@ -1005,10 +1007,10 @@
           const astro = astroEvent(state.year, ord);
           html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}${per.has(ord)?'<span class="dot"></span>':''}</div>`;
         }
-        html += `<div id="wrappedInlineSlot" class="day wrapped-inline-slot"></div>`;
+        html += `<div id="wrappedInlineSlot" class="day wrapped-inline-slot${wrappedEnabled ? "" : " inactive"}">${wrappedEnabled ? "" : "<span>Wrapped</span>"}</div>`;
         html += `</div>`;
         el.cal.innerHTML = html;
-        if (!el.wrappedBtn.hidden) {
+        if (wrappedEnabled) {
           const slot = q("wrappedInlineSlot");
           if (slot) {
             el.wrappedBtn.classList.add("wrapped-cta-day");
