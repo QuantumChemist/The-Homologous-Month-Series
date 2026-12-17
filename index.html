@@ -91,6 +91,35 @@
       z-index: 10;
       pointer-events: none;
     }
+    .wrapped-modal{
+      position:fixed;inset:0;background:rgba(5,8,18,.74);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60
+    }
+    .wrapped-modal[hidden]{display:none}
+    .wrapped-dialog{
+      width:min(760px,100%);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#1b2244,#121a34);
+      border:1px solid #3a4682;border-radius:14px;padding:14px
+    }
+    .wrapped-title{font-size:1.04rem}
+    .wrapped-body{margin-top:8px;display:grid;gap:8px}
+    .wrapped-slide{
+      border:1px solid #32406f;border-radius:10px;background:rgba(11,16,32,.58);padding:10px
+    }
+    .wrapped-slide h3{margin:.1rem 0 .45rem;font-size:1rem}
+    .wrapped-kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .wrapped-kpi{border:1px solid #2f3b67;border-radius:8px;padding:8px;background:#111a36}
+    .wrapped-kpi b{display:block;font-size:1.08rem}
+    .wrapped-bars{display:grid;gap:6px}
+    .wrapped-bar{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center}
+    .wrapped-track{height:8px;border-radius:999px;background:#1f2a52;overflow:hidden}
+    .wrapped-fill{height:100%;background:linear-gradient(90deg,#7e8dff,#ff90b4)}
+    .wrapped-summary{
+      border:1px solid #4d5ca1;border-radius:10px;padding:12px;background:linear-gradient(135deg,#31225f,#1a2348 62%,#25215d);
+      font-size:.95rem;line-height:1.45
+    }
+    .wrapped-nav{margin-top:8px;justify-content:space-between}
+    .wrapped-step{font-size:.84rem;color:var(--muted)}
+    .wrapped-word-cloud{display:flex;flex-wrap:wrap;gap:6px}
+    .wrapped-chip{border:1px solid #3a4678;border-radius:999px;padding:3px 8px;background:#162044;font-size:.84rem}
   </style>
 </head>
 <body>
@@ -105,6 +134,7 @@
         <button id="jump">Go</button>
         <button id="todayBtn">Today</button>
         <button id="overviewBtn">Year in Pixels</button>
+        <button id="wrappedBtn" hidden>Wrapped</button>
       </div>
       <div id="calendar"></div>
       <div id="yearOverview" class="year-overview" hidden></div>
@@ -181,6 +211,20 @@
       <p class="muted card-footer-bottom" style="padding-top:10px">Stored privately in your Google Drive & Calendar.</p>
     </section>
   </div>
+  <div id="wrappedModal" class="wrapped-modal" hidden>
+    <div class="wrapped-dialog" role="dialog" aria-modal="true" aria-labelledby="wrappedTitle">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <strong id="wrappedTitle" class="wrapped-title">Homologous Month Series Wrapped</strong>
+        <button id="wrappedClose" aria-label="Close wrapped">✕</button>
+      </div>
+      <div id="wrappedBody" class="wrapped-body"></div>
+      <div class="row wrapped-nav">
+        <button id="wrappedPrev">◀ Prev</button>
+        <span id="wrappedStep" class="wrapped-step">1 / 5</span>
+        <button id="wrappedNext">Next ▶</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const MONTHS = ["Monober","Diober","Triober","Tetrober","Pentober","Hexober","September","October","November","December","Undecember","Duodecember","Tredecember"];
@@ -194,12 +238,20 @@
     const APP_CALENDAR_SUMMARY = "The Homologous Month Series";
     const REMEMBER_SIGNIN_KEY = "hms-remember-signin";
     const LOGIN_HINT_KEY = "hms-login-hint";
+    const WRAPPED_STOPWORDS = new Set([
+      "the","and","for","with","that","this","was","are","you","your","from","have","just","not","but","all","too",
+      "und","der","die","das","ein","eine","einer","eines","ist","sind","ich","du","wir","ihr","sie","den","dem",
+      "des","mit","auf","aus","nicht","noch","auch","wie","dass","hab","habe","hat","zum","zur","von","bei","im",
+      "in","an","am","zu","so","mal","oder","mehr","wenig","heute","gestern","morgen"
+    ]);
     
     let accessToken = null;
     let driveFileId = null;
     let tokenClient = null;
     let authPromptMode = "consent";
     let grantedScopes = new Set();
+    let wrappedSlides = [];
+    let wrappedIndex = 0;
     
     const syncStatus = q("syncStatus");
     const loginBtn = q("loginBtn");
@@ -212,7 +264,9 @@
       prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"),
       yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), overviewBtn: q("overviewBtn"), yearOverview: q("yearOverview"), sm: q("sm"), em: q("em"),
       sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), cancelEdit: q("cancelEdit"), cycleLength: q("cycleLength"), nextPeriodText: q("nextPeriodText"), entries: q("entries"), clearYear: q("clearYear"), clearAll: q("clearAll"),
-      bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday")
+      bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday"),
+      wrappedBtn: q("wrappedBtn"), wrappedModal: q("wrappedModal"), wrappedTitle: q("wrappedTitle"), wrappedBody: q("wrappedBody"),
+      wrappedClose: q("wrappedClose"), wrappedPrev: q("wrappedPrev"), wrappedNext: q("wrappedNext"), wrappedStep: q("wrappedStep")
     };
     
     function setStatus(msg) {
@@ -980,6 +1034,231 @@
 
     function escapeHtml(s){ return s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
 
+    function isIntercalaryToday() {
+      const now = new Date();
+      const ord = todayOrdinalInYear(now.getFullYear());
+      if (!ord) return false;
+      return ord === 365 || ord === 366;
+    }
+
+    function updateWrappedButtonVisibility() {
+      el.wrappedBtn.hidden = !isIntercalaryToday();
+    }
+
+    function getPeriodDaySet(year) {
+      const set = new Set();
+      for (const e of state.entries) {
+        if (e.year !== year) continue;
+        const start = Math.max(1, e.start);
+        const end = Math.min(maxOrdinal(year), e.end);
+        for (let ord = start; ord <= end; ord++) set.add(ord);
+      }
+      return set;
+    }
+
+    function longestStreak(sortedDays) {
+      if (!sortedDays.length) return 0;
+      let best = 1;
+      let curr = 1;
+      for (let i = 1; i < sortedDays.length; i++) {
+        if (sortedDays[i] === sortedDays[i - 1] + 1) {
+          curr += 1;
+        } else {
+          curr = 1;
+        }
+        if (curr > best) best = curr;
+      }
+      return best;
+    }
+
+    function monthLabelFromOrdinal(year, ord) {
+      const mapped = fromOrdinal(Math.min(Math.max(ord, 1), maxOrdinal(year)));
+      return mapped.inter ? `Intercalary ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
+    }
+
+    function buildWrappedSlides(year) {
+      const yearEntries = getEntriesForYear(year);
+      const periodDays = getPeriodDaySet(year);
+      const sortedDays = Array.from(periodDays).sort((a, b) => a - b);
+      const dayCount = sortedDays.length;
+      const streak = longestStreak(sortedDays);
+      const coveragePct = maxOrdinal(year) ? Math.round((dayCount / maxOrdinal(year)) * 100) : 0;
+
+      const monthCounts = Array.from({ length: 13 }, () => 0);
+      const weekdayCounts = Array.from({ length: 7 }, () => 0);
+      for (const ord of sortedDays) {
+        const mapped = fromOrdinal(ord);
+        if (!mapped.inter) monthCounts[mapped.m] += 1;
+        weekdayCounts[new Date(year, 0, ord).getDay()] += 1;
+      }
+
+      let busiestMonth = "—";
+      let busiestMonthDays = 0;
+      monthCounts.forEach((value, idx) => {
+        if (value > busiestMonthDays) {
+          busiestMonthDays = value;
+          busiestMonth = MONTHS[idx];
+        }
+      });
+
+      let powerWeekday = "—";
+      let powerWeekdayCount = 0;
+      weekdayCounts.forEach((value, idx) => {
+        if (value > powerWeekdayCount) {
+          powerWeekdayCount = value;
+          powerWeekday = WD[idx];
+        }
+      });
+
+      const topMonths = monthCounts
+        .map((count, idx) => ({ month: MONTHS[idx], count }))
+        .filter((x) => x.count > 0)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 3);
+
+      const cycleStarts = yearEntries.map((e) => e.start).sort((a, b) => a - b);
+      const cycleDiffs = [];
+      for (let i = 1; i < cycleStarts.length; i++) cycleDiffs.push(cycleStarts[i] - cycleStarts[i - 1]);
+      const avgCycle = cycleDiffs.length ? (cycleDiffs.reduce((a, b) => a + b, 0) / cycleDiffs.length) : null;
+      const minCycle = cycleDiffs.length ? Math.min(...cycleDiffs) : null;
+      const maxCycle = cycleDiffs.length ? Math.max(...cycleDiffs) : null;
+
+      const noteEntries = yearEntries.filter((e) => (e.notes || "").trim());
+      const noteText = noteEntries.map((e) => e.notes).join(" \n ");
+      const rawWords = noteText.toLowerCase().match(/\p{L}[\p{L}\p{N}-]{2,}/gu) || [];
+      const words = rawWords.filter((w) => !WRAPPED_STOPWORDS.has(w));
+      const wordCounts = new Map();
+      for (const w of words) wordCounts.set(w, (wordCounts.get(w) || 0) + 1);
+      const topWords = Array.from(wordCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const topWord = topWords[0] ? `${topWords[0][0]} (${topWords[0][1]}×)` : "—";
+
+      const noteMonthChars = new Map();
+      for (const entry of noteEntries) {
+        const mapped = fromOrdinal(entry.start);
+        const key = mapped.inter ? `Intercalary ${mapped.d}` : MONTHS[mapped.m];
+        noteMonthChars.set(key, (noteMonthChars.get(key) || 0) + entry.notes.length);
+      }
+      let reflectiveMonth = "—";
+      let reflectiveChars = 0;
+      for (const [month, chars] of noteMonthChars.entries()) {
+        if (chars > reflectiveChars) {
+          reflectiveChars = chars;
+          reflectiveMonth = month;
+        }
+      }
+      const longestNote = noteEntries.reduce((best, entry) => {
+        if (!best || entry.notes.length > best.notes.length) return entry;
+        return best;
+      }, null);
+
+      const latest = getLatestPeriodStart();
+      let nextText = "—";
+      if (latest) {
+        const cycle = Number.isInteger(state.profile?.cycleLength) ? state.profile.cycleLength : 28;
+        const base = new Date(latest.year, 0, latest.start);
+        const next = new Date(base);
+        next.setDate(next.getDate() + cycle);
+        nextText = `${monthLabelFromOrdinal(next.getFullYear(), Math.round((Date.UTC(next.getFullYear(), next.getMonth(), next.getDate()) - Date.UTC(next.getFullYear(), 0, 1)) / 86400000) + 1)} · ${formatDateDE(next)}`;
+      }
+
+      return [
+        {
+          title: `Slide 1 · Your ${year} in numbers`,
+          html: `<div class="wrapped-slide">
+            <h3>Your 13-month year at a glance</h3>
+            <div class="wrapped-kpi-grid">
+              <div class="wrapped-kpi"><small>Logged days</small><b>${dayCount}</b></div>
+              <div class="wrapped-kpi"><small>Longest streak</small><b>${streak} days</b></div>
+              <div class="wrapped-kpi"><small>Busiest month</small><b>${escapeHtml(busiestMonth)}</b><small>${busiestMonthDays} logged day(s)</small></div>
+              <div class="wrapped-kpi"><small>Most common weekday</small><b>${powerWeekday}</b><small>${powerWeekdayCount} logged day(s)</small></div>
+            </div>
+          </div>`
+        },
+        {
+          title: "Slide 2 · Year in Pixels pattern",
+          html: `<div class="wrapped-slide">
+            <h3>Pattern highlights</h3>
+            <p class="muted" style="margin:0 0 8px">Coverage: ${coveragePct}% of the homologous year had a logged period day.</p>
+            <div class="wrapped-bars">
+              ${topMonths.length ? topMonths.map((m) => {
+                const pct = dayCount ? Math.round((m.count / dayCount) * 100) : 0;
+                return `<div class="wrapped-bar"><span>${escapeHtml(m.month)}</span><div class="wrapped-track"><div class="wrapped-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div>`;
+              }).join("") : `<div class="muted">No period days logged yet.</div>`}
+            </div>
+            <p class="muted" style="margin:8px 0 0">Power weekday: <strong>${powerWeekday}</strong></p>
+          </div>`
+        },
+        {
+          title: "Slide 3 · Cycle recap",
+          html: `<div class="wrapped-slide">
+            <h3>Cycle recap</h3>
+            <div class="wrapped-kpi-grid">
+              <div class="wrapped-kpi"><small>Tracked cycles</small><b>${yearEntries.length}</b></div>
+              <div class="wrapped-kpi"><small>Measured gaps</small><b>${cycleDiffs.length}</b></div>
+              <div class="wrapped-kpi"><small>Average cycle</small><b>${avgCycle == null ? "—" : `${avgCycle.toFixed(1)} d`}</b></div>
+              <div class="wrapped-kpi"><small>Shortest / longest</small><b>${minCycle == null ? "—" : `${minCycle} d / ${maxCycle} d`}</b></div>
+            </div>
+          </div>`
+        },
+        {
+          title: "Slide 4 · Shareable summary card",
+          html: `<div class="wrapped-slide">
+            <div class="wrapped-summary">
+              <strong>Homologous Month Series Wrapped ${year}</strong><br>
+              • Logged days: <b>${dayCount}</b><br>
+              • Longest streak: <b>${streak} days</b><br>
+              • Busiest month: <b>${escapeHtml(busiestMonth)}</b><br>
+              • Avg cycle: <b>${avgCycle == null ? "—" : `${avgCycle.toFixed(1)} days`}</b><br>
+              • Next period (est.): <b>${escapeHtml(nextText)}</b><br><br>
+              Thanks for tracking with care — keep being kind to yourself, cutie. UwU 💜
+            </div>
+            <p class="muted" style="margin:8px 0 0">Tip: screenshot this card to share your Wrapped.</p>
+          </div>`
+        },
+        {
+          title: "Slide 5 · Words of your year",
+          html: `<div class="wrapped-slide">
+            <h3>Words of your year</h3>
+            <div class="wrapped-kpi-grid">
+              <div class="wrapped-kpi"><small>Most used word</small><b>${escapeHtml(topWord)}</b></div>
+              <div class="wrapped-kpi"><small>Most reflective month</small><b>${escapeHtml(reflectiveMonth)}</b><small>${reflectiveChars} chars</small></div>
+              <div class="wrapped-kpi"><small>Longest note</small><b>${longestNote ? `${longestNote.notes.length} chars` : "—"}</b></div>
+              <div class="wrapped-kpi"><small>Notes logged</small><b>${noteEntries.length}</b></div>
+            </div>
+            <div class="wrapped-word-cloud mt-8">
+              ${topWords.length ? topWords.map(([word, count]) => `<span class="wrapped-chip">${escapeHtml(word)} · ${count}</span>`).join("") : `<span class="muted">No note words yet.</span>`}
+            </div>
+            ${longestNote ? `<p class="muted mt-8" style="margin-bottom:0"><strong>Longest note preview:</strong> “${escapeHtml(longestNote.notes.slice(0, 110))}${longestNote.notes.length > 110 ? "…" : ""}”</p>` : ""}
+          </div>`
+        }
+      ];
+    }
+
+    function renderWrappedSlide() {
+      if (!wrappedSlides.length) return;
+      const slide = wrappedSlides[wrappedIndex];
+      el.wrappedTitle.textContent = `Homologous Month Series Wrapped · ${state.year}`;
+      el.wrappedBody.innerHTML = `${slide.html}`;
+      el.wrappedStep.textContent = `${wrappedIndex + 1} / ${wrappedSlides.length} · ${slide.title}`;
+      el.wrappedPrev.disabled = wrappedIndex === 0;
+      el.wrappedNext.disabled = wrappedIndex === wrappedSlides.length - 1;
+    }
+
+    function openWrapped() {
+      if (!isIntercalaryToday()) {
+        alert("Wrapped unlocks on Intercalary Day (or both Intercalary days in leap years).");
+        return;
+      }
+      wrappedSlides = buildWrappedSlides(state.year);
+      wrappedIndex = 0;
+      renderWrappedSlide();
+      el.wrappedModal.hidden = false;
+    }
+
+    function closeWrapped() {
+      el.wrappedModal.hidden = true;
+    }
+
  //   el.prev.onclick = ()=>{ state.monthIndex = (state.monthIndex+13)%14; renderCalendar(); };
  //   el.next.onclick = ()=>{ state.monthIndex = (state.monthIndex+1)%14; renderCalendar(); };
     el.prev.onclick = () => {
@@ -1029,6 +1308,21 @@
       if (!el.yearOverview.hidden) {
         renderYearOverview(periodSetForView(), todayOrdinalInYear(state.year));
       }
+    };
+    el.wrappedBtn.onclick = openWrapped;
+    el.wrappedClose.onclick = closeWrapped;
+    el.wrappedPrev.onclick = () => {
+      if (wrappedIndex <= 0) return;
+      wrappedIndex -= 1;
+      renderWrappedSlide();
+    };
+    el.wrappedNext.onclick = () => {
+      if (wrappedIndex >= wrappedSlides.length - 1) return;
+      wrappedIndex += 1;
+      renderWrappedSlide();
+    };
+    el.wrappedModal.onclick = (event) => {
+      if (event.target === el.wrappedModal) closeWrapped();
     };
 
 
@@ -1126,6 +1420,7 @@
     setRememberSignin(wantsRememberSignin());
 
     setYearInput(state.year);
+    updateWrappedButtonVisibility();
     renderCalendar();
     renderEntries();
 
