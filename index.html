@@ -133,9 +133,15 @@
     .wrapped-kpi{border:1px solid #2f3b67;border-radius:8px;padding:8px;background:#111a36}
     .wrapped-kpi b{display:block;font-size:1.08rem}
     .wrapped-bars{display:grid;gap:6px}
-    .wrapped-bar{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center}
-    .wrapped-track{height:8px;border-radius:999px;background:#1f2a52;overflow:hidden}
+    .wrapped-bar{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}
+    .wrapped-track{
+      height:18px;border-radius:999px;background:#1f2a52;overflow:hidden;position:relative
+    }
     .wrapped-fill{height:100%;background:linear-gradient(90deg,#7e8dff,#ff90b4)}
+    .wrapped-track-label{
+      position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      color:#b7c0da;font-size:.73rem;font-weight:600;pointer-events:none
+    }
     .wrapped-summary{
       border:1px solid #4d5ca1;border-radius:10px;padding:12px;background:linear-gradient(135deg,#31225f,#1a2348 62%,#25215d);
       font-size:.95rem;line-height:1.45
@@ -1222,7 +1228,7 @@
             <div class="wrapped-bars">
               ${topMonths.length ? topMonths.map((m) => {
                 const pct = dayCount ? Math.round((m.count / dayCount) * 100) : 0;
-                return `<div class="wrapped-bar"><span>${escapeHtml(m.month)}</span><div class="wrapped-track"><div class="wrapped-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div>`;
+                return `<div class="wrapped-bar"><span>${escapeHtml(m.month)}</span><div class="wrapped-track"><div class="wrapped-fill" style="width:${pct}%"></div><div class="wrapped-track-label">${m.count} of ${dayCount} days</div></div></div>`;
               }).join("") : `<div class="muted">No period days logged yet.</div>`}
             </div>
             <p class="muted" style="margin:8px 0 0">Power weekday: <strong>${powerWeekday}</strong></p>
