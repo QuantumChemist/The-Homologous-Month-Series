@@ -63,8 +63,18 @@
     .wrapped-cta:hover,
     .wrapped-cta:focus{filter:brightness(1.08);transform:translateY(-1px)}
     .wrapped-cta[hidden]{display:none}
-    .calendar-utility{justify-content:flex-end;margin-top:8px}
-    .calendar-utility.intercalary-pos{margin-top:-86px;margin-bottom:60px}
+    .wrapped-cta.wrapped-cta-day{
+      width:100%;
+      min-height:62px;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:8px 10px;
+      font-size:1.05rem
+    }
+    .calendar-utility{justify-content:flex-end;margin-top:8px;display:none}
+    .wrapped-inline-slot{width:140px;padding:0;display:flex}
     .mt-8{margin-top:8px}
     .mt-10{margin-top:10px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
@@ -964,7 +974,10 @@
       const today = todayOrdinalInYear(state.year);
       renderYearOverview(per, today);
       const isIntercalary = state.monthIndex === 13;
-      el.wrappedDock.classList.toggle("intercalary-pos", isIntercalary);
+      if (el.wrappedBtn.parentElement !== el.wrappedDock) {
+        el.wrappedBtn.classList.remove("wrapped-cta-day");
+        el.wrappedDock.appendChild(el.wrappedBtn);
+      }
       const firstOrd = isIntercalary ? 365 : state.monthIndex * 28 + 1;
       const startWeekday = new Date(state.year, 0, firstOrd).getDay();
       const dowCount = isIntercalary ? (isLeap(state.year) ? 2 : 1) : 7;
@@ -992,8 +1005,16 @@
           const astro = astroEvent(state.year, ord);
           html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}${per.has(ord)?'<span class="dot"></span>':''}</div>`;
         }
+        html += `<div id="wrappedInlineSlot" class="day wrapped-inline-slot"></div>`;
         html += `</div>`;
         el.cal.innerHTML = html;
+        if (!el.wrappedBtn.hidden) {
+          const slot = q("wrappedInlineSlot");
+          if (slot) {
+            el.wrappedBtn.classList.add("wrapped-cta-day");
+            slot.appendChild(el.wrappedBtn);
+          }
+        }
         return;
       }
 
