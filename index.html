@@ -63,6 +63,7 @@
     .wrapped-cta:hover,
     .wrapped-cta:focus{filter:brightness(1.08);transform:translateY(-1px)}
     .wrapped-cta[hidden]{display:none}
+    .calendar-utility{justify-content:flex-end;margin-top:8px}
     .mt-8{margin-top:8px}
     .mt-10{margin-top:10px}
     h1,h2{margin:.1rem 0 .6rem} h1{font-size:1.2rem} h2{font-size:1rem}
@@ -140,7 +141,6 @@
       <div class="row cal-nav">
         <button id="prev">◀</button>
         <strong id="monthLabel" style="flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden"></strong>
-        <button id="wrappedBtn" class="wrapped-cta" hidden>✨ Wrapped</button>
         <button id="next">▶</button>
         <input id="yearInput" type="number" min="1" value="2026" aria-label="Year" />
         <button id="jump">Go</button>
@@ -148,6 +148,9 @@
         <button id="overviewBtn">Year in Pixels</button>
       </div>
       <div id="calendar"></div>
+      <div class="row calendar-utility">
+        <button id="wrappedBtn" class="wrapped-cta" hidden>✨ Wrapped</button>
+      </div>
       <div id="yearOverview" class="year-overview" hidden></div>
       <div class="card-footer-bottom">
         <p class="muted mt-8">Months are fixed 28 days (4×7-day weeks). Day 365/366 are intercalary.</p>
