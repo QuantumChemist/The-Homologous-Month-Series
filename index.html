@@ -260,6 +260,27 @@
       background: linear-gradient(180deg, rgba(172, 216, 242, 0.9), rgba(114, 158, 198, 0.9));
       border: 1px solid #dff4ff; color: #101524;
     }
+    /* Temporärer Override für Mario-?-Box & Tooltip (am PC oben zusammenführen) */
+button.info-tip,
+button.info-tip:hover,
+button.info-tip:focus {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  outline: none;
+}
+button.info-tip { transition: transform 0.12s ease; }
+button.info-tip:hover,
+button.info-tip:focus { transform: translateY(-3px); }
+button.info-tip:hover::after,
+button.info-tip:focus::after {
+  background: rgba(14, 21, 46, 0.96);
+  color: #f7f9ff;
+  font-weight: 400;
+  -webkit-text-stroke: 0;
+  text-shadow: 1px 1px 0 #050814;
+}
   </style>
 </head>
 <body>
@@ -355,9 +376,20 @@
         <span class="muted">
           <span id="nextPeriodText">Next period (est.): —</span>
           <button type="button" class="info-tip" aria-label="Date format info" data-tip="Shown in external calendar format (DD.MM.YYYY) to help you figure out the beginning of your next period a bit easier. A reminder for the beginning of your next period will also be added to your Google calendar and will remind you 5 and 3 days ahead of your next estimated period date. On mobile, enable sync once under Google Calendar → Settings → Show more → The Homologous Month Series.">
-            <svg viewBox="0 0 512 512" width="15" height="15" fill="currentColor" aria-hidden="true">
-              <path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM169.8 165.3c7.9-22.3 29.1-37.3 52.8-37.3h58.3c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24V250.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1H222.6c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/>
-            </svg>
+            <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+  <!-- Goldgelber Block mit N64-Rand -->
+  <rect x="1" y="1" width="30" height="30" rx="3" fill="#f8b818" stroke="#5c2800" stroke-width="2"/>
+  <path d="M3 3 H29 V6 H6 V29 H3 Z" fill="#ffe678"/>
+  <path d="M29 3 V29 H3 V26 H26 V3 Z" fill="#b86400"/>
+  <!-- Die 4 typischen Eck-Nieten -->
+  <rect x="5" y="5" width="2.5" height="2.5" fill="#5c2800"/>
+  <rect x="24.5" y="5" width="2.5" height="2.5" fill="#5c2800"/>
+  <rect x="5" y="24.5" width="2.5" height="2.5" fill="#5c2800"/>
+  <rect x="24.5" y="24.5" width="2.5" height="2.5" fill="#5c2800"/>
+  <!-- Weißes Fragezeichen mit braunem Schlagschatten -->
+  <text x="17" y="24" text-anchor="middle" font-family="Marmelad, sans-serif" font-weight="900" font-size="21" fill="#5c2800">?</text>
+  <text x="16" y="23" text-anchor="middle" font-family="Marmelad, sans-serif" font-weight="900" font-size="21" fill="#ffffff">?</text>
+</svg>
           </button>
         </span>
       </div>
