@@ -168,9 +168,10 @@
         linear-gradient(180deg, #4b526e 0%, #3b425c 48%, #2b3147 100%) fixed;
       font-family: "Marmelad", "Optima", sans-serif;
     }
-    /* Subtiler N64-Röhren-/Bilinear-Weichzeichner (nicht zu pixelig, aber nicht rasiermesserscharf) */
+    /* N64-Pixelraster statt Weichzeichner */
     .wrap, .wrapped-dialog {
-      filter: blur(0.35px) contrast(1.03);
+      filter: url(#n64-pixelate);
+      image-rendering: pixelated;
     }
     .card {
       background: linear-gradient(135deg, rgba(66, 86, 138, 0.72) 0%, rgba(36, 48, 86, 0.56) 60%, rgba(28, 38, 70, 0.28) 100%);
@@ -257,6 +258,15 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="n64-pixelate" x="0" y="0">
+      <feFlood x="1" y="1" height="1" width="1"></feFlood>
+      <feComposite width="2" height="2"></feComposite>
+      <feTile result="a"></feTile>
+      <feComposite in="SourceGraphic" in2="a" operator="in"></feComposite>
+      <feMorphology operator="dilate" radius="1"></feMorphology>
+    </filter>
+  </svg>
   <div class="wrap">
     <section class="card">
       <h1> The Homologous Month Series Calendar</h1>
