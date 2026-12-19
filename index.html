@@ -1610,15 +1610,15 @@
       function setupAudio() {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         master = ctx.createGain();
-        master.gain.value = 0.85;
+        master.gain.value = 0.9;
 
         delay = ctx.createDelay();
-        delay.delayTime.value = 0.31;
+        delay.delayTime.value = 0.36;
         const fb = ctx.createGain();
-        fb.gain.value = 0.32;
+        fb.gain.value = 0.38;
         const lp = ctx.createBiquadFilter();
         lp.type = "lowpass";
-        lp.frequency.value = 1800;
+        lp.frequency.value = 1100;
 
         delay.connect(lp);
         lp.connect(fb);
@@ -1629,50 +1629,49 @@
 
       function playHarp(freq) {
         const now = ctx.currentTime;
-        [-4, 4].forEach((detune) => {
+        [
+          { mult: 1, type: "sine", peak: 0.16, dur: 1.55 },
+          { mult: 0.5, type: "sine", peak: 0.08, dur: 1.75 }
+        ].forEach(({ mult, type, peak, dur }) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now);
-          osc.detune.setValueAtTime(detune, now);
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq * mult, now);
 
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
           osc.connect(gain);
           gain.connect(master);
           gain.connect(delay);
           osc.start(now);
-          osc.stop(now + 1.1);
+          osc.stop(now + dur + 0.05);
         });
       }
 
-      function playBass(freq) {
+      function playPad(freq) {
         const now = ctx.currentTime;
-        [
-          { f: freq, type: "triangle", peak: 0.16 },
-          { f: freq / 2, type: "sine", peak: 0.22 }
-        ].forEach(({ f, type, peak }) => {
+        [freq, freq / 2].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = type;
+          osc.type = "sine";
           osc.frequency.setValueAtTime(f, now);
 
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(peak, now + 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.75);
+          gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.11 : 0.16, now + 0.45);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
 
           osc.connect(gain);
           gain.connect(master);
           osc.start(now);
-          osc.stop(now + 1.8);
+          osc.stop(now + 2.3);
         });
       }
 
       function tick() {
         const chord = chords[Math.floor(step / 8) % chords.length];
-        if (step % 8 === 0) playBass(chord.bass);
+        if (step % 8 === 0) playPad(chord.bass);
         playHarp(chord.notes[step % 4]);
         step++;
       }
@@ -1684,7 +1683,7 @@
           if (ctx.state !== "running") await ctx.resume();
           btn.textContent = "🎵 On";
           tick();
-          timer = setInterval(tick, 205);
+          timer = setInterval(tick, 245);
         } else {
           clearInterval(timer);
           btn.textContent = "🎵 Off";
