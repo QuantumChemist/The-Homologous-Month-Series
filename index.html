@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marmelad&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#0b1020" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://accounts.google.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://www.googleapis.com https://accounts.google.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>The Homologous Month Series</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -161,6 +164,8 @@
       --btn:#4868ad;
       --period:#f19bb9;
       --today:#9be7ff;
+      --emboss-hi:rgba(236,245,255,.46);
+      --emboss-low:rgba(12,20,42,.95);
     }
     body{
       background:
@@ -168,7 +173,7 @@
         radial-gradient(1050px 480px at 20% 24%, rgba(182,164,218,.12), transparent 62%),
         linear-gradient(180deg,#313c62 0%,#222c4e 44%,#1a223f 100%);
       background-attachment: fixed;
-      font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif;
+      font-family: "Marmelad", Verdana, Tahoma, "Trebuchet MS", sans-serif;
       letter-spacing:.01em;
     }
     .card{
@@ -205,17 +210,30 @@
       box-shadow:inset 0 1px 0 rgba(226,236,255,.19);
       color:#f4f7ff;
       border-radius:5px;
-      font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif;
+      font-family: "Marmelad", Verdana, Tahoma, "Trebuchet MS", sans-serif;
+      text-shadow:0 1px 0 var(--emboss-low),0 -1px 0 rgba(232,242,255,.16);
     }
     button{
       background:linear-gradient(180deg,rgba(125,155,219,.4),rgba(46,67,122,.94));
-      text-shadow:0 1px 0 rgba(7,11,30,.7);
+      text-shadow:0 1px 0 var(--emboss-low),0 -1px 0 rgba(232,242,255,.24);
     }
     h1,h2,#monthLabel,.wrapped-title{
-      font-family: "Palatino Linotype","Book Antiqua","Times New Roman",serif;
+      font-family: "Marmelad","Palatino Linotype","Book Antiqua","Times New Roman",serif;
       letter-spacing:.02em;
-      text-shadow:0 1px 0 rgba(10,16,36,.65);
-      font-weight:700;
+      text-shadow:
+        0 -1px 0 var(--emboss-hi),
+        0 1px 0 rgba(20,30,58,.92),
+        0 2px 2px rgba(8,12,30,.42);
+      font-weight:400;
+    }
+    label,.yo-label,.wrapped-step,.wrapped-track-label,.muted,.wrapped-chip{
+      text-shadow:0 1px 0 rgba(12,20,42,.72),0 -1px 0 rgba(236,245,255,.16);
+    }
+    .wrapped-slide h3,.wrapped-kpi b{
+      text-shadow:
+        0 -1px 0 rgba(236,245,255,.3),
+        0 1px 0 rgba(20,30,58,.95),
+        0 2px 2px rgba(8,12,30,.35);
     }
     button:hover{filter:brightness(1.04)}
     .day,.entry,.year-overview,.yo-day{
