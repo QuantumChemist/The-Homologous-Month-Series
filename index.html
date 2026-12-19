@@ -1597,99 +1597,143 @@
     }
 
     (() => {
-      const btn = document.getElementById("bgmBtn");
-      if (!btn) return;
-      let ctx = null, master = null, delay = null, timer = null, playing = false, step = 0;
-      const chords = [
-        { notes: [1174.66, 880.00, 698.46, 587.33], bass: 146.83 },
-        { notes: [1046.50, 783.99, 659.25, 523.25], bass: 130.81 },
-        { notes: [932.33, 698.46, 587.33, 466.16], bass: 116.54 },
-        { notes: [880.00, 659.25, 523.25, 440.00], bass: 110.00 }
-      ];
+  const btn = document.getElementById("bgmBtn");
+  if (!btn) return;
+  let ctx = null, master = null, reverb = null, timer = null, playing = false, step = 0;
 
-      function setupAudio() {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-        master = ctx.createGain();
-        master.gain.value = 0.9;
+  const chords = [
+    { notes: [1174.66, 880.00, 698.46, 587.33], bass: 146.83 }, // Dm
+    { notes: [1046.50, 783.99, 659.25, 523.25], bass: 130.81 }, // C
+    { notes: [932.33,  698.46, 587.33, 466.16], bass: 116.54 }, // Bb
+    { notes: [880.00,  659.25, 523.25, 440.00], bass: 110.00 }  // Am
+  ];
 
-        delay = ctx.createDelay();
-        delay.delayTime.value = 0.36;
-        const fb = ctx.createGain();
-        fb.gain.value = 0.38;
-        const lp = ctx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.value = 1100;
-
-        delay.connect(lp);
-        lp.connect(fb);
-        fb.connect(delay);
-        lp.connect(master);
-        master.connect(ctx.destination);
+  // Erzeugt einen echten Stereo-Raumhall (wie im N64 Fairy Fountain)
+  function createReverb(audioCtx, seconds = 2.6, decay = 2.4) {
+    const rate = audioCtx.sampleRate;
+    const len = rate * seconds;
+    const impulse = audioCtx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
       }
+    }
+    const conv = audioCtx.createConvolver();
+    conv.buffer = impulse;
+    return conv;
+  }
 
-      function playHarp(freq) {
-        const now = ctx.currentTime;
-        [
-          { mult: 1, type: "sine", peak: 0.16, dur: 1.55 },
-          { mult: 0.5, type: "sine", peak: 0.08, dur: 1.75 }
-        ].forEach(({ mult, type, peak, dur }) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq * mult, now);
+  function setupAudio() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = 0.85;
 
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(peak, now + 0.045);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    reverb = createReverb(ctx, 2.8, 2.5);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.48; // satter Hall-Anteil
 
-          osc.connect(gain);
-          gain.connect(master);
-          gain.connect(delay);
-          osc.start(now);
-          osc.stop(now + dur + 0.05);
-        });
-      }
+    reverb.connect(wet);
+    wet.connect(master);
+    master.connect(ctx.destination);
+  }
 
-      function playPad(freq) {
-        const now = ctx.currentTime;
-        [freq, freq / 2].forEach((f, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(f, now);
+  // Harfe mit Zupf-Obertönen & leichter Stereo-Breite
+  function playHarp(freq, panVal = 0) {
+    const now = ctx.currentTime;
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (pan) {
+      pan.pan.value = panVal;
+      pan.connect(master);
+      pan.connect(reverb);
+    }
+    const dest = pan || master;
 
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(i === 0 ? 0.11 : 0.16, now + 0.45);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    // Grundton + Oktave + Duodezime -> voller Harfenkörper statt Piepton
+    [
+      { mult: 1, type: "triangle", peak: 0.14, dur: 2.2 },
+      { mult: 2, type: "sine",     peak: 0.055, dur: 1.1 },
+      { mult: 3, type: "sine",     peak: 0.022, dur: 0.55 }
+    ].forEach(({ mult, type, peak, dur }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq * mult, now);
 
-          osc.connect(gain);
-          gain.connect(master);
-          osc.start(now);
-          osc.stop(now + 2.3);
-        });
-      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-      function tick() {
-        const chord = chords[Math.floor(step / 8) % chords.length];
-        if (step % 8 === 0) playPad(chord.bass);
-        playHarp(chord.notes[step % 4]);
-        step++;
-      }
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    });
+  }
 
-      btn.onclick = async () => {
-        playing = !playing;
-        if (playing) {
-          if (!ctx) setupAudio();
-          if (ctx.state !== "running") await ctx.resume();
-          btn.textContent = "🎵 On";
-          tick();
-          timer = setInterval(tick, 666);
-        } else {
-          clearInterval(timer);
-          btn.textContent = "🎵 Off";
-        }
-      };
-    })();
+  // Warmer 90er-N64-Streicher-Teppich (gefilterte Sägezahnwellen + Sub-Bass)
+  function playStrings(freq) {
+    const now = ctx.currentTime;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(580, now); // nimmt alle Schärfe raus -> samtig!
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(0.16, now + 1.1);  // langsames Streicher-Anschwellen
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 5.6); // trägt über alle 8 Schläge
+
+    filter.connect(env);
+    env.connect(master);
+    env.connect(reverb);
+
+    // 3 leicht verstimmte Streicherstimmen + tiefer Sub-Bass
+    [-7, 0, 7].forEach((detune) => {
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime(detune, now);
+      osc.connect(filter);
+      osc.start(now);
+      osc.stop(now + 5.7);
+    });
+
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(freq / 2, now);
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.exponentialRampToValueAtTime(0.18, now + 0.8);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
+    sub.connect(subGain);
+    subGain.connect(master);
+    sub.start(now);
+    sub.stop(now + 5.7);
+  }
+
+  function tick() {
+    const chord = chords[Math.floor(step / 8) % chords.length];
+    if (step % 8 === 0) playStrings(chord.bass);
+    // Harfentöne wandern ganz leicht zwischen links und rechts im Stereo-Bild
+    const pan = [-0.25, -0.08, 0.08, 0.25][step % 4];
+    playHarp(chord.notes[step % 4], pan);
+    step++;
+  }
+
+  btn.onclick = async () => {
+    playing = !playing;
+    if (playing) {
+      if (!ctx) setupAudio();
+      if (ctx.state !== "running") await ctx.resume();
+      btn.textContent = "🎵 On";
+      tick();
+      timer = setInterval(tick, 666);
+    } else {
+      clearInterval(timer);
+      btn.textContent = "🎵 Off";
+    }
+  };
+})();
   </script>
   <script>
   if ("serviceWorker" in navigator) {
