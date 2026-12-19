@@ -168,6 +168,10 @@
         linear-gradient(180deg, #4b526e 0%, #3b425c 48%, #2b3147 100%) fixed;
       font-family: "Marmelad", "Optima", sans-serif;
     }
+    /* Subtiler N64-Röhren-/Bilinear-Weichzeichner (nicht zu pixelig, aber nicht rasiermesserscharf) */
+    .wrap, .wrapped-dialog {
+      filter: blur(0.35px) contrast(1.03);
+    }
     .card {
       background: linear-gradient(135deg, rgba(66, 86, 138, 0.72) 0%, rgba(36, 48, 86, 0.56) 60%, rgba(28, 38, 70, 0.28) 100%);
       backdrop-filter: blur(4px);
@@ -180,9 +184,20 @@
         inset -2px -2px 4px rgba(10, 15, 32, 0.55),
         0 10px 24px rgba(12, 16, 32, 0.38);
     }
-    h1, h2, #monthLabel, button, label, .muted, .day, .dow, .yo-label, .wrapped-title, .wrapped-step, .wrapped-track-label, .wrapped-chip {
+    /* Weißer Titeltext mit schwarzer N64-Umrandung ("Open this file ?") */
+    h1, h2, #monthLabel, .wrapped-title {
+      color: #ffffff;
+      text-shadow:
+        -1px -1px 0 #0a0e1c,  1px -1px 0 #0a0e1c,
+        -1px  1px 0 #0a0e1c,  1px  1px 0 #0a0e1c,
+         0   -1px 0 #0a0e1c,  0    1px 0 #0a0e1c,
+        -1px  0   0 #0a0e1c,  1px  0   0 #0a0e1c,
+         1px  2px 2px rgba(6, 9, 20, 0.95);
+    }
+    /* Weißer Inhaltstext (wie "Link", "05", "MASK/00") */
+    label, .muted, .day, .yo-label, .wrapped-step, .wrapped-track-label, .wrapped-chip {
       color: #f7f9ff;
-      text-shadow: 1px 2px 1px rgba(10, 14, 28, 0.9);
+      text-shadow: 1px 2px 1px rgba(10, 14, 28, 0.92);
     }
     .muted, .yo-label, .wrapped-step { color: var(--muted); }
     .day, .entry, .year-overview, .yo-day {
@@ -191,8 +206,14 @@
       border-radius: 4px;
       box-shadow: inset 1px 1px 0 rgba(215, 228, 255, 0.22), inset -1px -1px 2px rgba(8, 12, 28, 0.55);
     }
+    /* Schwarze Schrift mit heller Gravur-Schattierung auf Buttons & Wochentags-Badges (wie "File 1", "Yes", "Quit") */
+    button, .dow {
+      color: #101524;
+      font-weight: 600;
+      text-shadow: 0 1px 0 rgba(215, 232, 255, 0.55), 0 -1px 0 rgba(255, 255, 255, 0.2);
+    }
     button {
-      background: linear-gradient(180deg, rgba(104, 128, 184, 0.78) 0%, rgba(56, 74, 122, 0.85) 100%);
+      background: linear-gradient(180deg, rgba(116, 140, 196, 0.82) 0%, rgba(66, 86, 136, 0.88) 100%);
       border: 1px solid rgba(182, 202, 242, 0.55);
       border-radius: 4px;
       box-shadow: inset 1px 1px 0 rgba(235, 244, 255, 0.45), inset -1px -1px 2px rgba(10, 15, 32, 0.65);
@@ -201,14 +222,24 @@
       background: rgba(18, 26, 52, 0.72);
       border: 1px solid rgba(136, 158, 208, 0.45);
       border-radius: 4px; color: #f7f9ff;
+      text-shadow: 1px 1px 1px rgba(6, 10, 22, 0.9);
       box-shadow: inset 0 2px 5px rgba(6, 10, 24, 0.82), 0 1px 0 rgba(200, 216, 248, 0.2);
     }
     button:hover, button:focus, .today {
-      background: linear-gradient(180deg, rgba(168, 212, 238, 0.85) 0%, rgba(114, 158, 198, 0.82) 100%);
+      background: linear-gradient(180deg, rgba(176, 218, 242, 0.9) 0%, rgba(124, 168, 206, 0.88) 100%);
       border-color: #dff4ff;
       box-shadow: 0 0 10px rgba(185, 228, 255, 0.55), inset 1px 1px 0 rgba(255, 255, 255, 0.65);
     }
-    .dow.weekend-col { background: rgba(185, 200, 238, 0.14); color: #f7f9ff; }
+    .dow {
+      background: linear-gradient(180deg, rgba(110, 134, 190, 0.65), rgba(68, 88, 138, 0.72));
+      border: 1px solid rgba(175, 194, 236, 0.45);
+      border-radius: 4px; padding: 3px 0;
+      box-shadow: inset 1px 1px 0 rgba(230, 240, 255, 0.35);
+    }
+    .dow.weekend-col {
+      background: linear-gradient(180deg, rgba(145, 168, 220, 0.75), rgba(92, 114, 166, 0.8));
+      color: #101524;
+    }
     .wrapped-dialog {
       background: linear-gradient(145deg, rgba(64, 84, 134, 0.88), rgba(30, 41, 74, 0.92));
       border: 1px solid rgba(182, 202, 242, 0.55);
@@ -216,8 +247,8 @@
       box-shadow: inset 1px 1px 0 rgba(230, 240, 255, 0.35), 0 12px 26px rgba(8, 12, 28, 0.65);
     }
     .wrapped-cta {
-      background: linear-gradient(180deg, rgba(162, 208, 236, 0.85), rgba(104, 148, 192, 0.85));
-      border: 1px solid #dff4ff; color: #ffffff;
+      background: linear-gradient(180deg, rgba(172, 216, 242, 0.9), rgba(114, 158, 198, 0.9));
+      border: 1px solid #dff4ff; color: #101524;
     }
   </style>
 </head>
