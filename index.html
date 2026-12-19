@@ -155,108 +155,49 @@
     .wrapped-chip{border:1px solid #3a4678;border-radius:999px;padding:3px 8px;background:#162044;font-size:.84rem}
 
     /* Ocarina-of-Time-N64 save-screen-inspired skin (visual only) */
-    :root{
-      --bg:#1a2038;
-      --card:#2a3760;
-      --txt:#ecf0ff;
-      --muted:#b2bddc;
-      --line:#6781bf;
-      --btn:#4868ad;
-      --period:#f19bb9;
-      --today:#9be7ff;
-      --emboss-hi:rgba(236,245,255,.46);
-      --emboss-low:rgba(12,20,42,.95);
+    :root {
+      --bg: #041245; --card: rgba(4, 14, 52, 0.86); --txt: #ffffff;
+      --muted: #a6c4ff; --line: #6ba4ff; --btn: #11348a;
+      --period: #ff7aa8; --today: #bce6ff;
     }
-    body{
-      background:
-        radial-gradient(1300px 560px at 72% 5%, rgba(120,156,236,.2), transparent 60%),
-        radial-gradient(1050px 480px at 20% 24%, rgba(182,164,218,.12), transparent 62%),
-        linear-gradient(180deg,#313c62 0%,#222c4e 44%,#1a223f 100%);
-      background-attachment: fixed;
-      font-family: "Marmelad", Verdana, Tahoma, "Trebuchet MS", sans-serif;
-      letter-spacing:.01em;
+    body {
+      background: radial-gradient(circle at 50% 15%, #113ca8 0%, #061b66 55%, #020a2c 100%) fixed;
+      font-family: "Marmelad", "Optima", sans-serif;
     }
-    .card{
-      background:
-        linear-gradient(162deg, rgba(166,188,236,.2), rgba(63,84,140,.13) 36%, rgba(25,36,68,.93) 100%),
-        var(--card);
-      border:1px solid rgba(152,176,232,.44);
-      border-radius:9px;
-      box-shadow:
-        inset 0 1px 0 rgba(218,231,255,.26),
-        inset 0 -1px 0 rgba(43,60,106,.78),
-        0 8px 18px rgba(10,14,30,.3);
-      position:relative;
-      overflow:hidden;
+    .card {
+      background: var(--card); border: 2px solid var(--line); border-radius: 6px;
+      box-shadow: 0 0 0 1px #020822, inset 0 0 14px rgba(107, 164, 255, 0.28);
     }
-    .card::before{
-      content:"";
-      position:absolute;
-      inset:0;
-      pointer-events:none;
-      background:repeating-linear-gradient(
-        180deg,
-        rgba(255,255,255,.02) 0px,
-        rgba(255,255,255,.02) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-      mix-blend-mode:screen;
-      opacity:.45;
+    h1, h2, #monthLabel, button, label, .muted, .day, .dow, .yo-label, .wrapped-title, .wrapped-step, .wrapped-track-label, .wrapped-chip {
+      color: #ffffff; text-shadow: 1px 2px 0 #020820;
     }
-    button,select,input,textarea{
-      border:1px solid rgba(112,140,207,.58);
-      background:linear-gradient(180deg,rgba(108,136,198,.33),rgba(24,36,70,.95));
-      box-shadow:inset 0 1px 0 rgba(226,236,255,.19);
-      color:#f4f7ff;
-      border-radius:5px;
-      font-family: "Marmelad", Verdana, Tahoma, "Trebuchet MS", sans-serif;
-      text-shadow:0 1px 0 var(--emboss-low),0 -1px 0 rgba(232,242,255,.16);
+    .muted, .yo-label, .wrapped-step { color: var(--muted); }
+    .day, .entry, .year-overview, .yo-day {
+      background: rgba(6, 22, 74, 0.9); border: 1px solid #6ba4ff; border-radius: 4px;
+      box-shadow: inset 0 0 8px rgba(80, 145, 255, 0.22);
     }
-    button{
-      background:linear-gradient(180deg,rgba(125,155,219,.4),rgba(46,67,122,.94));
-      text-shadow:0 1px 0 var(--emboss-low),0 -1px 0 rgba(232,242,255,.24);
+    button {
+      background: linear-gradient(180deg, #2758c9 0%, #102d78 100%);
+      border: 1px solid #84b6ff; border-radius: 4px;
+      box-shadow: inset 0 1px 0 rgba(220, 240, 255, 0.45), 0 2px 4px rgba(1, 5, 22, 0.65);
     }
-    h1,h2,#monthLabel,.wrapped-title{
-      font-family: "Marmelad","Palatino Linotype","Book Antiqua","Times New Roman",serif;
-      letter-spacing:.02em;
-      text-shadow:
-        0 -1px 0 var(--emboss-hi),
-        0 1px 0 rgba(20,30,58,.92),
-        0 2px 2px rgba(8,12,30,.42);
-      font-weight:400;
+    textarea, input, select {
+      background: #020926; border: 1px solid #4e7bd1; border-radius: 4px; color: #ffffff;
+      box-shadow: inset 0 2px 6px rgba(0, 2, 12, 0.85), 0 1px 0 rgba(132, 182, 255, 0.25);
     }
-    label,.yo-label,.wrapped-step,.wrapped-track-label,.muted,.wrapped-chip{
-      text-shadow:0 1px 0 rgba(12,20,42,.72),0 -1px 0 rgba(236,245,255,.16);
+    button:hover, button:focus, .today {
+      border-color: #d8f2ff;
+      box-shadow: 0 0 10px rgba(168, 222, 255, 0.75), inset 0 0 8px rgba(168, 222, 255, 0.4);
     }
-    .wrapped-slide h3,.wrapped-kpi b{
-      text-shadow:
-        0 -1px 0 rgba(236,245,255,.3),
-        0 1px 0 rgba(20,30,58,.95),
-        0 2px 2px rgba(8,12,30,.35);
+    .dow.weekend-col { background: rgba(159, 180, 255, 0.16); color: #ffffff; }
+    .wrapped-dialog {
+      background: linear-gradient(180deg, #0b246e, #04103a);
+      border: 2px solid #6ba4ff; border-radius: 6px;
+      box-shadow: 0 12px 24px rgba(1, 5, 22, 0.75);
     }
-    button:hover{filter:brightness(1.04)}
-    .day,.entry,.year-overview,.yo-day{
-      border-color:rgba(119,146,212,.6);
-      background:linear-gradient(180deg,rgba(100,127,188,.18),rgba(18,27,54,.94));
-      box-shadow:inset 0 1px 0 rgba(220,233,255,.12);
-    }
-    .muted{color:#b6c0dc}
-    .dow.weekend-col{
-      background:rgba(159,180,255,.15);
-      color:#dfe7ff;
-    }
-    .wrapped-dialog{
-      background:linear-gradient(180deg,#2d3b68,#1e294a);
-      border-color:rgba(140,167,232,.48);
-      box-shadow:0 12px 22px rgba(10,15,32,.5);
-      border-radius:10px;
-    }
-    .wrapped-cta{
-      background:linear-gradient(180deg,#6f8cd4,#4d65af);
-      border-color:#9bb2e8;
-      box-shadow:inset 0 1px 0 rgba(226,236,255,.24),0 4px 10px rgba(21,32,63,.42);
-      text-shadow:0 1px 0 rgba(8,12,32,.72);
+    .wrapped-cta {
+      background: linear-gradient(180deg, #2d66dc, #102b75);
+      border: 2px solid #bce6ff; color: #ffffff;
     }
   </style>
 </head>
