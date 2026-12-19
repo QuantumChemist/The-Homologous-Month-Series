@@ -150,6 +150,62 @@
     .wrapped-step{font-size:.84rem;color:var(--muted)}
     .wrapped-word-cloud{display:flex;flex-wrap:wrap;gap:6px}
     .wrapped-chip{border:1px solid #3a4678;border-radius:999px;padding:3px 8px;background:#162044;font-size:.84rem}
+
+    /* Ocarina-of-Time-N64 save-screen-inspired skin (visual only) */
+    :root{
+      --bg:#1a2039;
+      --card:#253154;
+      --txt:#f2f5ff;
+      --muted:#b7c1de;
+      --line:#5c74b7;
+      --btn:#3c5ca4;
+      --period:#ff98b7;
+      --today:#8be8ff;
+    }
+    body{
+      background:
+        radial-gradient(1200px 500px at 70% 8%, rgba(128,168,255,.28), transparent 58%),
+        radial-gradient(1000px 420px at 28% 22%, rgba(202,180,255,.16), transparent 60%),
+        linear-gradient(180deg,#2b3455 0%,#1d2543 42%,#161d35 100%);
+      background-attachment: fixed;
+    }
+    .card{
+      background:
+        linear-gradient(165deg, rgba(162,186,255,.16), rgba(58,81,138,.12) 34%, rgba(21,31,58,.92) 100%),
+        var(--card);
+      border:1px solid rgba(152,177,243,.45);
+      border-radius:14px;
+      box-shadow:
+        inset 0 1px 0 rgba(220,232,255,.32),
+        inset 0 -1px 0 rgba(44,63,112,.75),
+        0 10px 24px rgba(8,12,26,.36);
+    }
+    button,select,input,textarea{
+      border:1px solid rgba(117,145,214,.55);
+      background:linear-gradient(180deg,rgba(101,132,205,.36),rgba(22,35,69,.96));
+      box-shadow:inset 0 1px 0 rgba(223,235,255,.23);
+      color:#f4f7ff;
+    }
+    button{
+      background:linear-gradient(180deg,rgba(124,155,228,.45),rgba(43,65,123,.95));
+      text-shadow:0 1px 0 rgba(8,12,30,.6);
+    }
+    button:hover{filter:brightness(1.05)}
+    .day,.entry,.year-overview,.yo-day{
+      border-color:rgba(121,149,220,.58);
+      background:linear-gradient(180deg,rgba(98,126,197,.2),rgba(16,25,51,.93));
+      box-shadow:inset 0 1px 0 rgba(220,234,255,.15);
+    }
+    .muted{color:#b6c0dc}
+    .dow.weekend-col{
+      background:rgba(159,180,255,.15);
+      color:#dfe7ff;
+    }
+    .wrapped-dialog{
+      background:linear-gradient(180deg,#2a3663,#1b2648);
+      border-color:rgba(145,171,242,.5);
+      box-shadow:0 16px 34px rgba(9,14,30,.55);
+    }
   </style>
 </head>
 <body>
