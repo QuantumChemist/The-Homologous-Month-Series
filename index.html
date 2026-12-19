@@ -154,50 +154,70 @@
     .wrapped-word-cloud{display:flex;flex-wrap:wrap;gap:6px}
     .wrapped-chip{border:1px solid #3a4678;border-radius:999px;padding:3px 8px;background:#162044;font-size:.84rem}
 
-    /* Ocarina-of-Time-N64 save-screen-inspired skin (visual only) */
+    /* N64 Zelda (Majora's Mask / OoT) cozy translucent save-screen skin */
     :root {
-      --bg: #041245; --card: rgba(4, 14, 52, 0.86); --txt: #ffffff;
-      --muted: #a6c4ff; --line: #6ba4ff; --btn: #11348a;
-      --period: #ff7aa8; --today: #bce6ff;
+      --bg: #363c54; --card: rgba(42, 56, 98, 0.58); --txt: #f5f7ff;
+      --muted: #cfd6ec; --line: rgba(154, 176, 224, 0.55); --btn: #4a629c;
+      --period: #f29bb8; --today: #bce4ff;
     }
     body {
-      background: radial-gradient(circle at 50% 15%, #113ca8 0%, #061b66 55%, #020a2c 100%) fixed;
+      background:
+        radial-gradient(120% 70% at 20% 15%, rgba(128, 134, 166, 0.55) 0%, transparent 60%),
+        radial-gradient(110% 65% at 85% 42%, rgba(168, 142, 148, 0.42) 0%, transparent 62%),
+        radial-gradient(130% 80% at 35% 88%, rgba(112, 122, 158, 0.5) 0%, transparent 65%),
+        linear-gradient(180deg, #4b526e 0%, #3b425c 48%, #2b3147 100%) fixed;
       font-family: "Marmelad", "Optima", sans-serif;
     }
     .card {
-      background: var(--card); border: 2px solid var(--line); border-radius: 6px;
-      box-shadow: 0 0 0 1px #020822, inset 0 0 14px rgba(107, 164, 255, 0.28);
+      background: linear-gradient(135deg, rgba(66, 86, 138, 0.72) 0%, rgba(36, 48, 86, 0.56) 60%, rgba(28, 38, 70, 0.28) 100%);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(175, 194, 236, 0.45);
+      border-right-color: rgba(175, 194, 236, 0.16);
+      border-bottom-color: rgba(175, 194, 236, 0.22);
+      border-radius: 5px;
+      box-shadow:
+        inset 1px 1px 0 rgba(226, 236, 255, 0.35),
+        inset -2px -2px 4px rgba(10, 15, 32, 0.55),
+        0 10px 24px rgba(12, 16, 32, 0.38);
     }
     h1, h2, #monthLabel, button, label, .muted, .day, .dow, .yo-label, .wrapped-title, .wrapped-step, .wrapped-track-label, .wrapped-chip {
-      color: #ffffff; text-shadow: 1px 2px 0 #020820;
+      color: #f7f9ff;
+      text-shadow: 1px 2px 1px rgba(10, 14, 28, 0.9);
     }
     .muted, .yo-label, .wrapped-step { color: var(--muted); }
     .day, .entry, .year-overview, .yo-day {
-      background: rgba(6, 22, 74, 0.9); border: 1px solid #6ba4ff; border-radius: 4px;
-      box-shadow: inset 0 0 8px rgba(80, 145, 255, 0.22);
+      background: linear-gradient(180deg, rgba(58, 76, 124, 0.52) 0%, rgba(28, 39, 72, 0.62) 100%);
+      border: 1px solid rgba(154, 176, 224, 0.42);
+      border-radius: 4px;
+      box-shadow: inset 1px 1px 0 rgba(215, 228, 255, 0.22), inset -1px -1px 2px rgba(8, 12, 28, 0.55);
     }
     button {
-      background: linear-gradient(180deg, #2758c9 0%, #102d78 100%);
-      border: 1px solid #84b6ff; border-radius: 4px;
-      box-shadow: inset 0 1px 0 rgba(220, 240, 255, 0.45), 0 2px 4px rgba(1, 5, 22, 0.65);
+      background: linear-gradient(180deg, rgba(104, 128, 184, 0.78) 0%, rgba(56, 74, 122, 0.85) 100%);
+      border: 1px solid rgba(182, 202, 242, 0.55);
+      border-radius: 4px;
+      box-shadow: inset 1px 1px 0 rgba(235, 244, 255, 0.45), inset -1px -1px 2px rgba(10, 15, 32, 0.65);
     }
     textarea, input, select {
-      background: #020926; border: 1px solid #4e7bd1; border-radius: 4px; color: #ffffff;
-      box-shadow: inset 0 2px 6px rgba(0, 2, 12, 0.85), 0 1px 0 rgba(132, 182, 255, 0.25);
+      background: rgba(18, 26, 52, 0.72);
+      border: 1px solid rgba(136, 158, 208, 0.45);
+      border-radius: 4px; color: #f7f9ff;
+      box-shadow: inset 0 2px 5px rgba(6, 10, 24, 0.82), 0 1px 0 rgba(200, 216, 248, 0.2);
     }
     button:hover, button:focus, .today {
-      border-color: #d8f2ff;
-      box-shadow: 0 0 10px rgba(168, 222, 255, 0.75), inset 0 0 8px rgba(168, 222, 255, 0.4);
+      background: linear-gradient(180deg, rgba(168, 212, 238, 0.85) 0%, rgba(114, 158, 198, 0.82) 100%);
+      border-color: #dff4ff;
+      box-shadow: 0 0 10px rgba(185, 228, 255, 0.55), inset 1px 1px 0 rgba(255, 255, 255, 0.65);
     }
-    .dow.weekend-col { background: rgba(159, 180, 255, 0.16); color: #ffffff; }
+    .dow.weekend-col { background: rgba(185, 200, 238, 0.14); color: #f7f9ff; }
     .wrapped-dialog {
-      background: linear-gradient(180deg, #0b246e, #04103a);
-      border: 2px solid #6ba4ff; border-radius: 6px;
-      box-shadow: 0 12px 24px rgba(1, 5, 22, 0.75);
+      background: linear-gradient(145deg, rgba(64, 84, 134, 0.88), rgba(30, 41, 74, 0.92));
+      border: 1px solid rgba(182, 202, 242, 0.55);
+      border-radius: 6px;
+      box-shadow: inset 1px 1px 0 rgba(230, 240, 255, 0.35), 0 12px 26px rgba(8, 12, 28, 0.65);
     }
     .wrapped-cta {
-      background: linear-gradient(180deg, #2d66dc, #102b75);
-      border: 2px solid #bce6ff; color: #ffffff;
+      background: linear-gradient(180deg, rgba(162, 208, 236, 0.85), rgba(104, 148, 192, 0.85));
+      border: 1px solid #dff4ff; color: #ffffff;
     }
   </style>
 </head>
