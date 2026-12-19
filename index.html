@@ -1601,10 +1601,10 @@
       if (!btn) return;
       let ctx = null, timer = null, playing = false, step = 0;
       const chords = [
-        [587.33, 440.00, 349.23, 293.66],
-        [523.25, 392.00, 329.63, 261.63],
-        [466.16, 349.23, 293.66, 233.08],
-        [440.00, 329.63, 261.63, 220.00]
+        [1174.66, 880.00, 698.46, 587.33],
+        [1046.50, 783.99, 659.25, 523.25],
+        [932.33, 698.46, 587.33, 466.16],
+        [880.00, 659.25, 523.25, 440.00]
       ];
 
       function playNote(freq) {
@@ -1615,24 +1615,27 @@
         osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
         osc.connect(gain).connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 1.0);
+        osc.stop(now + 0.95);
       }
 
-      btn.onclick = () => {
+      function tick() {
+        const chord = chords[Math.floor(step / 8) % chords.length];
+        playNote(chord[step % 4]);
+        step++;
+      }
+
+      btn.onclick = async () => {
         playing = !playing;
         if (playing) {
           if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-          if (ctx.state === "suspended") ctx.resume();
+          if (ctx.state !== "running") await ctx.resume();
           btn.textContent = "🎵 On";
-          timer = setInterval(() => {
-            const chord = chords[Math.floor(step / 8) % chords.length];
-            playNote(chord[step % 4]);
-            step++;
-          }, 210);
+          tick();
+          timer = setInterval(tick, 200);
         } else {
           clearInterval(timer);
           btn.textContent = "🎵 Off";
