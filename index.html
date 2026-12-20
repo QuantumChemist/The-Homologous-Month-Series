@@ -1360,102 +1360,140 @@
       trySilentRestore();
     }
   (() => {
-  const btn = document.getElementById("bgmBtn");
-  if (!btn) return;
+        // --- N64 File Select / Fairy Fountain Web Audio ---
+const bgmBtn = q("bgmBtn");
+let audioCtx = null;
+let masterGain = null;
+let bgmPlaying = false;
+let bgmTimer = null;
 
-  let audioCtx = null;
-  let isPlaying = false;
-  let loopTimer = null;
-  let activeNodes = [];
+const NOTES = {
+  G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63, D4: 293.66, Eb4: 311.13,
+  F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33,
+  Eb5: 622.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33
+};
 
-  const N = {
-    G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63, D4: 293.66, Eb4: 311.13,
-    F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33,
-    Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33
-  };
+const FILE_SELECT_MELODY = [
+  // Takt 1 & 2 (Gm9 -> Cm9)
+  NOTES.A5, NOTES.D5, NOTES.Bb4, NOTES.G4,  NOTES.G5, NOTES.D5, NOTES.Bb4, NOTES.G4,
+  NOTES.F5, NOTES.D5, NOTES.Bb4, NOTES.G4,  NOTES.G5, NOTES.D5, NOTES.Bb4, NOTES.G4,
+  NOTES.G5, NOTES.C5, NOTES.G4,  NOTES.Eb4, NOTES.F5, NOTES.C5, NOTES.G4,  NOTES.Eb4,
+  NOTES.Eb5, NOTES.C5, NOTES.G4, NOTES.Eb4, NOTES.F5, NOTES.C5, NOTES.G4,  NOTES.Eb4,
 
-  const melody = [
-    // Takt 1 & 2 (Gm9 -> Cm9)
-    N.A5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,  N.F5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,
-    N.G5, N.C5, N.G4,  N.Eb4, N.F5, N.C5, N.G4,  N.Eb4, N.Eb5, N.C5, N.G4, N.Eb4, N.F5, N.C5, N.G4,  N.Eb4,
-    // Takt 3 & 4 (F9 -> Bbmaj9)
-    N.F5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,  N.D5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,
-    N.Eb5, N.A4, N.Eb4, N.C4, N.D5, N.A4, N.Eb4, N.C4,  N.C5, N.A4, N.Eb4, N.C4,  N.D5, N.A4, N.Eb4, N.C4,
-    // Takt 5 & 6 (Ebmaj9 -> Am7b5)
-    N.D5, N.G4, N.D4, N.Bb3,  N.C5, N.G4, N.D4, N.Bb3,  N.Bb4, N.G4, N.D4, N.Bb3, N.C5, N.G4, N.D4, N.Bb3,
-    N.C5, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,  N.A4, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,
-    // Takt 7 & 8 (D7b9 -> D7)
-    N.Bb4, N.E4, N.Bb3, N.G3, N.A4, N.E4, N.Bb3, N.G3,  N.G4, N.E4, N.Bb3, N.G3,  N.A4, N.E4, N.Bb3, N.G3,
-    N.A4, N.F4, N.C4, N.A3,   N.G4, N.F4, N.C4, N.A3,   N.F4, N.D4, N.A3, N.F4,   N.A4, N.D5, N.F5, N.A5,
-    // Takt 9 & 10 (Gm9 -> Cm9)
-    N.A5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,  N.F5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,
-    N.G5, N.C5, N.G4,  N.Eb4, N.F5, N.C5, N.G4,  N.Eb4, N.Eb5, N.C5, N.G4, N.Eb4, N.F5, N.C5, N.G4,  N.Eb4,
-    // Takt 11 & 12 (F9 -> Bbmaj9)
-    N.F5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,  N.D5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,
-    N.Eb5, N.A4, N.Eb4, N.C4, N.D5, N.A4, N.Eb4, N.C4,  N.C5, N.A4, N.Eb4, N.C4,  N.D5, N.A4, N.Eb4, N.C4,
-    // Takt 13 & 14 (Ebmaj7 -> D7)
-    N.D5, N.G4, N.D4, N.Bb3,  N.C5, N.G4, N.D4, N.Bb3,  N.Bb4, N.G4, N.D4, N.Bb3, N.C5, N.G4, N.D4, N.Bb3,
-    N.C5, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,  N.A4, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,
-    // Takt 15 & 16 (Turnaround)
-    N.Bb4, N.G4, N.D4, N.Bb3, N.A4, N.G4, N.D4, N.Bb3,  N.G4, N.D4, N.Bb3, N.G3,  N.A4, N.D4, N.Bb3, N.G3,
-    N.G4, N.D4, N.Bb3, N.G3,  N.Bb4, N.D5, N.G5, N.Bb5, N.A5, N.G5, N.F5, N.Eb5,  N.D5, N.C5, N.Bb4, N.A4
-  ];
+  // Takt 3 & 4 (F9 -> Bbmaj9)
+  NOTES.F5, NOTES.Bb4, NOTES.F4, NOTES.D4,  NOTES.Eb5, NOTES.Bb4, NOTES.F4, NOTES.D4,
+  NOTES.D5, NOTES.Bb4, NOTES.F4, NOTES.D4,  NOTES.Eb5, NOTES.Bb4, NOTES.F4, NOTES.D4,
+  NOTES.Eb5, NOTES.A4, NOTES.Eb4, NOTES.C4, NOTES.D5, NOTES.A4, NOTES.Eb4, NOTES.C4,
+  NOTES.C5, NOTES.A4, NOTES.Eb4, NOTES.C4,  NOTES.D5, NOTES.A4, NOTES.Eb4, NOTES.C4,
 
-  const STEP_TIME = 0.135;
+  // Takt 5 & 6 (Ebmaj9 -> Am7b5)
+  NOTES.D5, NOTES.G4, NOTES.D4, NOTES.Bb3,  NOTES.C5, NOTES.G4, NOTES.D4, NOTES.Bb3,
+  NOTES.Bb4, NOTES.G4, NOTES.D4, NOTES.Bb3, NOTES.C5, NOTES.G4, NOTES.D4, NOTES.Bb3,
+  NOTES.C5, NOTES.F4, NOTES.C4, NOTES.A3,   NOTES.Bb4, NOTES.F4, NOTES.C4, NOTES.A3,
+  NOTES.A4, NOTES.F4, NOTES.C4, NOTES.A3,   NOTES.Bb4, NOTES.F4, NOTES.C4, NOTES.A3,
 
-  function playHarpNote(freq, time) {
-    const osc = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
+  // Takt 7 & 8 (D7b9 -> D7)
+  NOTES.Bb4, NOTES.E4, NOTES.Bb3, NOTES.G3, NOTES.A4, NOTES.E4, NOTES.Bb3, NOTES.G3,
+  NOTES.G4, NOTES.E4, NOTES.Bb3, NOTES.G3,  NOTES.A4, NOTES.E4, NOTES.Bb3, NOTES.G3,
+  NOTES.A4, NOTES.F4, NOTES.C4, NOTES.A3,   NOTES.G4, NOTES.F4, NOTES.C4, NOTES.A3,
+  NOTES.F4, NOTES.D4, NOTES.A3, NOTES.F4,   NOTES.A4, NOTES.D5, NOTES.F5, NOTES.A5,
 
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, time);
+  // Takt 9 & 10 (Gm9 -> Cm9)
+  NOTES.A5, NOTES.D5, NOTES.Bb4, NOTES.G4,  NOTES.G5, NOTES.D5, NOTES.Bb4, NOTES.G4,
+  NOTES.F5, NOTES.D5, NOTES.Bb4, NOTES.G4,  NOTES.G5, NOTES.D5, NOTES.Bb4, NOTES.G4,
+  NOTES.G5, NOTES.C5, NOTES.G4,  NOTES.Eb4, NOTES.F5, NOTES.C5, NOTES.G4,  NOTES.Eb4,
+  NOTES.Eb5, NOTES.C5, NOTES.G4, NOTES.Eb4, NOTES.F5, NOTES.C5, NOTES.G4,  NOTES.Eb4,
 
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1800, time);
-    filter.frequency.exponentialRampToValueAtTime(400, time + 0.6);
+  // Takt 11 & 12 (F9 -> Bbmaj9)
+  NOTES.F5, NOTES.Bb4, NOTES.F4, NOTES.D4,  NOTES.Eb5, NOTES.Bb4, NOTES.F4, NOTES.D4,
+  NOTES.D5, NOTES.Bb4, NOTES.F4, NOTES.D4,  NOTES.Eb5, NOTES.Bb4, NOTES.F4, NOTES.D4,
+  NOTES.Eb5, NOTES.A4, NOTES.Eb4, NOTES.C4, NOTES.D5, NOTES.A4, NOTES.Eb4, NOTES.C4,
+  NOTES.C5, NOTES.A4, NOTES.Eb4, NOTES.C4,  NOTES.D5, NOTES.A4, NOTES.Eb4, NOTES.C4,
 
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.22, time + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, time + 0.75);
+  // Takt 13 & 14 (Ebmaj7 -> D7)
+  NOTES.D5, NOTES.G4, NOTES.D4, NOTES.Bb3,  NOTES.C5, NOTES.G4, NOTES.D4, NOTES.Bb3,
+  NOTES.Bb4, NOTES.G4, NOTES.D4, NOTES.Bb3, NOTES.C5, NOTES.G4, NOTES.D4, NOTES.Bb3,
+  NOTES.C5, NOTES.F4, NOTES.C4, NOTES.A3,   NOTES.Bb4, NOTES.F4, NOTES.C4, NOTES.A3,
+  NOTES.A4, NOTES.F4, NOTES.C4, NOTES.A3,   NOTES.Bb4, NOTES.F4, NOTES.C4, NOTES.A3,
 
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
+  // Takt 15 & 16 (Turnaround)
+  NOTES.Bb4, NOTES.G4, NOTES.D4, NOTES.Bb3, NOTES.A4, NOTES.G4, NOTES.D4, NOTES.Bb3,
+  NOTES.G4, NOTES.D4, NOTES.Bb3, NOTES.G3,  NOTES.A4, NOTES.D4, NOTES.Bb3, NOTES.G3,
+  NOTES.G4, NOTES.D4, NOTES.Bb3, NOTES.G3,  NOTES.Bb4, NOTES.D5, NOTES.G5, NOTES.Bb5,
+  NOTES.A5, NOTES.G5, NOTES.F5, NOTES.Eb5,  NOTES.D5, NOTES.C5, NOTES.Bb4, NOTES.A4
+];
 
-    osc.start(time);
-    osc.stop(time + 0.8);
-    activeNodes.push(osc);
+const STEP_SEC = 0.135;
+
+function playHarpNote(freq, time, targetNode) {
+  const osc = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, time);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1800, time);
+  filter.frequency.exponentialRampToValueAtTime(400, time + 0.6);
+
+  gain.gain.setValueAtTime(0.001, time);
+  gain.gain.linearRampToValueAtTime(0.22, time + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0008, time + 0.75);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(targetNode);
+
+  osc.start(time);
+  osc.stop(time + 0.8);
+}
+
+function scheduleBgmLoop() {
+  if (!bgmPlaying || !audioCtx || !masterGain) return;
+  const now = audioCtx.currentTime + 0.05;
+
+  FILE_SELECT_MELODY.forEach((freq, idx) => {
+    playHarpNote(freq, now + idx * STEP_SEC, masterGain);
+  });
+
+  bgmTimer = setTimeout(scheduleBgmLoop, FILE_SELECT_MELODY.length * STEP_SEC * 1000);
+}
+
+function startBgm() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-
-  function scheduleLoop() {
-    if (!isPlaying) return;
-    activeNodes = [];
-    const now = audioCtx.currentTime + 0.05;
-
-    melody.forEach((freq, index) => {
-      playHarpNote(freq, now + index * STEP_TIME);
-    });
-
-    const loopDurationMs = melody.length * STEP_TIME * 1000;
-    loopTimer = setTimeout(scheduleLoop, loopDurationMs);
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
   }
+  masterGain = audioCtx.createGain();
+  masterGain.gain.setValueAtTime(1, audioCtx.currentTime);
+  masterGain.connect(audioCtx.destination);
 
-  btn.onclick = async () => {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") await audioCtx.resume();
-    isPlaying = !isPlaying;
+  bgmPlaying = true;
+  bgmBtn.textContent = "🎵 On";
+  scheduleBgmLoop();
+}
 
-    if (isPlaying) {
-      btn.textContent = "🎵 On";
-      scheduleLoop();
-    } else {
-      clearTimeout(loopTimer);
-      activeNodes.forEach((osc) => { try { osc.stop(); } catch (_) {} });
-      activeNodes = [];
-      btn.textContent = "🎵 Off";
-    }
+function stopBgm() {
+  bgmPlaying = false;
+  clearTimeout(bgmTimer);
+  if (masterGain && audioCtx) {
+    masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.03);
+    const oldGain = masterGain;
+    setTimeout(() => oldGain.disconnect(), 150);
+    masterGain = null;
+  }
+  bgmBtn.textContent = "🎵 Off";
+}
+
+if (bgmBtn) {
+  bgmBtn.onclick = () => {
+    if (bgmPlaying) stopBgm();
+    else startBgm();
   };
+}
 })();
   </script>
   <script>
