@@ -1359,182 +1359,100 @@
     if (wantsRememberSignin()) {
       trySilentRestore();
     }
-
-    (() => {
+  (() => {
   const btn = document.getElementById("bgmBtn");
   if (!btn) return;
-  let ctx = null, master = null, reverb = null, echo = null, timer = null, playing = false, step = 0;
 
-  const chords = [
-    { notes: [1174.66, 880.00, 698.46, 587.33], bass: 146.83 }, // Dm
-    { notes: [1046.50, 783.99, 659.25, 523.25], bass: 130.81 }, // C
-    { notes: [932.33,  698.46, 587.33, 466.16], bass: 116.54 }, // Bb
-    { notes: [880.00,  659.25, 523.25, 440.00], bass: 110.00 }  // Am
+  let audioCtx = null;
+  let isPlaying = false;
+  let loopTimer = null;
+  let activeNodes = [];
+
+  const N = {
+    G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63, D4: 293.66, Eb4: 311.13,
+    F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33,
+    Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33
+  };
+
+  const melody = [
+    // Takt 1 & 2 (Gm9 -> Cm9)
+    N.A5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,  N.F5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,
+    N.G5, N.C5, N.G4,  N.Eb4, N.F5, N.C5, N.G4,  N.Eb4, N.Eb5, N.C5, N.G4, N.Eb4, N.F5, N.C5, N.G4,  N.Eb4,
+    // Takt 3 & 4 (F9 -> Bbmaj9)
+    N.F5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,  N.D5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,
+    N.Eb5, N.A4, N.Eb4, N.C4, N.D5, N.A4, N.Eb4, N.C4,  N.C5, N.A4, N.Eb4, N.C4,  N.D5, N.A4, N.Eb4, N.C4,
+    // Takt 5 & 6 (Ebmaj9 -> Am7b5)
+    N.D5, N.G4, N.D4, N.Bb3,  N.C5, N.G4, N.D4, N.Bb3,  N.Bb4, N.G4, N.D4, N.Bb3, N.C5, N.G4, N.D4, N.Bb3,
+    N.C5, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,  N.A4, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,
+    // Takt 7 & 8 (D7b9 -> D7)
+    N.Bb4, N.E4, N.Bb3, N.G3, N.A4, N.E4, N.Bb3, N.G3,  N.G4, N.E4, N.Bb3, N.G3,  N.A4, N.E4, N.Bb3, N.G3,
+    N.A4, N.F4, N.C4, N.A3,   N.G4, N.F4, N.C4, N.A3,   N.F4, N.D4, N.A3, N.F4,   N.A4, N.D5, N.F5, N.A5,
+    // Takt 9 & 10 (Gm9 -> Cm9)
+    N.A5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,  N.F5, N.D5, N.Bb4, N.G4,  N.G5, N.D5, N.Bb4, N.G4,
+    N.G5, N.C5, N.G4,  N.Eb4, N.F5, N.C5, N.G4,  N.Eb4, N.Eb5, N.C5, N.G4, N.Eb4, N.F5, N.C5, N.G4,  N.Eb4,
+    // Takt 11 & 12 (F9 -> Bbmaj9)
+    N.F5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,  N.D5, N.Bb4, N.F4, N.D4,  N.Eb5, N.Bb4, N.F4, N.D4,
+    N.Eb5, N.A4, N.Eb4, N.C4, N.D5, N.A4, N.Eb4, N.C4,  N.C5, N.A4, N.Eb4, N.C4,  N.D5, N.A4, N.Eb4, N.C4,
+    // Takt 13 & 14 (Ebmaj7 -> D7)
+    N.D5, N.G4, N.D4, N.Bb3,  N.C5, N.G4, N.D4, N.Bb3,  N.Bb4, N.G4, N.D4, N.Bb3, N.C5, N.G4, N.D4, N.Bb3,
+    N.C5, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,  N.A4, N.F4, N.C4, N.A3,   N.Bb4, N.F4, N.C4, N.A3,
+    // Takt 15 & 16 (Turnaround)
+    N.Bb4, N.G4, N.D4, N.Bb3, N.A4, N.G4, N.D4, N.Bb3,  N.G4, N.D4, N.Bb3, N.G3,  N.A4, N.D4, N.Bb3, N.G3,
+    N.G4, N.D4, N.Bb3, N.G3,  N.Bb4, N.D5, N.G5, N.Bb5, N.A5, N.G5, N.F5, N.Eb5,  N.D5, N.C5, N.Bb4, N.A4
   ];
 
-  // Erzeugt einen echten Stereo-Raumhall (wie im N64 Fairy Fountain)
-  function createReverb(audioCtx, seconds = 2.6, decay = 2.4) {
-    const rate = audioCtx.sampleRate;
-    const len = rate * seconds;
-    const impulse = audioCtx.createBuffer(2, len, rate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = impulse.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-      }
-    }
-    const conv = audioCtx.createConvolver();
-    conv.buffer = impulse;
-    return conv;
-  }
+  const STEP_TIME = 0.135;
 
-  function setupAudio() {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain();
-    master.gain.value = 0.85;
+  function playHarpNote(freq, time) {
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
 
-    reverb = createReverb(ctx, 3.6, 2.3);
-    const wet = ctx.createGain();
-    wet.gain.value = 0.55; // satter Hall-Anteil
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, time);
 
-    reverb.connect(wet);
-    wet.connect(master);
-
-    // Remaster 1: sanfter Kompressor als "Glue" + Limiter-artige Obergrenze
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -20;
-    comp.knee.value = 24;
-    comp.ratio.value = 3;
-    comp.attack.value = 0.02;
-    comp.release.value = 0.35;
-    master.connect(comp);
-    comp.connect(ctx.destination);
-
-    // Remaster 2: dunkles Ping-Pong-Echo (wie ein weicher Raum-Nachhall)
-    echo = ctx.createGain();
-    echo.gain.value = 0.9;
-    const dl = ctx.createDelay(1), dr = ctx.createDelay(1);
-    dl.delayTime.value = 0.36;
-    dr.delayTime.value = 0.54;
-    const tone = ctx.createBiquadFilter();
-    tone.type = "lowpass";
-    tone.frequency.value = 1800;
-    const fb = ctx.createGain();
-    fb.gain.value = 0.3;
-    const echoWet = ctx.createGain();
-    echoWet.gain.value = 0.22;
-    const merger = ctx.createChannelMerger(2);
-    echo.connect(tone);
-    tone.connect(dl);
-    dl.connect(fb);
-    fb.connect(dr);
-    dr.connect(tone);
-    dl.connect(merger, 0, 0);
-    dr.connect(merger, 0, 1);
-    merger.connect(echoWet);
-    echoWet.connect(master);
-  }
-
-  // Harfe mit Zupf-Obertönen & leichter Stereo-Breite
-  function playHarp(freq, panVal = 0) {
-    const now = ctx.currentTime;
-    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    if (pan) {
-      pan.pan.value = panVal;
-      pan.connect(master);
-      pan.connect(reverb);
-      if (echo) pan.connect(echo);
-    }
-    const vel = 0.85 + Math.random() * 0.3; // lebendiger: leichte Anschlagsunterschiede
-    const out = pan || master;
-    // Weicher Tiefpass: nimmt den Zupf-Klick raus, klingt wie ein gesampeltes N64-Instrument
-    const dest = ctx.createBiquadFilter();
-    dest.type = "lowpass";
-    dest.frequency.setValueAtTime(2200, now);
-    dest.Q.value = 0.4;
-    dest.connect(out);
-
-    // Grundton + Oktave + Duodezime -> voller Harfenkörper statt Piepton
-    [
-      { mult: 1, type: "triangle", peak: 0.14, dur: 3.0 },
-      { mult: 2, type: "sine",     peak: 0.055, dur: 1.1 },
-      { mult: 3, type: "sine",     peak: 0.012, dur: 0.45 }
-    ].forEach(({ mult, type, peak, dur }) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq * mult, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(peak * vel, now + 0.035);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      osc.connect(gain);
-      gain.connect(dest);
-      osc.start(now);
-      osc.stop(now + dur + 0.05);
-    });
-  }
-
-  // Warmer 90er-N64-Streicher-Teppich (gefilterte Sägezahnwellen + Sub-Bass)
-  function playStrings(freq) {
-    const now = ctx.currentTime;
-    const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(480, now); // nimmt alle Schärfe raus -> samtig!
+    filter.frequency.setValueAtTime(1800, time);
+    filter.frequency.exponentialRampToValueAtTime(400, time + 0.6);
 
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.exponentialRampToValueAtTime(0.15, now + 1.5);  // langsames Streicher-Anschwellen
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 5.6); // trägt über alle 8 Schläge
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(0.22, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, time + 0.75);
 
-    filter.connect(env);
-    env.connect(master);
-    env.connect(reverb);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
 
-    // 3 leicht verstimmte Streicherstimmen + tiefer Sub-Bass
-    [-7, 0, 7].forEach((detune) => {
-      const osc = ctx.createOscillator();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime(detune, now);
-      osc.connect(filter);
-      osc.start(now);
-      osc.stop(now + 5.7);
-    });
-
-    const sub = ctx.createOscillator();
-    const subGain = ctx.createGain();
-    sub.type = "sine";
-    sub.frequency.setValueAtTime(freq / 2, now);
-    subGain.gain.setValueAtTime(0.0001, now);
-    subGain.gain.exponentialRampToValueAtTime(0.18, now + 0.8);
-    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
-    sub.connect(subGain);
-    subGain.connect(master);
-    sub.start(now);
-    sub.stop(now + 5.7);
+    osc.start(time);
+    osc.stop(time + 0.8);
+    activeNodes.push(osc);
   }
 
-  function tick() {
-    const chord = chords[Math.floor(step / 8) % chords.length];
-    if (step % 8 === 0) playStrings(chord.bass);
-    // Harfentöne wandern ganz leicht zwischen links und rechts im Stereo-Bild
-    const pan = [-0.25, -0.08, 0.08, 0.25][step % 4];
-    playHarp(chord.notes[step % 4], pan);
-    step++;
+  function scheduleLoop() {
+    if (!isPlaying) return;
+    activeNodes = [];
+    const now = audioCtx.currentTime + 0.05;
+
+    melody.forEach((freq, index) => {
+      playHarpNote(freq, now + index * STEP_TIME);
+    });
+
+    const loopDurationMs = melody.length * STEP_TIME * 1000;
+    loopTimer = setTimeout(scheduleLoop, loopDurationMs);
   }
 
   btn.onclick = async () => {
-    playing = !playing;
-    if (playing) {
-      if (!ctx) setupAudio();
-      if (ctx.state !== "running") await ctx.resume();
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+    isPlaying = !isPlaying;
+
+    if (isPlaying) {
       btn.textContent = "🎵 On";
-      tick();
-      timer = setInterval(tick, 280);
+      scheduleLoop();
     } else {
-      clearInterval(timer);
+      clearTimeout(loopTimer);
+      activeNodes.forEach((osc) => { try { osc.stop(); } catch (_) {} });
+      activeNodes = [];
       btn.textContent = "🎵 Off";
     }
   };
