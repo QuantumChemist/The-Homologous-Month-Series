@@ -1,6 +1,7 @@
 /* ==========================================================================
    The Homologous Month Series – N64 Zelda Save-Screen Skin
    (Majora's Mask / Ocarina of Time)
+   Eine Datei, keine doppelten Overrides. Reihenfolge:
    1. Tokens  2. Basis  3. Layout  4. Karten  5. Typografie  6. Formular/Buttons
    7. Kalender  8. Jahresübersicht  9. Info-Tip  10. Wrapped-Modal  11. Responsive
    ========================================================================== */
@@ -35,11 +36,13 @@
     -1px  1px 0 var(--outline), 1px  1px 0 var(--outline),
      0  -1px 0 var(--outline), 0   1px 0 var(--outline),
     -1px  0  0 var(--outline), 1px  0  0 var(--outline),
-    -2px -2px 0 rgba(10, 14, 28, 0.95), 2px -2px 0 rgba(10, 14, 28, 0.95),
-    -2px  2px 0 rgba(10, 14, 28, 0.95), 2px  2px 0 rgba(10, 14, 28, 0.95),
-     0  -2px 0 rgba(10, 14, 28, 0.95), 0   2px 0 rgba(10, 14, 28, 0.95),
-    -2px  0  0 rgba(10, 14, 28, 0.95), 2px  0  0 rgba(10, 14, 28, 0.95),
-     1px  2px 2px rgba(6, 9, 20, 0.95);
+    -2px -2px 0 var(--outline), 2px -2px 0 var(--outline),
+    -2px  2px 0 var(--outline), 2px  2px 0 var(--outline),
+     0  -2px 0 var(--outline), 0   2px 0 var(--outline),
+    -2px  0  0 var(--outline), 2px  0  0 var(--outline),
+    -3px  0  0 var(--outline), 3px  0  0 var(--outline),
+     0  -3px 0 var(--outline), 0   3px 0 var(--outline),
+     1px  3px 2px rgba(6, 9, 20, 0.95);
 }
 
 /* 2. Basis ---------------------------------------------------------------- */
@@ -169,7 +172,7 @@ button, .dow {
   color: var(--ink);
   font-weight: 800;
   letter-spacing: 0.01em;
-  -webkit-text-stroke: 0.8px var(--ink);
+  -webkit-text-stroke: 1.2px var(--ink);
   text-shadow: 1px 2px 0 rgba(48, 58, 86, 0.85);
 }
 
@@ -288,16 +291,6 @@ button:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; }
 }
 /* Wochenend-Heute behält den helleren Wochenend-Hintergrund */
 .day.weekend.today { background: var(--weekend-bg); }
-
-.dot {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--period);
-}
 
 .astro { margin-top: 2px; font-size: 0.68rem; color: #f9a825; }
 
