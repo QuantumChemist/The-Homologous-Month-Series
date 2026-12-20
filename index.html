@@ -1359,14 +1359,13 @@
     if (wantsRememberSignin()) {
       trySilentRestore();
     }
-(() => {
+  (() => {
   const btn = document.getElementById("bgmBtn");
   if (!btn) return;
 
   let ctx = null, master = null, reverb = null, timer = null;
   let parsedSong = null, isPlaying = false, startTime = 0, nextNoteIdx = 0, activeNodes = [];
 
-  // 1. Kompakter Standard-MIDI-Parser (liest Tracks, Tempo, Instrumente & exakte Notenlängen)
   function parseMidi(buffer) {
     const view = new DataView(buffer);
     let pos = 0;
@@ -1383,7 +1382,7 @@
 
     if (readStr(4) !== "MThd") throw new Error("Ungültige MIDI-Datei");
     const hdrLen = view.getUint32(pos); pos += 4;
-    pos += 2; // format
+    pos += 2;
     const numTracks = view.getUint16(pos); pos += 2;
     const ticksPerBeat = view.getUint16(pos); pos += 2;
     if (hdrLen > 6) pos += hdrLen - 6;
@@ -1431,10 +1430,10 @@
             const vel = view.getUint8(pos++);
             const key = `${ch}_${note}`;
             if (type === 0x90 && vel > 0) {
-              openNotes.set(key, { startTick: tick, note, vel, program: chProgram[ch], track: t });
-            } else if (openNotes.has(key)) {
-              const n = openNotes.get(key);
-              openNotes.delete(key);
+              if (!openNotes.has(key)) openNotes.set(key, []);
+              openNotes.get(key).push({ startTick: tick, note, vel, program: chProgram[ch] });
+            } else if (openNotes.has(key) && openNotes.get(key).length) {
+              const n = openNotes.get(key).shift();
               rawNotes.push({ ...n, endTick: Math.max(tick, n.startTick + 1) });
             }
           } else {
@@ -1444,7 +1443,6 @@
       }
     }
 
-    // Ticks exakt über Tempo-Map in Sekunden umrechnen
     tempos.sort((a, b) => a.tick - b.tick);
     const tickToSec = (targetTick) => {
       let sec = 0, lastTick = 0, us = 500000;
@@ -1460,9 +1458,9 @@
     const events = rawNotes
       .map((n) => ({
         time: tickToSec(n.startTick),
-        dur: Math.max(0.08, tickToSec(n.endTick) - tickToSec(n.startTick)),
+        dur: Math.max(0.12, tickToSec(n.endTick) - tickToSec(n.startTick)),
         freq: 440 * Math.pow(2, (n.note - 69) / 12),
-        vel: n.vel / 127,
+        vel: Math.max(0.45, n.vel / 127), // Mindest-Lautstärke für leise Intro-Noten!
         program: n.program,
         note: n.note
       }))
@@ -1472,11 +1470,10 @@
     return { events, totalDuration };
   }
 
-  // 2. N64 Stereo-Raumhall & Master-Setup
   function setupAudio() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();
-    master.gain.value = 0.85;
+    master.gain.value = 0.9;
 
     const rate = ctx.sampleRate, len = rate * 2.6;
     const impulse = ctx.createBuffer(2, len, rate);
@@ -1500,21 +1497,21 @@
     };
   }
 
-  // 3. Warme N64-Instrumente je nach MIDI-Programm
   function playNote(ev, when) {
     const { freq, dur, vel, program, note } = ev;
+    const isLow = note < 60; // Boost für tiefe Intro- & Bassnoten (A2..B3)
 
-    // Choir / Strings (GM 40..55) -> samtiges Formant-/Streicher-Pad + Sub-Bass
+    // Choir / Strings (GM 40..55)
     if (program >= 40 && program <= 55) {
-      const d = Math.max(dur, 0.45);
+      const d = Math.max(dur, 0.5);
       const filter = ctx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.setValueAtTime(note < 55 ? 420 : 950, when);
+      filter.frequency.setValueAtTime(isLow ? 680 : 1050, when);
 
       const env = ctx.createGain();
-      const peak = (note < 55 ? 0.18 : 0.11) * vel;
+      const peak = (isLow ? 0.22 : 0.12) * vel;
       env.gain.setValueAtTime(0.0001, when);
-      env.gain.exponentialRampToValueAtTime(peak, when + Math.min(0.28, d * 0.35));
+      env.gain.exponentialRampToValueAtTime(peak, when + Math.min(0.24, d * 0.35));
       env.gain.exponentialRampToValueAtTime(0.0001, when + d + 0.35);
 
       filter.connect(env).connect(master);
@@ -1522,7 +1519,7 @@
 
       [-5, 5].forEach((detune) => {
         const osc = ctx.createOscillator();
-        osc.type = note < 55 ? "triangle" : "sawtooth";
+        osc.type = isLow ? "triangle" : "sawtooth";
         osc.frequency.setValueAtTime(freq, when);
         osc.detune.setValueAtTime(detune, when);
         osc.connect(filter);
@@ -1533,9 +1530,9 @@
       return;
     }
 
-    // Flute / Woodwind (GM 72..79) -> weiche N64-Flöte mit Vibrato
+    // Flute / Woodwind (GM 72..79)
     if (program >= 72 && program <= 79) {
-      const d = Math.max(dur, 0.3);
+      const d = Math.max(dur, 0.35);
       const osc = ctx.createOscillator();
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
@@ -1549,7 +1546,7 @@
       lfo.connect(lfoGain).connect(osc.frequency);
 
       env.gain.setValueAtTime(0.0001, when);
-      env.gain.exponentialRampToValueAtTime(0.11 * vel, when + 0.14);
+      env.gain.exponentialRampToValueAtTime(0.12 * vel, when + 0.14);
       env.gain.exponentialRampToValueAtTime(0.0001, when + d + 0.25);
 
       osc.connect(env).connect(master);
@@ -1560,12 +1557,13 @@
       return;
     }
 
-    // Harfe / Piano (Standard) -> gezupfter N64-Klang mit Obertönen
-    const ring = Math.max(dur + 0.7, 1.2);
-    [
-      { mult: 1, type: "triangle", peak: 0.16 * vel, t: ring },
-      { mult: 2, type: "sine",     peak: 0.05 * vel, t: ring * 0.55 }
-    ].forEach(({ mult, type, peak, t }) => {
+    // Harfe / Piano (inkl. warmem Oktav-Körper für die tiefen Intro-Töne)
+    const ring = Math.max(dur + 0.75, 1.25);
+    const layers = [
+      { mult: 1, type: "triangle", peak: (isLow ? 0.24 : 0.16) * vel, t: ring },
+      { mult: 2, type: "sine",     peak: (isLow ? 0.11 : 0.05) * vel, t: ring * 0.65 }
+    ];
+    layers.forEach(({ mult, type, peak, t }) => {
       const osc = ctx.createOscillator();
       const env = ctx.createGain();
       osc.type = type;
@@ -1581,15 +1579,14 @@
     });
   }
 
-  // 4. Lookahead-Scheduler (spielt exakt & loopt nahtlos)
   function scheduler() {
     if (!isPlaying || !parsedSong) return;
-    const lookahead = 1.2;
+    const lookahead = 1.4;
     while (nextNoteIdx < parsedSong.events.length) {
       const ev = parsedSong.events[nextNoteIdx];
       const when = startTime + ev.time;
       if (when > ctx.currentTime + lookahead) break;
-      if (when >= ctx.currentTime - 0.05) playNote(ev, Math.max(ctx.currentTime, when));
+      if (when >= ctx.currentTime - 0.15) playNote(ev, Math.max(ctx.currentTime + 0.01, when));
       nextNoteIdx++;
     }
     if (ctx.currentTime - startTime >= parsedSong.totalDuration) {
@@ -1608,11 +1605,11 @@
         const res = await fetch("file_select.mid");
         parsedSong = parseMidi(await res.arrayBuffer());
       }
-      startTime = ctx.currentTime + 0.08;
+      startTime = ctx.currentTime + 0.12;
       nextNoteIdx = 0;
       btn.textContent = "🎵 On";
       scheduler();
-      timer = setInterval(scheduler, 200);
+      timer = setInterval(scheduler, 180);
     } else {
       clearInterval(timer);
       activeNodes.forEach((n) => { try { n.stop(); } catch (_) {} });
