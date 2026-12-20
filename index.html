@@ -1481,14 +1481,14 @@
   function setupAudio() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();
-    master.gain.value = 0.85;
+    master.gain.value = 0.7;
     const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9500;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
     master.connect(lp).connect(comp).connect(ctx.destination);
 
     // Hall: Pre-Delay, frühe Reflexionen, Rauschen das mit der Zeit dunkler wird (Höhen klingen zuerst aus)
-    const rate = ctx.sampleRate, len = Math.floor(rate * 2.8), pre = Math.floor(rate * 0.022);
+    const rate = ctx.sampleRate, len = Math.floor(rate * 2.2), pre = Math.floor(rate * 0.022);
     const impulse = ctx.createBuffer(2, len, rate);
     for (let ch = 0; ch < 2; ch++) {
       const dd = impulse.getChannelData(ch);
@@ -1557,10 +1557,13 @@
     const src = ctx.createBufferSource(); src.buffer = noiseBuf;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(peak, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(peak, when + Math.min(0.01, dur / 2));
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    src.loop = true;
     src.connect(f).connect(g).connect(out);
-    src.start(when, rnd(0, 0.5), dur + 0.02);
+    src.start(when, rnd(0, 0.5));
+    src.stop(when + dur + 0.02);
     trackNode(src);
   }
 
@@ -1631,7 +1634,7 @@
       o1.detune.setTargetAtTime(0, when, 0.04);
       const o2 = osc("sine", freq * 2, 0, when, end + 0.05, h);
       vibrato([o1, o2], when, 0.25, 6, rnd(4.9, 5.5), end + 0.05);
-      noise(when, d, env, "bandpass", freq * 2, 0.5);
+      noise(when, d, env, "bandpass", freq * 2, 0.25);
       return;
     }
 
@@ -1639,7 +1642,7 @@
     const tau = 2.4 * Math.pow(2, -(note - 48) / 16);
     const ring = Math.max(0.7, Math.min(3.2, tau * 1.6));
     const out = voiceOut(p, 0.55);
-    const B = note > 72 ? 0.0007 : 0.0003, W = [1, 0.55, 0.32, 0.22, 0.12, 0.07];
+    const B = note > 72 ? 0.0007 : 0.0003, W = [1, 0.55, 0.32, 0.22];
     W.forEach((w, i) => {
       const n = i + 1, fr = freq * n * Math.sqrt(1 + B * n * n);
       if (fr > 9000) return;
@@ -1653,7 +1656,7 @@
       osc("sine", fr, 0, when, when + t + 0.05, env);
       if (i === 0) osc("sine", fr, 3, when, when + t + 0.05, env); // Chor-Schwebung
     });
-    noise(when, 0.03, out, "bandpass", Math.min(freq * 3, 6000), 0.03 * vel); // Anschlag
+    noise(when, 0.03, out, "bandpass", Math.min(freq * 3, 6000), 0.012 * vel); // Anschlag
   }
   function scheduler() {
     if (!isPlaying || !parsedSong) return;
@@ -1689,7 +1692,7 @@
       activeNodes.forEach((n) => { try { n.stop(); } catch (_) {} });
       activeNodes = [];
       master.gain.cancelScheduledValues(0);
-      master.gain.setValueAtTime(0.85, ctx.currentTime);
+      master.gain.setValueAtTime(0.7, ctx.currentTime);
       startTime = ctx.currentTime + 0.12;
       nextNoteIdx = 0;
       btn.textContent = "🎵 On";
