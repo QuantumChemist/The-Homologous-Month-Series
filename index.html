@@ -1482,10 +1482,11 @@
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" }); // größere Puffer = weniger Aussetzer
     master = ctx.createGain();
     master.gain.value = 0.7;
-    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9500;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7500;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
-    master.connect(lp).connect(comp).connect(ctx.destination);
+    const sh = ctx.createBiquadFilter(); sh.type = "highshelf"; sh.frequency.value = 3500; sh.gain.value = -4;
+    master.connect(sh).connect(lp).connect(comp).connect(ctx.destination);
 
     // Hall: Pre-Delay, frühe Reflexionen, Rauschen das mit der Zeit dunkler wird (Höhen klingen zuerst aus)
     const rate = ctx.sampleRate, len = Math.floor(rate * 1.6), pre = Math.floor(rate * 0.022);
@@ -1505,7 +1506,7 @@
     reverbIn = ctx.createGain();
     const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
     reverb = ctx.createConvolver(); reverb.buffer = impulse;
-    const wet = ctx.createGain(); wet.gain.value = 0.3;
+    const wet = ctx.createGain(); wet.gain.value = 0.34;
     reverbIn.connect(hp).connect(reverb).connect(wet).connect(master);
 
     noiseBuf = ctx.createBuffer(1, rate, rate);
@@ -1536,7 +1537,7 @@
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(freq, when);
-    o.detune.setValueAtTime(detune, when);
+    o.detune.value = detune;
     o.connect(dest); o.start(when); o.stop(stop); trackNode(o);
     return o;
   }
@@ -1551,6 +1552,15 @@
     l.connect(g);
     oscs.forEach((o) => g.connect(o.detune));
     l.start(when); l.stop(stop); trackNode(l);
+  }
+
+  function vibCurve(o, base, when, dur, depth, rate, delay, glide) {
+    const n = Math.max(8, Math.ceil(dur * rate * 8)), ph = rnd(0, 6.28), c = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = dur * i / (n - 1), a = depth * Math.min(1, Math.max(0, (t - delay) / 0.5));
+      c[i] = base + a * Math.sin(ph + 6.2832 * rate * t) + glide * Math.exp(-t / 0.04);
+    }
+    o.detune.setValueCurveAtTime(c, when, dur);
   }
 
   function noise(when, dur, out, type, freq, peak) {
@@ -1605,7 +1615,10 @@
       env.gain.setValueAtTime(peak, when + d);
       env.gain.exponentialRampToValueAtTime(0.0001, end);
       f.connect(env).connect(out);
-      [-8, 8].forEach((c, i) => osc(i ? "triangle" : "sawtooth", freq, c + rnd(-3, 3), when, end + 0.05, f));
+      [-8, 8].forEach((c, i) => {
+        const o = osc(i ? "triangle" : "sawtooth", freq, 0, when, end + 0.05, f);
+        vibCurve(o, c + rnd(-3, 3), when, end + 0.05 - when, 7, rnd(4.8, 5.6), 0.15, 0);
+      });
 
       if (note < 52) { // Sub-Bass
         const sg = ctx.createGain();
@@ -1630,7 +1643,7 @@
       env.connect(out);
       const h = ctx.createGain(); h.gain.value = 0.15; h.connect(env);
       const o1 = osc("sine", freq, -25, when, end + 0.05, env);
-      o1.detune.setTargetAtTime(0, when, 0.04);
+      vibCurve(o1, 0, when, end + 0.05 - when, 6, rnd(4.9, 5.5), 0.25, -25);
       const o2 = osc("sine", freq * 2, 0, when, end + 0.05, h);
       noise(when, d, env, "bandpass", freq * 2, 0.25);
       return;
