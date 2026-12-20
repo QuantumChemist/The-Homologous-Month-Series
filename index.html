@@ -881,7 +881,7 @@
         return `<div class="dow${weekendClass}">${WD[wdIndex]}</div>`;
       }).join("");
 
-      el.monthLabel.textContent = isIntercalary ? `Intercalary Days — ${state.year}` : `${MONTHS[state.monthIndex]} — ${state.year}`;
+      el.monthLabel.textContent = isIntercalary ? "Intercalary Days" : MONTHS[state.monthIndex];
       fitMonthLabel();
 
       if(isIntercalary){
@@ -897,7 +897,7 @@
           if(today===ord) cls.push("today");
           const weekday = WD[wdIndex];
           const astro = astroEvent(state.year, ord);
-          html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}${per.has(ord)?'<span class="dot"></span>':''}</div>`;
+          html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}</div>`;
         }
         html += `<div id="wrappedInlineSlot" class="day wrapped-inline-slot${wrappedEnabled ? "" : " inactive"}">${wrappedEnabled ? "" : "<span>Wrapped</span>"}</div>`;
         html += `</div>`;
@@ -921,7 +921,7 @@
         if(per.has(ord)) cls.push("period");
         if(today===ord) cls.push("today");
         const astro = astroEvent(state.year, ord);
-        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}${per.has(ord)?'<span class="dot"></span>':''}</div>`;
+        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}</div>`;
       }
       html += `</div>`;
       el.cal.innerHTML = html;
