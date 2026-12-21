@@ -48,6 +48,9 @@
     --sky-tint-bottom: rgba(28, 33, 54, 0.52);
     --sky-filter: brightness(1) saturate(1);
     --stars-opacity: 0;
+    --clouds-back-opacity: 1;
+    --clouds-front-opacity: 0.72; /* dein bisheriger Standardwert für .wrap::before */
+
 }
 
 /* 2. Basis ---------------------------------------------------------------- */
@@ -79,6 +82,8 @@ body::before {
   height: 100vh;
   height: 100lvh;
   z-index: -2;
+  opacity: var(--clouds-back-opacity);
+  transition: opacity 60s ease;
   pointer-events: none;
   transform-origin: 0 50%; /* Verhindert jeden Sprung beim gleichzeitigen Zoomen & Laufen */
   background: url("../assets/images/clouds.jpg") 0 0 / 50% 100% repeat-x;
@@ -223,9 +228,11 @@ html::after {
   height: 100vh;
   height: 100lvh;
   z-index: -1;
+  opacity: var(--clouds-front-opacity);
+  transition: opacity 60s ease;
   pointer-events: none;
   transform-origin: 0 50%;
-  opacity: 0.72;
+  /*opacity: 0.72;*/
   background: url("../assets/images/clouds-fg.png") 0 0 / 50% 100% repeat-x;
   filter: var(--sky-filter);
   transition: filter 2s ease;

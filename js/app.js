@@ -1333,6 +1333,12 @@ function updateSkyByTimeOfDay() {
   const showStars = nowHour >= sunset + 0.75 || nowHour < sunrise - 0.75;
   root.setProperty("--stars-opacity", showStars ? "0.9" : "0");
 
+  // Zwischen 00:00 und 05:00 Uhr: Wolken faden innerhalb von 60s auf einen zarten Schleier weg
+  const isClearMidnight = nowHour >= 0 && nowHour < 5;
+  root.setProperty("--clouds-back-opacity", isClearMidnight ? "0.1" : "1");
+  root.setProperty("--clouds-front-opacity", isClearMidnight ? "0.08" : "0.72");
+
+
   if (nowHour >= sunrise - 0.75 && nowHour < sunrise + 1.25) {
     // Morgenrot rund um Sonnenaufgang
     root.setProperty("--sky-tint-top", "rgba(74, 86, 134, 0.18)");
@@ -1357,7 +1363,7 @@ function updateSkyByTimeOfDay() {
 }
 
 updateSkyByTimeOfDay();
-setInterval(updateSkyByTimeOfDay, 15 * 60 * 1000);
+setInterval(updateSkyByTimeOfDay, 60 * 1000);
 
 function randomizeTriforcePath() {
   const root = document.documentElement.style;
