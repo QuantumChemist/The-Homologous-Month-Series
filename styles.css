@@ -516,10 +516,15 @@ button.info-tip:focus::after {
 }
 
 @media (max-width: 768px) {
+  body::before {
+    width: 356vh; /* Hält das 16:9-Seitenverhältnis der Wolken auf Hochkant-Handys exakt bei */
+  }
+
   .wrap,
   .wrapped-dialog {
     filter: url(#n64-pixelate);
     image-rendering: pixelated;
   }
 }
+
 
