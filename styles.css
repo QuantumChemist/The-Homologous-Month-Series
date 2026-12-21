@@ -58,31 +58,34 @@ body {
   overflow-x: hidden;
 }
 
-/* Animierte Wolken-Ebene + dunkler Schleier */
+/* Animierte Wolken-Ebene (nahtloser Endlos-Loop) */
 body::before {
   content: "";
   position: fixed;
-  inset: -12%; /* Mehr Überstand an den Rändern, damit bei weiter Bewegung nichts abreißt */
+  top: 0;
+  left: 0;
+  width: 200vw;
+  height: 100vh;
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%),
-    url("clouds.jpg") center / cover no-repeat;
-  animation: n64-clouds 22s ease-in-out infinite alternate;
+    url("clouds.jpg") 0 0 / 50% 100% no-repeat,
+    url("clouds.jpg") 100% 0 / 50% 100% no-repeat;
+  animation: n64-clouds-loop 35s linear infinite;
   will-change: transform;
 }
 
-@keyframes n64-clouds {
-  0%   { transform: translate3d(-5%, -3%, 0) scale(1.12); }
-  50%  { transform: translate3d(2%, 2.5%, 0) scale(1.18); }
-  100% { transform: translate3d(5%, -2%, 0) scale(1.12); }
+@keyframes n64-clouds-loop {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   body::before {
     animation: none;
-    transform: scale(1.12);
   }
 }
+
 
 a { color: #38d6c0; }
 
