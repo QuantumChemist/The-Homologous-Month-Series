@@ -467,6 +467,13 @@ button.info-tip:focus::after {
 }
 
 /* 11. Responsive ---------------------------------------------------------- */
+@media (min-width: 901px) {
+  .wrap {
+    max-width: 980px; /* Vorher 820px – macht beide Flächen am Desktop deutlich breiter */
+    gap: 22px;        /* Optional: etwas mehr Abstand zwischen den beiden Karten */
+  }
+}
+
 @media (max-width: 900px) {
   .wrap { grid-template-columns: 1fr; max-width: 90%; }
 }
