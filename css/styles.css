@@ -83,12 +83,11 @@ body::before {
   height: 100lvh;
   z-index: -2;
   opacity: var(--clouds-back-opacity);
-  transition: opacity 60s ease;
+  transition: opacity 60s ease, filter 2s ease;
   pointer-events: none;
   transform-origin: 0 50%; /* Verhindert jeden Sprung beim gleichzeitigen Zoomen & Laufen */
   background: url("../assets/images/clouds.jpg") 0 0 / 50% 100% repeat-x;
   filter: var(--sky-filter);
-  transition: filter 2s ease;
   animation:
     n64-clouds-loop 60s linear infinite,
     n64-clouds-breathe 60s ease-in-out infinite;
@@ -229,13 +228,11 @@ html::after {
   height: 100lvh;
   z-index: -1;
   opacity: var(--clouds-front-opacity);
-  transition: opacity 60s ease;
+  transition: opacity 60s ease, filter 2s ease;
   pointer-events: none;
   transform-origin: 0 50%;
-  /*opacity: 0.72;*/
   background: url("../assets/images/clouds-fg.png") 0 0 / 50% 100% repeat-x;
   filter: var(--sky-filter);
-  transition: filter 2s ease;
   animation:
     n64-clouds-loop 43s linear infinite,
     n64-clouds-breathe-fg 43s ease-in-out infinite;
