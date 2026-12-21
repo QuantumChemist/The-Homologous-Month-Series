@@ -80,7 +80,8 @@ body::before {
   animation:
     n64-clouds-loop 60s linear infinite,
     n64-clouds-breathe 60s ease-in-out infinite;
-  will-change: transform;
+  will-change: translate, scale;
+  backface-visibility: hidden;
 }
 
 /* Ebene 2: Ruhiger Tageszeit-Farbschleier */
@@ -112,7 +113,8 @@ body::after {
   animation:
     n64-clouds-loop 43s linear infinite,
     n64-clouds-breathe-fg 43s ease-in-out infinite;
-  will-change: transform;
+  will-change: translate, scale;
+  backface-visibility: hidden;
 }
 
 @keyframes n64-clouds-loop {
@@ -120,21 +122,20 @@ body::after {
   100% { translate: -50% 0 0; }
 }
 
-/* Drei unterschiedlich hohe & lange Wellen innerhalb der 60 Sekunden */
+/* Sanftere Zoom-Wellen, die die Zugrichtung nicht ausbremsen */
 @keyframes n64-clouds-breathe {
   0%   { scale: 1; }
-  18%  { scale: 1.065; }
-  37%  { scale: 1.02; }
-  61%  { scale: 1.08; }
-  82%  { scale: 1.035; }
+  25%  { scale: 1.028; }
+  55%  { scale: 1.01; }
+  80%  { scale: 1.035; }
   100% { scale: 1; }
 }
 
 @keyframes n64-clouds-breathe-fg {
   0%   { scale: 1; }
-  24%  { scale: 1.09; }
-  53%  { scale: 1.02; }
-  79%  { scale: 1.06; }
+  30%  { scale: 1.035; }
+  62%  { scale: 1.012; }
+  85%  { scale: 1.025; }
   100% { scale: 1; }
 }
 
