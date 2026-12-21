@@ -215,6 +215,18 @@ input, select, textarea {
 #yearInput::-webkit-outer-spin-button,
 #yearInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+#monthLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 33px;
+  padding: 5px 10px;
+  background: rgba(18, 26, 52, 0.72);
+  border: 1px solid rgba(136, 158, 208, 0.45);
+  border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(6, 10, 24, 0.82), 0 1px 0 rgba(200, 216, 248, 0.2);
+}
+
 .select-number { width: 72px; }
 
 /* Schwarze, fette Schrift mit Gravur-Schatten (wie "File 1", "Yes", "Quit") */
@@ -547,5 +559,47 @@ button.info-tip:focus::after {
     image-rendering: pixelated;
   }
 }
+
+/* Navi-Fee Hinweis-Animation --------------------------------------------- */
+#naviFairy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  filter: drop-shadow(0 0 8px #7ce8ff) drop-shadow(0 0 14px #38b6ff);
+}
+
+#naviFairy .navi-wing-l {
+  transform-origin: 12px 13px;
+  animation: navi-flap-l 0.14s ease-in-out infinite alternate;
+}
+
+#naviFairy .navi-wing-r {
+  transform-origin: 14px 13px;
+  animation: navi-flap-r 0.14s ease-in-out infinite alternate;
+}
+
+@keyframes navi-flap-l {
+  from { transform: rotate(-18deg) scaleX(1); }
+  to   { transform: rotate(22deg) scaleX(0.65); }
+}
+
+@keyframes navi-flap-r {
+  from { transform: rotate(18deg) scaleX(1); }
+  to   { transform: rotate(-22deg) scaleX(0.65); }
+}
+
+.bgm-navi-hint {
+  box-shadow: 0 0 12px rgba(124, 232, 255, 0.9), inset 1px 1px 0 rgba(255, 255, 255, 0.8) !important;
+  border-color: #aef4ff !important;
+  transform: scale(0.96);
+  transition: transform 0.15s ease, box-shadow 0.3s ease;
+}
+
 
 
