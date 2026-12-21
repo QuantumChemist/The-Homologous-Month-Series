@@ -96,6 +96,35 @@ body::after {
   transition: background 2s ease;
 }
 
+/* Ebene 0a: Das Triforce-Sternbild (eigener 18-Minuten-Rhythmus + goldener Schimmer) */
+html::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 200vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+  opacity: var(--stars-opacity);
+  transition: opacity 2s ease;
+  background:
+    /* Erste Hälfte: Gleichseitiges Triforce-Dreieck oben links */
+    radial-gradient(2.2px 2.2px at 15.0% 13.0%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 14.45% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 15.55% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
+
+    /* Zweite Hälfte (+50% versetzt für nahtlosen Endlos-Loop) */
+    radial-gradient(2.2px 2.2px at 65.0% 13.0%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 64.45% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 65.55% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%);
+  animation:
+    n64-clouds-loop 1620s linear infinite,
+    n64-triforce-pulse 11s ease-in-out infinite alternate;
+  will-change: translate, opacity;
+}
+
 /* Ebene 0b: Sterne über den gesamten Himmel (nach unten hin immer transparenter) */
 html::after {
   content: "";
@@ -234,6 +263,12 @@ html::after {
   100% { opacity: 0.9; }
 }
 
+@keyframes n64-triforce-pulse {
+  0%   { filter: brightness(0.75); }
+  50%  { filter: brightness(1.2); }
+  100% { filter: brightness(0.85); }
+}
+
 @keyframes n64-stars-sparkle {
   0% {
     -webkit-mask-position: 0% 0%, 100% 60%, 30% 90%;
@@ -258,6 +293,7 @@ html::after {
   body::before,
   .wrap::before,
   body::after,
+  html::before,
   html::after {
     animation: none;
   }
@@ -699,8 +735,10 @@ button.info-tip:focus::after {
 
 @media (max-width: 768px) {
   body::before,
-  .wrap::before {
-    width: 356vh; /* Hält das 16:9-Seitenverhältnis der Wolken auf Hochkant-Handys exakt bei */
+  .wrap::before,
+  html::before,
+  html::after {
+    width: 356vh; /* Hält das 16:9-Seitenverhältnis der Wolken & Sterne auf Hochkant-Handys exakt bei */
   }
 
   .wrap,
@@ -709,6 +747,7 @@ button.info-tip:focus::after {
     image-rendering: pixelated;
   }
 }
+
 
 /* Navi-Fee Hinweis-Animation --------------------------------------------- */
 #naviFairy {
