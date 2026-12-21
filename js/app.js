@@ -1333,10 +1333,10 @@ function updateSkyByTimeOfDay() {
   const showStars = nowHour >= sunset + 0.75 || nowHour < sunrise - 0.75;
   root.setProperty("--stars-opacity", showStars ? "0.9" : "0");
 
-  // Zwischen 00:00 und 05:00 Uhr: Wolken faden innerhalb von 60s auf einen zarten Schleier weg
+  // Zwischen 00:00 und 05:00 Uhr: Wolken faden innerhalb von 60s auf einen hauchzarten Schleier weg
   const isClearMidnight = nowHour >= 0 && nowHour < 5;
-  root.setProperty("--clouds-back-opacity", isClearMidnight ? "0.1" : "1");
-  root.setProperty("--clouds-front-opacity", isClearMidnight ? "0.08" : "0.72");
+  root.setProperty("--clouds-back-opacity", isClearMidnight ? "0.05" : "1");
+  root.setProperty("--clouds-front-opacity", isClearMidnight ? "0.2" : "0.72");
 
 
   if (nowHour >= sunrise - 0.75 && nowHour < sunrise + 1.25) {
