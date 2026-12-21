@@ -109,9 +109,9 @@ html::before {
   mix-blend-mode: lighten;
   opacity: var(--stars-opacity);
   transition: opacity 2s ease;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E");
+    background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E");
   background-position: 12vw 15vh, 112vw 15vh;
   background-size: 12px 11px, 12px 11px;
   background-repeat: no-repeat;
