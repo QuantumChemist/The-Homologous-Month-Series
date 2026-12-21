@@ -79,7 +79,7 @@ body::before {
   transition: filter 2s ease;
   animation:
     n64-clouds-loop 60s linear infinite,
-    n64-clouds-breathe 3s ease-in-out infinite;
+    n64-clouds-breathe 47s ease-in-out infinite;
   will-change: transform;
 }
 
