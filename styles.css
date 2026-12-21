@@ -63,7 +63,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Nahtloser Endlos-Loop für das 16:9-Wolkenbild */
+/* Nahtloser Endlos-Loop + subtiles, organisches Atmen */
 body::before {
   content: "";
   position: fixed;
@@ -73,18 +73,29 @@ body::before {
   height: 100vh;
   z-index: -1;
   pointer-events: none;
+  transform-origin: center center;
   background:
     linear-gradient(180deg, var(--sky-tint-top) 0%, var(--sky-tint-bottom) 100%),
     url("clouds.jpg") 0 0 / 50% 100% repeat-x;
   filter: var(--sky-filter);
   transition: filter 2s ease, background 2s ease;
-  animation: n64-clouds-loop 60s linear infinite;
+  animation:
+    n64-clouds-loop 60s linear infinite,
+    n64-clouds-breathe 47s ease-in-out infinite;
   will-change: transform;
 }
 
 @keyframes n64-clouds-loop {
-  0%   { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+  0%   { translate: 0 0 0; }
+  100% { translate: -50% 0 0; }
+}
+
+@keyframes n64-clouds-breathe {
+  0%   { scale: 1.03; }
+  28%  { scale: 1.075; }
+  54%  { scale: 1.045; }
+  81%  { scale: 1.085; }
+  100% { scale: 1.03; }
 }
 
 /* Barrierefreiheit: Stoppt Bewegung, falls im System "Bewegung reduzieren" aktiv ist */
