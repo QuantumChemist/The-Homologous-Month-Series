@@ -96,7 +96,7 @@ body::after {
   transition: background 2s ease;
 }
 
-/* Ebene 0b: Ultra-langsam ziehende Sterne ab 22 Uhr (werden von hellen Wolken verdeckt) */
+/* Ebene 0b: Ultra-langsam ziehende Sterne + einzelnes, zufälliges Auffunkeln */
 html::after {
   content: "";
   position: fixed;
@@ -110,31 +110,44 @@ html::after {
   opacity: var(--stars-opacity);
   transition: opacity 2s ease;
   background:
-    /* Zwei identische 50%-Kacheln nebeneinander für einen nahtlosen 240s-Loop */
-    radial-gradient(1.5px 1.5px at 4% 11%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
-    radial-gradient(1px 1px at 9% 24%, rgba(125, 148, 195, 0.8) 50%, transparent 100%),
-    radial-gradient(2px 2px at 13% 7%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
-    radial-gradient(1px 1px at 18% 18%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 23% 9%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
-    radial-gradient(1px 1px at 28% 27%, rgba(120, 142, 190, 0.75) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 33% 14%, rgba(150, 172, 215, 0.9) 50%, transparent 100%),
-    radial-gradient(1px 1px at 38% 22%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
-    radial-gradient(2px 2px at 43% 8%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
-    radial-gradient(1px 1px at 47% 25%, rgba(125, 148, 195, 0.8) 50%, transparent 100%),
+    /* Erste Hälfte */
+    radial-gradient(1.5px 1.5px at 4% 11%, rgba(165, 190, 235, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 9% 24%, rgba(140, 165, 215, 0.85) 50%, transparent 100%),
+    radial-gradient(2px 2px at 13% 7%, rgba(180, 205, 245, 1) 45%, transparent 100%),
+    radial-gradient(1px 1px at 18% 18%, rgba(145, 170, 220, 0.85) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 23% 9%, rgba(165, 190, 235, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 27%, rgba(135, 160, 210, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 33% 14%, rgba(170, 195, 240, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 38% 22%, rgba(145, 170, 220, 0.85) 50%, transparent 100%),
+    radial-gradient(2px 2px at 43% 8%, rgba(180, 205, 245, 1) 45%, transparent 100%),
+    radial-gradient(1px 1px at 47% 25%, rgba(140, 165, 215, 0.85) 50%, transparent 100%),
     /* Zweite Hälfte (+50% horizontal versetzt) */
-    radial-gradient(1.5px 1.5px at 54% 11%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
-    radial-gradient(1px 1px at 59% 24%, rgba(125, 148, 195, 0.8) 50%, transparent 100%),
-    radial-gradient(2px 2px at 63% 7%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
-    radial-gradient(1px 1px at 68% 18%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 73% 9%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
-    radial-gradient(1px 1px at 78% 27%, rgba(120, 142, 190, 0.75) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 83% 14%, rgba(150, 172, 215, 0.9) 50%, transparent 100%),
-    radial-gradient(1px 1px at 88% 22%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
-    radial-gradient(2px 2px at 93% 8%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
-    radial-gradient(1px 1px at 97% 25%, rgba(125, 148, 195, 0.8) 50%, transparent 100%);
+    radial-gradient(1.5px 1.5px at 54% 11%, rgba(165, 190, 235, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 59% 24%, rgba(140, 165, 215, 0.85) 50%, transparent 100%),
+    radial-gradient(2px 2px at 63% 7%, rgba(180, 205, 245, 1) 45%, transparent 100%),
+    radial-gradient(1px 1px at 68% 18%, rgba(145, 170, 220, 0.85) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 9%, rgba(165, 190, 235, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 78% 27%, rgba(135, 160, 210, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 83% 14%, rgba(170, 195, 240, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 22%, rgba(145, 170, 220, 0.85) 50%, transparent 100%),
+    radial-gradient(2px 2px at 93% 8%, rgba(180, 205, 245, 1) 45%, transparent 100%),
+    radial-gradient(1px 1px at 97% 25%, rgba(140, 165, 215, 0.85) 50%, transparent 100%);
+
+  /* Wandernde Lichtinseln lassen immer andere Einzelsterne aufblitzen */
+  -webkit-mask-image:
+    radial-gradient(circle 90px at 20% 15%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.35) 100%),
+    radial-gradient(circle 70px at 65% 20%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.35) 100%),
+    radial-gradient(circle 80px at 85% 10%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.35) 100%);
+  mask-image:
+    radial-gradient(circle 90px at 20% 15%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.35) 100%),
+    radial-gradient(circle 70px at 65% 20%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.35) 100%),
+    radial-gradient(circle 80px at 85% 10%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.35) 100%);
+  -webkit-mask-size: 130% 130%, 110% 110%, 140% 140%;
+  mask-size: 130% 130%, 110% 110%, 140% 140%;
+
   animation:
-    n64-clouds-loop 240s linear infinite,
-    n64-stars-twinkle 7s ease-in-out infinite alternate;
+    n64-clouds-loop 720s linear infinite,
+    n64-stars-sparkle 7s ease-in-out infinite alternate;
   will-change: translate, opacity;
 }
 
@@ -186,6 +199,25 @@ html::after {
   0%   { opacity: 0.86; }
   50%  { opacity: 1; }
   100% { opacity: 0.9; }
+}
+
+@keyframes n64-stars-sparkle {
+  0% {
+    -webkit-mask-position: 0% 0%, 100% 30%, 40% 10%;
+    mask-position: 0% 0%, 100% 30%, 40% 10%;
+  }
+  33% {
+    -webkit-mask-position: 60% 25%, 20% 0%, 90% 40%;
+    mask-position: 60% 25%, 20% 0%, 90% 40%;
+  }
+  68% {
+    -webkit-mask-position: 25% 40%, 80% 15%, 10% 20%;
+    mask-position: 25% 40%, 80% 15%, 10% 20%;
+  }
+  100% {
+    -webkit-mask-position: 100% 10%, 0% 35%, 70% 0%;
+    mask-position: 100% 10%, 0% 35%, 70% 0%;
+  }
 }
 
 /* Barrierefreiheit */
