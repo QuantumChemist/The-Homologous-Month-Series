@@ -1,4 +1,5 @@
- // von https://onlinesequencer.net/5792501#
+// Hintergrundmusik (file_select.mid) + Navi-Fee.
+// Ersetzt den alten Musik-Block; am Ende von <body> laden: <script src="bgm.js"></script>
 (() => {
   const btn = document.getElementById("bgmBtn");
   if (!btn) return;
@@ -113,6 +114,7 @@
     return { events, totalDuration };
   }
 
+  const MIDI_URL = "file_select.mid"; // Pfad anpassen, falls die Datei in einem Unterordner liegt
   let ctx = null, master = null, reverb = null, reverbIn = null, noiseBuf = null;
   const rnd = (a, b) => a + Math.random() * (b - a);
   function trackNode() {}
@@ -289,20 +291,64 @@
     noise(when, 0.03, out, "bandpass", Math.min(freq * 3, 6000), 0.012 * vel);
   }
 
-  // Das ganze Stück einmal vorab berechnen (OfflineAudioContext) -> danach läuft nur noch eine fertige Aufnahme
-  async function renderSong() {
-    const res = await fetch("file_select.mid");
-    const song = parseMidi(await res.arrayBuffer());
-    const RATE = 32000, L = song.totalDuration + 2;
-    const oc = new OfflineAudioContext(2, Math.ceil(L * RATE), RATE);
+
+  // Das Stück wird in 10-Sekunden-Stücken vorab berechnet (OfflineAudioContext, niedrige Rate).
+  // Sobald das erste Stück fertig ist, startet die Musik; der Rest wird nebenbei berechnet.
+  const RATE = 22050, CH = 10;
+  let song = null, chunks = [], rendering = null, renderErr = false;
+
+  async function renderChunk(k) {
+    const start = k * CH, evs = song.events.filter((e) => e.time >= start && e.time < start + CH);
+    let len = CH + 3.5;
+    for (const e of evs) len = Math.max(len, e.time - start + Math.max(e.dur + 0.8, 3.3) + 1.8);
+    const oc = new OfflineAudioContext(2, Math.ceil(len * RATE), RATE);
     setupAudio(oc);
-    for (const ev of song.events) playNote(ev, ev.time + 0.05);
-    master.gain.setValueAtTime(0.7, L - 0.7);
-    master.gain.linearRampToValueAtTime(0, L - 0.05);
+    for (const e of evs) playNote(e, e.time - start + 0.03);
     return oc.startRendering();
   }
 
-  let rctx = null, buffer = null, pending = null, src = null, gainNode = null, on = false, busy = false;
+  async function renderAll() {
+    const n = Math.ceil(song.totalDuration / CH);
+    for (let k = 0; k < n; k++) {
+      chunks[k] = await renderChunk(k);
+      await new Promise((r) => setTimeout(r, 0)); // Oberfläche atmen lassen
+    }
+  }
+
+  let rctx = null, outGain = null, sources = [], timer = null, cyc = null, on = false, busy = false;
+
+  const OV = 2.5; // Überblendung Ende -> Anfang des Loops (Sekunden)
+
+  function pump() {
+    if (!on) return;
+    const n = Math.ceil(song.totalDuration / CH), T = song.totalDuration;
+    while (chunks[cyc.k]) {
+      let t = cyc.base + cyc.k * CH - 0.03;
+      if (t < rctx.currentTime) { cyc.base += rctx.currentTime - t + 0.02; t = cyc.base + cyc.k * CH - 0.03; }
+      if (t > rctx.currentTime + 2) break;
+      if (cyc.k === 0) { // neuer Durchlauf: eigene Lautstärke-Hüllkurve
+        cyc.gain = rctx.createGain();
+        cyc.gain.connect(outGain);
+        if (cyc.n > 0) { // ab dem 2. Durchlauf sanft einblenden
+          cyc.gain.gain.setValueAtTime(0, cyc.base);
+          cyc.gain.gain.linearRampToValueAtTime(1, cyc.base + OV);
+        }
+      }
+      const s = rctx.createBufferSource();
+      s.buffer = chunks[cyc.k];
+      s.connect(cyc.gain);
+      s.start(t);
+      sources.push(s);
+      s.onended = () => { sources = sources.filter((x) => x !== s); };
+      if (++cyc.k >= n) {
+        cyc.gain.gain.setValueAtTime(1, cyc.base + T - OV); // Ende ausblenden ...
+        cyc.gain.gain.linearRampToValueAtTime(0, cyc.base + T);
+        cyc.base += T - OV; // ... während der nächste Durchlauf schon einblendet
+        cyc.k = 0;
+        cyc.n++;
+      }
+    }
+  }
 
   btn.onclick = async () => {
     if (busy) return;
@@ -312,25 +358,80 @@
         btn.textContent = "🎵 ...";
         if (!rctx) rctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
         await rctx.resume();
-        if (!buffer) { pending = pending || renderSong(); buffer = await pending; }
-        src = rctx.createBufferSource(); src.buffer = buffer; src.loop = true;
-        gainNode = rctx.createGain();
-        src.connect(gainNode).connect(rctx.destination);
-        src.start();
+        if (!song) song = parseMidi(await (await fetch(MIDI_URL)).arrayBuffer());
+        if (!rendering) rendering = renderAll().catch((err) => { console.error(err); renderErr = true; });
+        while (!chunks[0] && !renderErr) await new Promise((r) => setTimeout(r, 50));
+        if (renderErr) throw new Error("Rendern fehlgeschlagen");
+        outGain = rctx.createGain();
+        outGain.connect(rctx.destination);
+        cyc = { base: rctx.currentTime + 0.1, k: 0, n: 0, gain: null };
         on = true;
+        pump();
+        timer = setInterval(pump, 250);
         btn.textContent = "🎵 On";
       } else {
-        const s = src;
-        gainNode.gain.setTargetAtTime(0, rctx.currentTime, 0.03);
-        setTimeout(() => { try { s.stop(); } catch (_) {} }, 250);
         on = false;
+        clearInterval(timer);
+        outGain.gain.setTargetAtTime(0, rctx.currentTime, 0.03);
+        const old = sources; sources = [];
+        setTimeout(() => old.forEach((s) => { try { s.stop(); } catch (_) {} }), 250);
         btn.textContent = "🎵 Off";
       }
     } catch (err) {
       console.error(err);
-      pending = null; on = false;
+      on = false; clearInterval(timer);
       btn.textContent = "🎵 Off";
     }
     busy = false;
   };
+})();
+
+// Navi-Fee: zeigt kurz auf den Musik-Button
+(() => {
+  const btn = document.getElementById("bgmBtn");
+  if (!btn) return;
+
+  setTimeout(() => {
+    // Falls die Userin den Button innerhalb der ersten Sekunde schon selbst geklickt hat, nichts tun
+    if (btn.textContent !== "🎵 Off") return;
+
+    const rect = btn.getBoundingClientRect();
+    if (!rect.width) return;
+
+    const navi = document.createElement("div");
+    navi.id = "naviFairy";
+    navi.innerHTML = `
+      <svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true">
+        <ellipse class="navi-wing-l" cx="7" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+        <ellipse class="navi-wing-r" cx="19" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+        <ellipse cx="8" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+        <ellipse cx="18" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+        <circle cx="13" cy="13" r="5" fill="#7ce8ff" />
+        <circle cx="13" cy="13" r="3" fill="#ffffff" />
+      </svg>`;
+    document.body.appendChild(navi);
+
+    const startX = rect.left + rect.width / 2 + 70;
+    const startY = Math.max(8, rect.top - 28);
+    const targetX = rect.left + rect.width / 2 - 13;
+    const targetY = rect.top + rect.height / 2 - 13;
+
+    navi.style.transform = `translate(${startX}px, ${startY}px)`;
+    requestAnimationFrame(() => {
+      navi.style.opacity = "1";
+      navi.style.transform = `translate(${targetX}px, ${targetY}px)`;
+    });
+
+    // Kurzes Antippen des Buttons als visueller Hinweis, danach schwebt Navi weg
+    setTimeout(() => {
+      btn.classList.add("bgm-navi-hint");
+      setTimeout(() => btn.classList.remove("bgm-navi-hint"), 280);
+
+      setTimeout(() => {
+        navi.style.transform = `translate(${targetX - 35}px, ${Math.max(4, targetY - 26)}px)`;
+        navi.style.opacity = "0";
+        setTimeout(() => navi.remove(), 450);
+      }, 350);
+    }, 900);
+  }, 1000);
 })();
