@@ -110,15 +110,15 @@ html::before {
   opacity: var(--stars-opacity);
   transition: opacity 2s ease;
   background:
-    /* Erste Hälfte: Ultra-kompaktes Triforce (quasi direkt aneinander) */
-    radial-gradient(2.6px 2.6px at 6.0% 14.5%, #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
-    radial-gradient(2.6px 2.6px at 5.86% 15.35%, #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
-    radial-gradient(2.6px 2.6px at 6.14% 15.35%, #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
+    /* Erste Hälfte: Mathematisch exaktes gleichseitiges Triforce (10px Seitenlänge) */
+    radial-gradient(2.4px 2.4px at 12vw calc(15vh - 4.3px), #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
+    radial-gradient(2.4px 2.4px at calc(12vw - 5px) calc(15vh + 4.3px), #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
+    radial-gradient(2.4px 2.4px at calc(12vw + 5px) calc(15vh + 4.3px), #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
 
-    /* Zweite Hälfte (+50% versetzt für nahtlosen Endlos-Loop) */
-    radial-gradient(2.6px 2.6px at 56.0% 14.5%, #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
-    radial-gradient(2.6px 2.6px at 55.86% 15.35%, #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
-    radial-gradient(2.6px 2.6px at 56.14% 15.35%, #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%);
+    /* Zweite Hälfte (+100vw versetzt für nahtlosen Endlos-Loop) */
+    radial-gradient(2.4px 2.4px at 112vw calc(15vh - 4.3px), #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
+    radial-gradient(2.4px 2.4px at calc(112vw - 5px) calc(15vh + 4.3px), #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%),
+    radial-gradient(2.4px 2.4px at calc(112vw + 5px) calc(15vh + 4.3px), #ffe885 45%, rgba(255, 215, 90, 0.4) 75%, transparent 100%);
   animation:
     n64-triforce-drift 1620s linear infinite,
     n64-triforce-pulse 11s ease-in-out infinite alternate;
