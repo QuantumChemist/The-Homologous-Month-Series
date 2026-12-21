@@ -47,6 +47,7 @@
     --sky-tint-top: rgba(42, 48, 72, 0.32);
     --sky-tint-bottom: rgba(28, 33, 54, 0.52);
     --sky-filter: brightness(1) saturate(1);
+    --stars-opacity: 0;
 }
 
 /* 2. Basis ---------------------------------------------------------------- */
@@ -84,14 +85,30 @@ body::before {
   backface-visibility: hidden;
 }
 
-/* Ebene 2: Ruhiger Tageszeit-Farbschleier */
+/* Ebene 2: Tageszeit-Farbschleier + funkelnde Sterne ab 22 Uhr */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--sky-tint-top) 0%, var(--sky-tint-bottom) 100%);
+  background:
+    /* Einzelne feine Sterne (unterschiedliche Größen & Positionen) */
+    radial-gradient(1.5px 1.5px at 8% 12%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(1px 1px at 17% 26%, rgba(220, 240, 255, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(2px 2px at 24% 8%, rgba(255, 250, 235, var(--stars-opacity)) 45%, transparent 100%),
+    radial-gradient(1px 1px at 33% 19%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 6%, rgba(210, 235, 255, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(1px 1px at 49% 29%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 57% 14%, rgba(255, 248, 230, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(1px 1px at 64% 24%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(2px 2px at 73% 9%, rgba(215, 238, 255, var(--stars-opacity)) 45%, transparent 100%),
+    radial-gradient(1px 1px at 81% 21%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 89% 7%, rgba(255, 252, 240, var(--stars-opacity)) 50%, transparent 100%),
+    radial-gradient(1px 1px at 94% 27%, rgba(220, 240, 255, var(--stars-opacity)) 50%, transparent 100%),
+    /* Dein bestehender Tageszeit-Verlauf */
+    linear-gradient(180deg, var(--sky-tint-top) 0%, var(--sky-tint-bottom) 100%);
+  animation: n64-stars-twinkle 7s ease-in-out infinite alternate;
   transition: background 2s ease;
 }
 
@@ -139,6 +156,11 @@ body::after {
   100% { scale: 1; }
 }
 
+@keyframes n64-stars-twinkle {
+  0%   { opacity: 0.86; }
+  50%  { opacity: 1; }
+  100% { opacity: 0.9; }
+}
 
 /* Barrierefreiheit */
 @media (prefers-reduced-motion: reduce) {
