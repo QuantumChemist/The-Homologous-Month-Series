@@ -215,6 +215,18 @@ input, select, textarea {
 #yearInput::-webkit-outer-spin-button,
 #yearInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+#monthLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 33px;
+  padding: 5px 10px;
+  background: rgba(18, 26, 52, 0.72);
+  border: 1px solid rgba(136, 158, 208, 0.45);
+  border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(6, 10, 24, 0.82), 0 1px 0 rgba(200, 216, 248, 0.2);
+}
+
 .select-number { width: 72px; }
 
 /* Schwarze, fette Schrift mit Gravur-Schatten (wie "File 1", "Yes", "Quit") */
