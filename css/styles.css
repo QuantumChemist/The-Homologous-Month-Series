@@ -94,6 +94,27 @@ body::after {
   transition: background 2s ease;
 }
 
+/* Ebene 1b: Vordere Parallax-Wolken (lässt body::after komplett unberührt) */
+.wrap::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 200vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  opacity: 0.72;
+  background: url("../assets/images/clouds-fg.png") 0 0 / 50% 100% repeat-x;
+  filter: var(--sky-filter);
+  transition: filter 2s ease;
+  animation:
+    n64-clouds-loop 43s linear infinite,
+    n64-clouds-breathe-fg 43s ease-in-out infinite;
+  will-change: transform;
+}
+
 @keyframes n64-clouds-loop {
   0%   { translate: 0 0 0; }
   100% { translate: -50% 0 0; }
@@ -106,6 +127,14 @@ body::after {
   37%  { scale: 1.02; }
   61%  { scale: 1.08; }
   82%  { scale: 1.035; }
+  100% { scale: 1; }
+}
+
+@keyframes n64-clouds-breathe-fg {
+  0%   { scale: 1; }
+  24%  { scale: 1.09; }
+  53%  { scale: 1.02; }
+  79%  { scale: 1.06; }
   100% { scale: 1; }
 }
 
