@@ -2,7 +2,8 @@ const CACHE = "hms-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./css/styles.css", "./js/app.js", "./js/bgm.js", "./js/navi.js", "./js/ui.js",
   "./assets/icons/icon-192.png", "./assets/icons/icon-512.png",
-  "./assets/images/clouds.jpg", "./assets/audio/file_select.mid"];
+  "./assets/images/clouds.jpg", "./assets/images/clouds-fg.png", 
+  "./assets/audio/file_select.mid"];
   
 self.addEventListener("install", (e) => {
   self.skipWaiting();
