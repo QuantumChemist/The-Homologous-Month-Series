@@ -548,4 +548,44 @@ button.info-tip:focus::after {
   }
 }
 
+/* Navi-Fee Hinweis-Animation --------------------------------------------- */
+#naviFairy {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  width: 26px;
+  height: 26px;
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  filter: drop-shadow(0 0 8px #7ce8ff) drop-shadow(0 0 14px #38b6ff);
+}
+
+#naviFairy .navi-wing-l {
+  transform-origin: 12px 13px;
+  animation: navi-flap-l 0.14s ease-in-out infinite alternate;
+}
+
+#naviFairy .navi-wing-r {
+  transform-origin: 14px 13px;
+  animation: navi-flap-r 0.14s ease-in-out infinite alternate;
+}
+
+@keyframes navi-flap-l {
+  from { transform: rotate(-18deg) scaleX(1); }
+  to   { transform: rotate(22deg) scaleX(0.65); }
+}
+
+@keyframes navi-flap-r {
+  from { transform: rotate(18deg) scaleX(1); }
+  to   { transform: rotate(-22deg) scaleX(0.65); }
+}
+
+.bgm-navi-hint {
+  box-shadow: 0 0 12px rgba(124, 232, 255, 0.9), inset 1px 1px 0 rgba(255, 255, 255, 0.8) !important;
+  border-color: #aef4ff !important;
+  transform: scale(0.96);
+  transition: transform 0.15s ease, box-shadow 0.3s ease;
+}
+
+
 
