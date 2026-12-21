@@ -108,26 +108,21 @@ html::before {
   position: fixed;
   top: 0;
   left: 0;
-  width: 200vw;
-  height: 100vh;
-  height: 100lvh;
+  width: 14px;
+  height: 13px;
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: lighten;
   opacity: var(--stars-opacity);
   transition: opacity 2s ease;
-    background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E");
-  background-position: 12vw 15vh, 112vw 15vh;
-  background-size: 12px 11px, 12px 11px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%;
   background-repeat: no-repeat;
   animation:
-    n64-triforce-drift 1080s linear infinite,
+    n64-triforce-moonpath 1800s linear infinite,
     n64-triforce-pulse 11s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
-
 
 /* Ebene 0b: Sterne über den gesamten Himmel (nach unten hin immer transparenter) */
 html::after {
@@ -297,6 +292,37 @@ html::after {
   100% {
     -webkit-mask-position: 100% 20%, 0% 40%, 70% 100%;
     mask-position: 100% 20%, 0% 40%, 70% 100%;
+  }
+}
+
+@keyframes n64-triforce-moonpath {
+  0% {
+    transform: translate3d(92vw, 66vh, 0);
+    opacity: 0;
+  }
+  8% {
+    transform: translate3d(84vw, 52vh, 0);
+    opacity: calc(var(--stars-opacity) * 0.55);
+  }
+  25% {
+    transform: translate3d(68vw, 26vh, 0);
+    opacity: var(--stars-opacity);
+  }
+  50% {
+    transform: translate3d(48vw, 11vh, 0);
+    opacity: var(--stars-opacity);
+  }
+  75% {
+    transform: translate3d(26vw, 24vh, 0);
+    opacity: var(--stars-opacity);
+  }
+  92% {
+    transform: translate3d(10vw, 48vh, 0);
+    opacity: calc(var(--stars-opacity) * 0.55);
+  }
+  100% {
+    transform: translate3d(2vw, 64vh, 0);
+    opacity: 0;
   }
 }
 
