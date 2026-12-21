@@ -1359,25 +1359,6 @@ function updateSkyByTimeOfDay() {
 updateSkyByTimeOfDay();
 setInterval(updateSkyByTimeOfDay, 15 * 60 * 1000);
 
-// Demo-Vorschau über ?wrapped=demo: simuliert Intercalary Day 
-if (new URLSearchParams(location.search).get("wrapped") === "demo") {
-  const RealDate = Date;
-  window.Date = class extends RealDate {
-    constructor(...args) {
-      super(...(args.length ? args : [state.year, 11, 31, 12, 0, 0]));
-    }
-    static now() {
-      return new RealDate(state.year, 11, 31, 12, 0, 0).getTime();
-    }
-  };
-
-  state.month = 13; // Wechselt direkt in die Intercalary-Days-Ansicht
-  renderCalendar();
-
-  const btn = document.getElementById("wrappedBtn") || document.querySelector(".wrapped-cta");
-  if (btn) btn.click();
-}
-
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js");
