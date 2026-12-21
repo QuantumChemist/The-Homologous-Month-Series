@@ -1589,30 +1589,42 @@
 
     if (ch === 9) return playDrum(note, vel, when, voiceOut(0, 0.2));
 
-    // Streicher / Cello / Chor: Sägezahn+Dreieck, Vibrato, sich öffnender Filter
+    // Streicher / Cello / Bass: warmer für tiefe Töne, klassisch für mittlere Streicher
     if ((program >= 40 && program <= 55) || isLow) {
-      const d = Math.max(dur, 0.55), atk = Math.min(0.28, d * 0.4), end = when + d + 0.5;
-      const out = voiceOut(p, 0.45);
-      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 0.7;
-      const base = (isLow ? 700 : 1400) * (0.7 + 0.6 * vel);
-      f.frequency.setValueAtTime(base * 0.55, when);
-      f.frequency.linearRampToValueAtTime(base, when + atk * 1.5);
-      const peak = (isLow ? 0.20 : 0.12) * vel, env = ctx.createGain();
+      const d = Math.max(dur, isLow ? 0.65 : 0.55);
+      const atk = Math.min(isLow ? 0.14 : 0.28, d * 0.4);
+      const end = when + d + (isLow ? 0.65 : 0.5);
+      const out = voiceOut(p * (isLow ? 0.4 : 1), isLow ? 0.28 : 0.45); // Bass mittiger & weniger Hall-Matsch
+
+      const f = ctx.createBiquadFilter();
+      f.type = "lowpass";
+      f.Q.value = isLow ? 1.1 : 0.7; // leichte Resonanz für holzigen Cello-/Kontrabass-Körper
+      const base = (isLow ? 340 : 1400) * (0.7 + 0.5 * vel); // deutlich tieferer Lowpass für tiefe Töne
+      f.frequency.setValueAtTime(base * 0.45, when);
+      f.frequency.exponentialRampToValueAtTime(base, when + atk * 1.4);
+      f.frequency.exponentialRampToValueAtTime(base * 0.65, end); // beim Ausklingen wieder dunkler werden
+
+      const peak = (isLow ? 0.24 : 0.12) * vel;
+      const env = ctx.createGain();
       env.gain.setValueAtTime(0.0001, when);
       env.gain.exponentialRampToValueAtTime(peak, when + atk);
-      env.gain.setValueAtTime(peak, when + d);
+      env.gain.setValueAtTime(peak * 0.9, when + d);
       env.gain.exponentialRampToValueAtTime(0.0001, end);
       f.connect(env).connect(out);
-      [-8, 8].forEach((c, i) => {
-        const o = osc(i ? "triangle" : "sawtooth", freq, 0, when, end + 0.05, f);
-        vibCurve(o, c + rnd(-3, 3), when, end + 0.05 - when, 7, rnd(4.8, 5.6), 0.15, 0);
+
+      // Tiefe Töne: 2 leicht verstimmte Dreieckswellen (weich & holzig statt scharfem Sägezahn)
+      const waves = isLow ? ["triangle", "triangle"] : ["sawtooth", "triangle"];
+      [-5, 5].forEach((c, i) => {
+        const o = osc(waves[i], freq, 0, when, end + 0.05, f);
+        vibCurve(o, c + rnd(-2, 2), when, end + 0.05 - when, isLow ? 4 : 7, rnd(4.6, 5.3), 0.22, 0);
       });
 
-      if (note < 52) { // Sub-Bass
+      // Warmer Fundament-Sinus für alle tiefen Töne (< C4)
+      if (isLow) {
         const sg = ctx.createGain();
         sg.gain.setValueAtTime(0.0001, when);
-        sg.gain.exponentialRampToValueAtTime(0.15 * vel, when + 0.18);
-        sg.gain.setValueAtTime(0.15 * vel, when + d);
+        sg.gain.exponentialRampToValueAtTime(0.22 * vel, when + atk * 1.2);
+        sg.gain.setValueAtTime(0.2 * vel, when + d);
         sg.gain.exponentialRampToValueAtTime(0.0001, end);
         sg.connect(out);
         osc("sine", freq, 0, when, end + 0.05, sg);
