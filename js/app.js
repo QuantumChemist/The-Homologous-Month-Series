@@ -1365,6 +1365,10 @@ function updateSkyByTimeOfDay() {
 updateSkyByTimeOfDay();
 setInterval(updateSkyByTimeOfDay, 60 * 1000);
 
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) updateSkyByTimeOfDay();
+});
+
 function randomizeTriforcePath() {
   const root = document.documentElement.style;
   const rand = (min, max) => (min + Math.random() * (max - min)).toFixed(1);
