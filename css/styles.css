@@ -85,31 +85,57 @@ body::before {
   backface-visibility: hidden;
 }
 
-/* Ebene 2: Tageszeit-Farbschleier + funkelnde Sterne ab 22 Uhr */
+/* Ebene 2: Ruhiger Tageszeit-Farbschleier */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    /* Einzelne feine Sterne (unterschiedliche Größen & Positionen) */
-    radial-gradient(1.5px 1.5px at 8% 12%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(1px 1px at 17% 26%, rgba(220, 240, 255, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(2px 2px at 24% 8%, rgba(255, 250, 235, var(--stars-opacity)) 45%, transparent 100%),
-    radial-gradient(1px 1px at 33% 19%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 41% 6%, rgba(210, 235, 255, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(1px 1px at 49% 29%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 57% 14%, rgba(255, 248, 230, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(1px 1px at 64% 24%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(2px 2px at 73% 9%, rgba(215, 238, 255, var(--stars-opacity)) 45%, transparent 100%),
-    radial-gradient(1px 1px at 81% 21%, rgba(255, 255, 255, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 89% 7%, rgba(255, 252, 240, var(--stars-opacity)) 50%, transparent 100%),
-    radial-gradient(1px 1px at 94% 27%, rgba(220, 240, 255, var(--stars-opacity)) 50%, transparent 100%),
-    /* Dein bestehender Tageszeit-Verlauf */
-    linear-gradient(180deg, var(--sky-tint-top) 0%, var(--sky-tint-bottom) 100%);
-  animation: n64-stars-twinkle 7s ease-in-out infinite alternate;
+  background: linear-gradient(180deg, var(--sky-tint-top) 0%, var(--sky-tint-bottom) 100%);
   transition: background 2s ease;
+}
+
+/* Ebene 0b: Ultra-langsam ziehende Sterne ab 22 Uhr (werden von hellen Wolken verdeckt) */
+html::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 200vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+  opacity: var(--stars-opacity);
+  transition: opacity 2s ease;
+  background:
+    /* Zwei identische 50%-Kacheln nebeneinander für einen nahtlosen 240s-Loop */
+    radial-gradient(1.5px 1.5px at 4% 11%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 9% 24%, rgba(125, 148, 195, 0.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 13% 7%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
+    radial-gradient(1px 1px at 18% 18%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 23% 9%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 27%, rgba(120, 142, 190, 0.75) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 33% 14%, rgba(150, 172, 215, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 38% 22%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 43% 8%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
+    radial-gradient(1px 1px at 47% 25%, rgba(125, 148, 195, 0.8) 50%, transparent 100%),
+    /* Zweite Hälfte (+50% horizontal versetzt) */
+    radial-gradient(1.5px 1.5px at 54% 11%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 59% 24%, rgba(125, 148, 195, 0.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 63% 7%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
+    radial-gradient(1px 1px at 68% 18%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 9%, rgba(145, 168, 212, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 78% 27%, rgba(120, 142, 190, 0.75) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 83% 14%, rgba(150, 172, 215, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 22%, rgba(130, 152, 198, 0.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 93% 8%, rgba(155, 175, 215, 0.95) 45%, transparent 100%),
+    radial-gradient(1px 1px at 97% 25%, rgba(125, 148, 195, 0.8) 50%, transparent 100%);
+  animation:
+    n64-clouds-loop 240s linear infinite,
+    n64-stars-twinkle 7s ease-in-out infinite alternate;
+  will-change: translate, opacity;
 }
 
 /* Ebene 1b: Vordere Parallax-Wolken (lässt body::after komplett unberührt) */
@@ -165,7 +191,9 @@ body::after {
 /* Barrierefreiheit */
 @media (prefers-reduced-motion: reduce) {
   body::before,
-  .wrap::before {
+  .wrap::before,
+  body::after,
+  html::after {
     animation: none;
   }
 }
