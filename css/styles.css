@@ -96,7 +96,7 @@ body::after {
   transition: background 2s ease;
 }
 
-/* Ebene 0a: Das Triforce-Sternbild (kompakt & sanft im Himmel aufsteigend) */
+/* Ebene 0a: Das Triforce-Sternbild (drei feine goldene Dreiecke) */
 html::before {
   content: "";
   position: fixed;
@@ -110,20 +110,14 @@ html::before {
   opacity: var(--stars-opacity);
   transition: opacity 2s ease;
   background:
-    /* Erste Hälfte: Gleichseitiges Triforce (7px Seitenlänge, 1 Stern Breite Luft innen) */
-    radial-gradient(2.1px 2.1px at 12vw calc(15vh - 3.03px), #ffe885 45%, rgba(255, 215, 90, 0.38) 75%, transparent 100%),
-    radial-gradient(2.1px 2.1px at calc(12vw - 3.5px) calc(15vh + 3.03px), #ffe885 45%, rgba(255, 215, 90, 0.38) 75%, transparent 100%),
-    radial-gradient(2.1px 2.1px at calc(12vw + 3.5px) calc(15vh + 3.03px), #ffe885 45%, rgba(255, 215, 90, 0.38) 75%, transparent 100%),
-
-    /* Zweite Hälfte (+100vw versetzt für nahtlosen Endlos-Loop) */
-    radial-gradient(2.1px 2.1px at 112vw calc(15vh - 3.03px), #ffe885 45%, rgba(255, 215, 90, 0.38) 75%, transparent 100%),
-    radial-gradient(2.1px 2.1px at calc(112vw - 3.5px) calc(15vh + 3.03px), #ffe885 45%, rgba(255, 215, 90, 0.38) 75%, transparent 100%),
-    radial-gradient(2.1px 2.1px at calc(112vw + 3.5px) calc(15vh + 3.03px), #ffe885 45%, rgba(255, 215, 90, 0.38) 75%, transparent 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='12' height='11' viewBox='0 0 12 11'%3E%3Cg fill='%23ffe885'%3E%3Cpolygon points='6,0.5 3.6,4.7 8.4,4.7'/%3E%3Cpolygon points='3.2,5.4 0.8,9.6 5.6,9.6'/%3E%3Cpolygon points='8.8,5.4 6.4,9.6 11.2,9.6'/%3E%3C/g%3E%3C/svg%3E")
+    12vw 15vh / 100vw 100vh repeat-x;
   animation:
     n64-triforce-drift 1620s linear infinite,
     n64-triforce-pulse 11s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
+
 
 /* Ebene 0b: Sterne über den gesamten Himmel (nach unten hin immer transparenter) */
 html::after {
