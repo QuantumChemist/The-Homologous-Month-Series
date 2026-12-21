@@ -58,9 +58,8 @@ body {
   overflow-x: hidden;
 }
 
-/* Animierte Wolken-Ebene (nahtloser Endlos-Loop) */
-body::before,
-body::after {
+/* Nahtloser Endlos-Loop für das 16:9-Wolkenbild */
+body::before {
   content: "";
   position: fixed;
   top: 0;
@@ -69,24 +68,11 @@ body::after {
   height: 100vh;
   z-index: -1;
   pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%),
+    url("clouds.jpg") 0 0 / 50% 100% repeat-x;
+  animation: n64-clouds-loop 60s linear infinite;
   will-change: transform;
-}
-
-/* Linke Hälfte: Originalbild + dunkler Schleier */
-body::before {
-  background:
-    linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%),
-    url("clouds.jpg") left center / 50% 100% no-repeat;
-  animation: n64-clouds-loop 40s linear infinite;
-}
-
-/* Rechte Hälfte: Horizontal gespiegeltes Bild für unsichtbaren Übergang */
-body::after {
-  background:
-    linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%),
-    url("clouds.jpg") left center / 50% 100% no-repeat;
-  transform: scaleX(-1);
-  animation: n64-clouds-loop-mirror 40s linear infinite;
 }
 
 @keyframes n64-clouds-loop {
@@ -94,14 +80,9 @@ body::after {
   100% { transform: translate3d(-50%, 0, 0); }
 }
 
-@keyframes n64-clouds-loop-mirror {
-  0%   { transform: translate3d(50%, 0, 0) scaleX(-1); }
-  100% { transform: translate3d(0%, 0, 0) scaleX(-1); }
-}
-
+/* Barrierefreiheit: Stoppt Bewegung, falls im System "Bewegung reduzieren" aktiv ist */
 @media (prefers-reduced-motion: reduce) {
-  body::before,
-  body::after {
+  body::before {
     animation: none;
   }
 }
