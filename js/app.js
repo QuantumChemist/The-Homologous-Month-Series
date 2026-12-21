@@ -1359,23 +1359,25 @@ function updateSkyByTimeOfDay() {
 updateSkyByTimeOfDay();
 setInterval(updateSkyByTimeOfDay, 15 * 60 * 1000);
 
-// Demo-Vorschau über ?wrapped=demo in der URL
+// Demo-Vorschau über ?wrapped=demo: simuliert Intercalary Day 
 if (new URLSearchParams(location.search).get("wrapped") === "demo") {
-  state.entries = [
-    { year: state.year, start: 12, end: 16, notes: "Tired but cozy, tea and warm blanket" },
-    { year: state.year, start: 40, end: 44, notes: "Energy back, good mood, tea" },
-    { year: state.year, start: 68, end: 73, notes: "Long walk, calm day, cozy evening" },
-    { year: state.year, start: 96, end: 100, notes: "Reading, herbal tea, relaxed" }
-  ];
-  renderCalendar();
-  renderEntries();
+  const RealDate = Date;
+  window.Date = class extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : [state.year, 11, 31, 12, 0, 0]));
+    }
+    static now() {
+      return new RealDate(state.year, 11, 31, 12, 0, 0).getTime();
+    }
+  };
 
-  // Modal direkt ohne Intercalary-Day-Check öffnen:
-  state.wrappedStep = 0; // Falls dein Index state.wrappedIndex oder wrappedStep heißt
-  if (typeof renderWrapped === "function") renderWrapped();
-  if (typeof renderWrappedSlide === "function") renderWrappedSlide();
-  document.getElementById("wrappedModal").hidden = false;
+  state.month = 13; // Wechselt direkt in die Intercalary-Days-Ansicht
+  renderCalendar();
+
+  const btn = document.getElementById("wrappedBtn") || document.querySelector(".wrapped-cta");
+  if (btn) btn.click();
 }
+
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js");
