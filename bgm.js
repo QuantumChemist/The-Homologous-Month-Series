@@ -1,0 +1,336 @@
+ // von https://onlinesequencer.net/5792501#
+(() => {
+  const btn = document.getElementById("bgmBtn");
+  if (!btn) return;
+  btn.onclick = null;
+
+  function parseMidi(buffer) {
+    const view = new DataView(buffer);
+    let pos = 0;
+    const readStr = (len) => {
+      let s = "";
+      for (let i = 0; i < len; i++) s += String.fromCharCode(view.getUint8(pos++));
+      return s;
+    };
+    const readVarLen = () => {
+      let val = 0, b;
+      do { b = view.getUint8(pos++); val = (val << 7) | (b & 0x7f); } while (b & 0x80);
+      return val;
+    };
+
+    if (readStr(4) !== "MThd") throw new Error("Ungültige MIDI-Datei");
+    const hdrLen = view.getUint32(pos); pos += 4;
+    pos += 2;
+    const numTracks = view.getUint16(pos); pos += 2;
+    const ticksPerBeat = view.getUint16(pos); pos += 2;
+    if (hdrLen > 6) pos += hdrLen - 6;
+
+    const tempos = [{ tick: 0, usPerBeat: 500000 }];
+    const rawNotes = [];
+
+    for (let t = 0; t < numTracks; t++) {
+      if (readStr(4) !== "MTrk") break;
+      const trackLen = view.getUint32(pos); pos += 4;
+      const end = pos + trackLen;
+      let tick = 0, runningStatus = 0;
+      const chProgram = new Array(16).fill(0);
+      const chVol = new Array(16).fill(100), chExp = new Array(16).fill(127), chPan = new Array(16).fill(64);
+      const openNotes = new Map();
+
+      while (pos < end) {
+        tick += readVarLen();
+        let status = view.getUint8(pos);
+        if (status < 0x80) {
+          status = runningStatus;
+        } else {
+          pos++;
+          if (status < 0xf0) runningStatus = status;
+        }
+
+        if (status === 0xff) {
+          const metaType = view.getUint8(pos++);
+          const len = readVarLen();
+          if (metaType === 0x51 && len === 3) {
+            const us = (view.getUint8(pos) << 16) | (view.getUint8(pos + 1) << 8) | view.getUint8(pos + 2);
+            tempos.push({ tick, usPerBeat: us });
+          }
+          pos += len;
+        } else if (status === 0xf0 || status === 0xf7) {
+          pos += readVarLen();
+        } else {
+          const type = status & 0xf0;
+          const ch = status & 0x0f;
+          if (type === 0xc0) {
+            chProgram[ch] = view.getUint8(pos++);
+          } else if (type === 0xb0) {
+            const cc = view.getUint8(pos++), cv = view.getUint8(pos++);
+            if (cc === 7) chVol[ch] = cv; else if (cc === 11) chExp[ch] = cv; else if (cc === 10) chPan[ch] = cv;
+          } else if (type === 0xd0) {
+            pos += 1;
+          } else if (type === 0x90 || type === 0x80) {
+            const note = view.getUint8(pos++);
+            const vel = view.getUint8(pos++);
+            const key = `${ch}_${note}`;
+            if (type === 0x90 && vel > 0) {
+              if (!openNotes.has(key)) openNotes.set(key, []);
+              openNotes.get(key).push({ startTick: tick, note, vel, program: chProgram[ch], ch, pan: chPan[ch], g: Math.min(1.3, chVol[ch] * chExp[ch] / 12700) });
+            } else if (openNotes.has(key) && openNotes.get(key).length) {
+              const n = openNotes.get(key).shift();
+              rawNotes.push({ ...n, endTick: Math.max(tick, n.startTick + 1) });
+            }
+          } else {
+            pos += 2;
+          }
+        }
+      }
+    }
+
+    tempos.sort((a, b) => a.tick - b.tick);
+    const tickToSec = (targetTick) => {
+      let sec = 0, lastTick = 0, us = 500000;
+      for (const tp of tempos) {
+        if (tp.tick >= targetTick) break;
+        sec += ((tp.tick - lastTick) / ticksPerBeat) * (us / 1e6);
+        lastTick = tp.tick;
+        us = tp.usPerBeat;
+      }
+      return sec + ((targetTick - lastTick) / ticksPerBeat) * (us / 1e6);
+    };
+
+    const events = rawNotes
+      .map((n) => ({
+        time: tickToSec(n.startTick),
+        dur: Math.max(0.12, tickToSec(n.endTick) - tickToSec(n.startTick)),
+        freq: 440 * Math.pow(2, (n.note - 69) / 12),
+        vel: Math.max(0.3, n.vel / 127),
+        ch: n.ch, pan: n.pan, g: n.g,
+        program: n.program,
+        note: n.note
+      }))
+      .sort((a, b) => a.time - b.time);
+
+    const totalDuration = events.length ? Math.max(...events.map((e) => e.time + e.dur)) : 0;
+    return { events, totalDuration };
+  }
+
+  let ctx = null, master = null, reverb = null, reverbIn = null, noiseBuf = null;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function trackNode() {}
+
+  function setupAudio(c) {
+    ctx = c;
+    master = ctx.createGain();
+    master.gain.value = 0.7;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7500;
+    const hpm = ctx.createBiquadFilter(); hpm.type = "highpass"; hpm.frequency.value = 70; // schont kleine Handy-Lautsprecher
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
+    const sh = ctx.createBiquadFilter(); sh.type = "highshelf"; sh.frequency.value = 3500; sh.gain.value = -4;
+    master.connect(sh).connect(lp).connect(hpm).connect(comp).connect(ctx.destination);
+
+    const rate = ctx.sampleRate, len = Math.floor(rate * 1.6), pre = Math.floor(rate * 0.022);
+    const impulse = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const dd = impulse.getChannelData(ch);
+      let y = 0;
+      for (let i = pre; i < len; i++) {
+        const t = (i - pre) / len;
+        y += (0.06 + 0.7 * Math.exp(-t * 7)) * ((Math.random() * 2 - 1) - y);
+        dd[i] = y * Math.exp(-t * 5);
+      }
+      [0.026, 0.037, 0.051, 0.067].forEach((s, k) => {
+        dd[Math.floor(rate * (s + ch * 0.004))] += (Math.random() < 0.5 ? -1 : 1) * 0.5 / (k + 1);
+      });
+    }
+    reverbIn = ctx.createGain();
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
+    reverb = ctx.createConvolver(); reverb.buffer = impulse;
+    const wet = ctx.createGain(); wet.gain.value = 0.34;
+    reverbIn.connect(hp).connect(reverb).connect(wet).connect(master);
+
+    noiseBuf = ctx.createBuffer(1, rate, rate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < rate; i++) nd[i] = Math.random() * 2 - 1;
+  }
+
+  function voiceOut(pan, send) {
+    const out = ctx.createGain();
+    let dest = master;
+    if (ctx.createStereoPanner) { dest = ctx.createStereoPanner(); dest.pan.value = pan; dest.connect(master); }
+    out.connect(dest);
+    const s = ctx.createGain(); s.gain.value = send;
+    out.connect(s).connect(reverbIn);
+    return out;
+  }
+
+  function osc(type, freq, detune, when, stop, dest) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, when);
+    o.detune.value = detune;
+    o.connect(dest); o.start(when); o.stop(stop);
+    return o;
+  }
+
+  function vibCurve(o, base, when, dur, depth, rate, delay, glide) {
+    const n = Math.max(8, Math.ceil(dur * rate * 8)), ph = rnd(0, 6.28), c = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = dur * i / (n - 1), a = depth * Math.min(1, Math.max(0, (t - delay) / 0.5));
+      c[i] = base + a * Math.sin(ph + 6.2832 * rate * t) + glide * Math.exp(-t / 0.04);
+    }
+    o.detune.setValueCurveAtTime(c, when, dur);
+  }
+
+  function noise(when, dur, out, type, freq, peak) {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(peak, when + Math.min(0.01, dur / 2));
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    src.loop = true;
+    src.connect(f).connect(g).connect(out);
+    src.start(when, rnd(0, 0.5));
+    src.stop(when + dur + 0.02);
+  }
+
+  function playDrum(note, vel, when, out) {
+    if (note === 35 || note === 36) {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.5 * vel, when);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.3);
+      g.connect(out);
+      osc("sine", 120, 0, when, when + 0.35, g).frequency.exponentialRampToValueAtTime(45, when + 0.15);
+    } else if (note === 38 || note === 40) {
+      noise(when, 0.18, out, "highpass", 1500, 0.3 * vel);
+    } else {
+      noise(when, 0.06, out, "highpass", 6000, 0.15 * vel);
+    }
+  }
+
+  function playNote(ev, when) {
+    const { freq, dur, program, note, ch } = ev;
+    when += rnd(0, 0.015);
+    const vel = Math.min(1, ev.vel * rnd(0.92, 1.08) * Math.max(0.5, ev.g));
+    const p = Math.max(-0.8, Math.min(0.8, ((ev.pan - 64) / 64) * 0.7 + (note - 66) / 160));
+    const isLow = note < 60;
+
+    if (ch === 9) return playDrum(note, vel, when, voiceOut(0, 0.2));
+
+    if ((program >= 40 && program <= 55) || isLow) {
+      const d = Math.max(dur, isLow ? 0.65 : 0.55);
+      const atk = Math.min(isLow ? 0.14 : 0.28, d * 0.4);
+      const end = when + d + (isLow ? 0.65 : 0.5);
+      const out = voiceOut(p * (isLow ? 0.4 : 1), isLow ? 0.28 : 0.45);
+      const f = ctx.createBiquadFilter();
+      f.type = "lowpass";
+      f.Q.value = isLow ? 1.1 : 0.7;
+      const base = (isLow ? 340 : 1400) * (0.7 + 0.5 * vel);
+      f.frequency.setValueAtTime(base * 0.45, when);
+      f.frequency.exponentialRampToValueAtTime(base, when + atk * 1.4);
+      f.frequency.exponentialRampToValueAtTime(base * 0.65, end);
+      const peak = (isLow ? 0.24 : 0.12) * vel;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.exponentialRampToValueAtTime(peak, when + atk);
+      env.gain.setValueAtTime(peak * 0.9, when + d);
+      env.gain.exponentialRampToValueAtTime(0.0001, end);
+      f.connect(env).connect(out);
+      const waves = isLow ? ["triangle", "triangle"] : ["sawtooth", "triangle"];
+      [-5, 5].forEach((c, i) => {
+        const o = osc(waves[i], freq, 0, when, end + 0.05, f);
+        vibCurve(o, c + rnd(-2, 2), when, end + 0.05 - when, isLow ? 4 : 7, rnd(4.6, 5.3), 0.22, 0);
+      });
+      if (isLow) {
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(0.0001, when);
+        sg.gain.exponentialRampToValueAtTime(0.22 * vel, when + atk * 1.2);
+        sg.gain.setValueAtTime(0.2 * vel, when + d);
+        sg.gain.exponentialRampToValueAtTime(0.0001, end);
+        sg.connect(out);
+        osc("sine", freq, 0, when, end + 0.05, sg);
+      }
+      return;
+    }
+
+    if (program >= 72 && program <= 79) {
+      const d = Math.max(dur, 0.35), end = when + d + 0.3;
+      const out = voiceOut(p, 0.4), env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.exponentialRampToValueAtTime(0.12 * vel, when + 0.1);
+      env.gain.setValueAtTime(0.12 * vel, when + d);
+      env.gain.exponentialRampToValueAtTime(0.0001, end);
+      env.connect(out);
+      const h = ctx.createGain(); h.gain.value = 0.15; h.connect(env);
+      const o1 = osc("sine", freq, -25, when, end + 0.05, env);
+      vibCurve(o1, 0, when, end + 0.05 - when, 6, rnd(4.9, 5.5), 0.25, -25);
+      osc("sine", freq * 2, 0, when, end + 0.05, h);
+      noise(when, d, env, "bandpass", freq * 2, 0.25);
+      return;
+    }
+
+    const tau = 2.4 * Math.pow(2, -(note - 48) / 16);
+    const ring = Math.max(0.7, Math.min(3.2, tau * 1.6));
+    const out = voiceOut(p, 0.55);
+    const B = note > 72 ? 0.0007 : 0.0003, W = [1, 0.55, 0.32, 0.22];
+    W.forEach((w, i) => {
+      const n = i + 1, fr = freq * n * Math.sqrt(1 + B * n * n);
+      if (fr > 9000) return;
+      const t = ring / (1 + 0.7 * i);
+      const pk = Math.max(0.001, (0.2 * vel * w / 3) * (i > 1 ? 0.4 + vel : 1));
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.exponentialRampToValueAtTime(pk, when + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + t);
+      env.connect(out);
+      osc("sine", fr, 0, when, when + t + 0.05, env);
+      if (i === 0) osc("sine", fr, 3, when, when + t + 0.05, env);
+    });
+    noise(when, 0.03, out, "bandpass", Math.min(freq * 3, 6000), 0.012 * vel);
+  }
+
+  // Das ganze Stück einmal vorab berechnen (OfflineAudioContext) -> danach läuft nur noch eine fertige Aufnahme
+  async function renderSong() {
+    const res = await fetch("file_select.mid");
+    const song = parseMidi(await res.arrayBuffer());
+    const RATE = 32000, L = song.totalDuration + 2;
+    const oc = new OfflineAudioContext(2, Math.ceil(L * RATE), RATE);
+    setupAudio(oc);
+    for (const ev of song.events) playNote(ev, ev.time + 0.05);
+    master.gain.setValueAtTime(0.7, L - 0.7);
+    master.gain.linearRampToValueAtTime(0, L - 0.05);
+    return oc.startRendering();
+  }
+
+  let rctx = null, buffer = null, pending = null, src = null, gainNode = null, on = false, busy = false;
+
+  btn.onclick = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!on) {
+        btn.textContent = "🎵 ...";
+        if (!rctx) rctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
+        await rctx.resume();
+        if (!buffer) { pending = pending || renderSong(); buffer = await pending; }
+        src = rctx.createBufferSource(); src.buffer = buffer; src.loop = true;
+        gainNode = rctx.createGain();
+        src.connect(gainNode).connect(rctx.destination);
+        src.start();
+        on = true;
+        btn.textContent = "🎵 On";
+      } else {
+        const s = src;
+        gainNode.gain.setTargetAtTime(0, rctx.currentTime, 0.03);
+        setTimeout(() => { try { s.stop(); } catch (_) {} }, 250);
+        on = false;
+        btn.textContent = "🎵 Off";
+      }
+    } catch (err) {
+      console.error(err);
+      pending = null; on = false;
+      btn.textContent = "🎵 Off";
+    }
+    busy = false;
+  };
+})();
