@@ -1542,18 +1542,6 @@
     return o;
   }
 
-  // verzögert einsetzendes Vibrato (in Cent)
-  function vibrato(oscs, when, delay, depth, rate, stop) {
-    const l = ctx.createOscillator(), g = ctx.createGain();
-    l.frequency.value = rate;
-    g.gain.setValueAtTime(0, when);
-    g.gain.setValueAtTime(0, when + delay);
-    g.gain.linearRampToValueAtTime(depth, when + delay + 0.4);
-    l.connect(g);
-    oscs.forEach((o) => g.connect(o.detune));
-    l.start(when); l.stop(stop); trackNode(l);
-  }
-
   function vibCurve(o, base, when, dur, depth, rate, delay, glide) {
     const n = Math.max(8, Math.ceil(dur * rate * 8)), ph = rnd(0, 6.28), c = new Float32Array(n);
     for (let i = 0; i < n; i++) {
