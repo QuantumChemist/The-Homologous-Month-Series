@@ -53,6 +53,11 @@
 /* 2. Basis ---------------------------------------------------------------- */
 * { box-sizing: border-box; }
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 body {
   position: relative;
   margin: 0;
@@ -72,6 +77,7 @@ body::before {
   left: 0;
   width: 200vw;
   height: 100vh;
+  height: 100lvh;
   z-index: -2;
   pointer-events: none;
   transform-origin: 0 50%; /* Verhindert jeden Sprung beim gleichzeitigen Zoomen & Laufen */
@@ -104,6 +110,7 @@ html::before {
   left: 0;
   width: 200vw;
   height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: lighten;
@@ -130,6 +137,7 @@ html::after {
   left: 0;
   width: 200vw;
   height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: lighten;
@@ -218,6 +226,7 @@ html::after {
   left: 0;
   width: 200vw;
   height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   transform-origin: 0 50%;
