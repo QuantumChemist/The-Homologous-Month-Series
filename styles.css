@@ -62,26 +62,25 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: -6%;
+  inset: -12%; /* Mehr Überstand an den Rändern, damit bei weiter Bewegung nichts abreißt */
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%),
     url("clouds.jpg") center / cover no-repeat;
-  animation: n64-clouds 45s ease-in-out infinite alternate;
+  animation: n64-clouds 22s ease-in-out infinite alternate;
   will-change: transform;
 }
 
 @keyframes n64-clouds {
-  0%   { transform: translate3d(-2.5%, -1.5%, 0) scale(1.06); }
-  50%  { transform: translate3d(1.5%, 1%, 0) scale(1.09); }
-  100% { transform: translate3d(2.5%, -1%, 0) scale(1.06); }
+  0%   { transform: translate3d(-5%, -3%, 0) scale(1.12); }
+  50%  { transform: translate3d(2%, 2.5%, 0) scale(1.18); }
+  100% { transform: translate3d(5%, -2%, 0) scale(1.12); }
 }
 
-/* Barrierefreiheit: Stoppt Bewegung, falls Nutzer im System "Bewegung reduzieren" aktiv hat */
 @media (prefers-reduced-motion: reduce) {
   body::before {
     animation: none;
-    transform: scale(1.06);
+    transform: scale(1.12);
   }
 }
 
