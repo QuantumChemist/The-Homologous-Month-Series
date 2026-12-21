@@ -742,7 +742,6 @@ button.info-tip:focus::after {
 @media (max-width: 768px) {
   body::before,
   .wrap::before,
-  html::before,
   html::after {
     width: 356vh; /* Hält das 16:9-Seitenverhältnis der Wolken & Sterne auf Hochkant-Handys exakt bei */
   }
@@ -753,7 +752,6 @@ button.info-tip:focus::after {
     image-rendering: pixelated;
   }
 }
-
 
 /* Navi-Fee Hinweis-Animation --------------------------------------------- */
 #naviFairy {
