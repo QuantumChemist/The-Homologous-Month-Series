@@ -551,6 +551,8 @@ button.info-tip:focus::after {
 /* Navi-Fee Hinweis-Animation --------------------------------------------- */
 #naviFairy {
   position: fixed;
+  top: 0;
+  left: 0;
   z-index: 100;
   pointer-events: none;
   width: 26px;
