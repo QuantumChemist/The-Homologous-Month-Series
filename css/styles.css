@@ -79,7 +79,7 @@ body::before {
   transition: filter 2s ease;
   animation:
     n64-clouds-loop 60s linear infinite,
-    n64-clouds-breathe 47s ease-in-out infinite;
+    n64-clouds-breathe 60s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -99,12 +99,16 @@ body::after {
   100% { translate: -50% 0 0; }
 }
 
+/* Drei unterschiedlich hohe & lange Wellen innerhalb der 60 Sekunden */
 @keyframes n64-clouds-breathe {
   0%   { scale: 1; }
-  31%  { scale: 1.07; }
-  67%  { scale: 1.03; }
+  18%  { scale: 1.065; }
+  37%  { scale: 1.02; }
+  61%  { scale: 1.08; }
+  82%  { scale: 1.035; }
   100% { scale: 1; }
 }
+
 
 /* Barrierefreiheit */
 @media (prefers-reduced-motion: reduce) {
