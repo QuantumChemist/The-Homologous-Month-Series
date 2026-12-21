@@ -146,8 +146,8 @@ html::after {
   mask-size: 130% 130%, 110% 110%, 140% 140%;
 
   animation:
-    n64-clouds-loop 720s linear infinite,
-    n64-stars-sparkle 7s ease-in-out infinite alternate;
+    n64-clouds-loop 900s linear infinite,
+    n64-stars-sparkle 37s ease-in-out infinite alternate;
   will-change: translate, opacity;
 }
 
