@@ -1,5 +1,5 @@
 const CACHE = "hms-v2";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "styles.css", "./clouds.jpg", "./file_select.mid"];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
