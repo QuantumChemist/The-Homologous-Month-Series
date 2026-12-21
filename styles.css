@@ -42,6 +42,11 @@
     -3px  0  0 var(--outline), 3px  0  0 var(--outline),
      0  -3px 0 var(--outline), 0   3px 0 var(--outline),
      1px  3px 2px rgba(6, 9, 20, 0.95);
+
+     /* Tagenzeitwechsel */
+    --sky-tint-top: rgba(42, 48, 72, 0.32);
+    --sky-tint-bottom: rgba(28, 33, 54, 0.52);
+    --sky-filter: brightness(1) saturate(1);
 }
 
 /* 2. Basis ---------------------------------------------------------------- */
@@ -69,8 +74,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%),
+    linear-gradient(180deg, var(--sky-tint-top) 0%, var(--sky-tint-bottom) 100%),
     url("clouds.jpg") 0 0 / 50% 100% repeat-x;
+  filter: var(--sky-filter);
+  transition: filter 2s ease, background 2s ease;
   animation: n64-clouds-loop 60s linear infinite;
   will-change: transform;
 }
