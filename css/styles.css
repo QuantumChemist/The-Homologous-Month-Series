@@ -775,7 +775,12 @@ button.info-tip:focus::after {
   body::before,
   .wrap::before,
   html::after {
-    width: 400vw; /* Hält die Wolken auf Hochkant-Handys ungestaucht, ohne vh-Rotationsbugs */
+    width: 400vw;
+  }
+
+  /* Exakt 2 Einträge ohne Notiz auch auf schmalen Handy-Displays */
+  .entries {
+    max-height: 218px;
   }
 
   .wrap,
@@ -784,6 +789,7 @@ button.info-tip:focus::after {
     image-rendering: pixelated;
   }
 }
+
 
 /* Navi-Fee Hinweis-Animation --------------------------------------------- */
 #naviFairy {
