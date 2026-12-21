@@ -1,4 +1,4 @@
-const CACHE = "hms-v3";
+const CACHE = "hms-v4";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./css/styles.css", "./js/app.js", "./js/bgm.js", "./js/navi.js", "./js/ui.js",
   "./assets/icons/icon-192.png", "./assets/icons/icon-512.png",
