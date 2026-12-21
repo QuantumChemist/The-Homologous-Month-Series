@@ -141,7 +141,8 @@ body::after {
 
 /* Barrierefreiheit */
 @media (prefers-reduced-motion: reduce) {
-  body::before {
+  body::before,
+  .wrap::before {
     animation: none;
   }
 }
@@ -581,7 +582,8 @@ button.info-tip:focus::after {
 }
 
 @media (max-width: 768px) {
-  body::before {
+  body::before,
+  .wrap::before {
     width: 356vh; /* Hält das 16:9-Seitenverhältnis der Wolken auf Hochkant-Handys exakt bei */
   }
 
