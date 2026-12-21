@@ -1369,12 +1369,12 @@ if (new URLSearchParams(location.search).get("wrapped") === "demo") {
   ];
   renderCalendar();
   renderEntries();
-  if (typeof openWrappedModal === "function") {
-    openWrappedModal();
-  } else {
-    el.wrappedBtn.hidden = false;
-    el.wrappedBtn.click();
-  }
+
+  // Modal direkt ohne Intercalary-Day-Check öffnen:
+  state.wrappedStep = 0; // Falls dein Index state.wrappedIndex oder wrappedStep heißt
+  if (typeof renderWrapped === "function") renderWrapped();
+  if (typeof renderWrappedSlide === "function") renderWrappedSlide();
+  document.getElementById("wrappedModal").hidden = false;
 }
 
 if ("serviceWorker" in navigator) {
