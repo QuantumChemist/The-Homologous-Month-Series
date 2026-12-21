@@ -390,7 +390,7 @@ h2 { font-size: 1rem; }
 .entries {
   display: grid;
   gap: 8px;
-  max-height: 216px;
+  max-height: 200px;
   margin-top: 10px;
   overflow: auto;
 }
