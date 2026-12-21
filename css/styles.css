@@ -749,7 +749,7 @@ button.info-tip:focus::after {
   body::before,
   .wrap::before,
   html::after {
-    width: 356vh; /* Hält das 16:9-Seitenverhältnis der Wolken & Sterne auf Hochkant-Handys exakt bei */
+    width: 400vw; /* Hält die Wolken auf Hochkant-Handys ungestaucht, ohne vh-Rotationsbugs */
   }
 
   .wrap,
