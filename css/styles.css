@@ -96,7 +96,7 @@ body::after {
   transition: background 2s ease;
 }
 
-/* Ebene 0a: Das Triforce-Sternbild (eigener 18-Minuten-Rhythmus + goldener Schimmer) */
+/* Ebene 0a: Das Triforce-Sternbild (kompakt & sanft im Himmel aufsteigend) */
 html::before {
   content: "";
   position: fixed;
@@ -110,19 +110,19 @@ html::before {
   opacity: var(--stars-opacity);
   transition: opacity 2s ease;
   background:
-    /* Erste Hälfte: Gleichseitiges Triforce-Dreieck oben links */
-    radial-gradient(2.2px 2.2px at 15.0% 13.0%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
-    radial-gradient(2.2px 2.2px at 14.45% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
-    radial-gradient(2.2px 2.2px at 15.55% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
+    /* Erste Hälfte: Kompaktes Triforce-Dreieck oben links */
+    radial-gradient(3.2px 3.2px at 6.0% 14.0%, #ffe885 45%, rgba(255, 215, 90, 0.45) 75%, transparent 100%),
+    radial-gradient(3.2px 3.2px at 5.6% 16.2%, #ffe885 45%, rgba(255, 215, 90, 0.45) 75%, transparent 100%),
+    radial-gradient(3.2px 3.2px at 6.4% 16.2%, #ffe885 45%, rgba(255, 215, 90, 0.45) 75%, transparent 100%),
 
     /* Zweite Hälfte (+50% versetzt für nahtlosen Endlos-Loop) */
-    radial-gradient(2.2px 2.2px at 65.0% 13.0%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
-    radial-gradient(2.2px 2.2px at 64.45% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%),
-    radial-gradient(2.2px 2.2px at 65.55% 16.2%, rgba(255, 226, 138, 1) 45%, rgba(255, 210, 100, 0.35) 75%, transparent 100%);
+    radial-gradient(3.2px 3.2px at 56.0% 14.0%, #ffe885 45%, rgba(255, 215, 90, 0.45) 75%, transparent 100%),
+    radial-gradient(3.2px 3.2px at 55.6% 16.2%, #ffe885 45%, rgba(255, 215, 90, 0.45) 75%, transparent 100%),
+    radial-gradient(3.2px 3.2px at 56.4% 16.2%, #ffe885 45%, rgba(255, 215, 90, 0.45) 75%, transparent 100%);
   animation:
-    n64-clouds-loop 1620s linear infinite,
+    n64-triforce-drift 1620s linear infinite,
     n64-triforce-pulse 11s ease-in-out infinite alternate;
-  will-change: translate, opacity;
+  will-change: transform, opacity;
 }
 
 /* Ebene 0b: Sterne über den gesamten Himmel (nach unten hin immer transparenter) */
@@ -267,6 +267,12 @@ html::after {
   0%   { filter: brightness(0.75); }
   50%  { filter: brightness(1.2); }
   100% { filter: brightness(0.85); }
+}
+
+@keyframes n64-triforce-drift {
+  0%   { transform: translate3d(0, 12px, 0); }
+  50%  { transform: translate3d(-25%, -14px, 0); }
+  100% { transform: translate3d(-50%, 12px, 0); }
 }
 
 @keyframes n64-stars-sparkle {
