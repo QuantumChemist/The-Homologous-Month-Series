@@ -1359,6 +1359,22 @@ function updateSkyByTimeOfDay() {
 updateSkyByTimeOfDay();
 setInterval(updateSkyByTimeOfDay, 15 * 60 * 1000);
 
+function randomizeTriforcePath() {
+  const root = document.documentElement.style;
+  const rand = (min, max) => (min + Math.random() * (max - min)).toFixed(1);
+
+  root.setProperty("--tf-start-x", `${rand(86, 96)}vw`);
+  root.setProperty("--tf-start-y", `${rand(52, 76)}vh`);
+  root.setProperty("--tf-peak-x",  `${rand(40, 56)}vw`);
+  root.setProperty("--tf-peak-y",  `${rand(5, 22)}vh`);
+  root.setProperty("--tf-end-x",   `${rand(1, 8)}vw`);
+  root.setProperty("--tf-end-y",   `${rand(50, 74)}vh`);
+}
+
+randomizeTriforcePath();
+// Genau nach jeder 30-Minuten-Runde (wenn es links unsichtbar ist) neue Bahn würfeln
+setInterval(randomizeTriforcePath, 1800 * 1000);
+
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js");

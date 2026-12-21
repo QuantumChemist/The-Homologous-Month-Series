@@ -297,31 +297,31 @@ html::after {
 
 @keyframes n64-triforce-moonpath {
   0% {
-    transform: translate3d(92vw, 66vh, 0);
+    transform: translate3d(var(--tf-start-x, 92vw), var(--tf-start-y, 66vh), 0);
     opacity: 0;
   }
   8% {
-    transform: translate3d(84vw, 52vh, 0);
+    transform: translate3d(calc(var(--tf-start-x, 92vw) - 8vw), calc(var(--tf-start-y, 66vh) - 14vh), 0);
     opacity: calc(var(--stars-opacity) * 0.55);
   }
   25% {
-    transform: translate3d(68vw, 26vh, 0);
+    transform: translate3d(68vw, calc(var(--tf-peak-y, 11vh) + 15vh), 0);
     opacity: var(--stars-opacity);
   }
   50% {
-    transform: translate3d(48vw, 11vh, 0);
+    transform: translate3d(var(--tf-peak-x, 48vw), var(--tf-peak-y, 11vh), 0);
     opacity: var(--stars-opacity);
   }
   75% {
-    transform: translate3d(26vw, 24vh, 0);
+    transform: translate3d(26vw, calc(var(--tf-peak-y, 11vh) + 13vh), 0);
     opacity: var(--stars-opacity);
   }
   92% {
-    transform: translate3d(10vw, 48vh, 0);
+    transform: translate3d(calc(var(--tf-end-x, 2vw) + 8vw), calc(var(--tf-end-y, 64vh) - 16vh), 0);
     opacity: calc(var(--stars-opacity) * 0.55);
   }
   100% {
-    transform: translate3d(2vw, 64vh, 0);
+    transform: translate3d(var(--tf-end-x, 2vw), var(--tf-end-y, 64vh), 0);
     opacity: 0;
   }
 }
