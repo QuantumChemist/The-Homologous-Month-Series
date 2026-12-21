@@ -114,7 +114,7 @@
     return { events, totalDuration };
   }
 
-  const MIDI_URL = "file_select.mid"; // Pfad anpassen, falls die Datei in einem Unterordner liegt
+  const MIDI_URL = "assets/audio/file_select.mid"; // Pfad anpassen, falls die Datei in einem Unterordner liegt
   let ctx = null, master = null, reverb = null, reverbIn = null, noiseBuf = null;
   const rnd = (a, b) => a + Math.random() * (b - a);
   function trackNode() {}

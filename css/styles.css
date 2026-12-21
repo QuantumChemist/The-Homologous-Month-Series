@@ -73,7 +73,7 @@ body::before {
   height: 100vh;
   z-index: -2;
   pointer-events: none;
-  background: url("clouds.jpg") 0 0 / 50% 100% repeat-x;
+  background: url("../assets/images/clouds.jpg") 0 0 / 50% 100% repeat-x;
   filter: var(--sky-filter);
   transition: filter 2s ease;
   animation: n64-clouds-loop 60s linear infinite;

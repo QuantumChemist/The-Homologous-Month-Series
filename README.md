@@ -41,7 +41,7 @@ Built around a fixed 28-day menstrual cycle rhythm instead of forcing bodies int
 * **Zero Developer Data Collection:** *The Homologous Month Series* runs entirely in your browser as a static client-side web application. The developer does not operate a backend server and does not collect, store, or have access to any of your personal information or cycle entries.
 * **User-Owned Storage (`drive.appdata`):** When you sign in with Google, your period entries are stored exclusively in a hidden, app-specific folder (`appDataFolder`) inside **your own Google Drive**. Only this application—when authorized by you—can read or write that file.
 * **No Tracking or Analytics:** This app uses no cookies, no third-party analytics, and no advertising trackers.
-* **Deleting Your Data:** You can delete all stored entries anytime using the **Clear all** button inside the app, or revoke the app's access completely via your [Google Account Permissions](https://google.com).
+* **Deleting Your Data:** You can delete all stored entries anytime using the **Clear all** button inside the app, or revoke the app's access completely via your [Google Account Permissions](https://myaccount.google.com/permissions).
 
 ### Terms of Service
 * **As-Is Personal Tool:** This application is provided free of charge "as is", without warranties of any kind.

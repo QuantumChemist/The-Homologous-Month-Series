@@ -1,6 +1,9 @@
-const CACHE = "hms-v2";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "styles.css", "./clouds.jpg", "./file_select.mid"];
-
+const CACHE = "hms-v3";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
+  "./css/styles.css", "./js/app.js", "./js/bgm.js",
+  "./assets/icons/icon-192.png", "./assets/icons/icon-512.png",
+  "./assets/images/clouds.jpg", "./assets/audio/file_select.mid"];
+  
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
