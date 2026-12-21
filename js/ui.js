@@ -1,0 +1,58 @@
+// UI Sound Effects
+(() => {
+    let uiCtx = null;
+
+    function playUiSound(type) {
+      // Optional: Wenn Sounds nur bei aktiver Musik ("🎵 On") laufen sollen,
+      // entferne die beiden Schrägstriche in der nächsten Zeile:
+      // if (document.getElementById("bgmBtn")?.textContent !== "🎵 On") return;
+
+      if (!uiCtx) {
+        uiCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (uiCtx.state === "suspended") uiCtx.resume();
+
+      const now = uiCtx.currentTime;
+      const playTone = (freq, start, dur, vol = 0.08, wave = "sine") => {
+        const osc = uiCtx.createOscillator();
+        const gain = uiCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(gain).connect(uiCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+
+      if (type === "confirm") {
+        // Save / Update / Save birthday: Warmes N64-Bestätigungs-Chime (G5 -> C6)
+        playTone(783.99, now, 0.09, 0.07, "triangle");
+        playTone(1046.50, now + 0.055, 0.16, 0.08, "sine");
+      } else if (type === "cancel") {
+        // Delete / Clear / Cancel: Sanftes Zurück-Geräusch (E5 -> A4)
+        playTone(659.25, now, 0.08, 0.06, "triangle");
+        playTone(440.00, now + 0.05, 0.14, 0.06, "sine");
+      } else {
+        // Reguläre Buttons (◀, ▶, Today, Go, Year in Pixels): Dezenter Cursor-Pling
+        playTone(987.77, now, 0.055, 0.045, "sine");
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.id === "bgmBtn" || btn.classList.contains("info-tip")) return;
+
+      const id = btn.id || "";
+      const isDel = btn.hasAttribute("data-del");
+
+      if (["save", "saveBirthday"].includes(id)) {
+        playUiSound("confirm");
+      } else if (isDel || ["cancelEdit", "clearYear", "clearAll", "clearBirthday", "wrappedClose"].includes(id)) {
+        playUiSound("cancel");
+      } else {
+        playUiSound("nav");
+      }
+    });
+  })();
