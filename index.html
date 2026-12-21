@@ -142,7 +142,83 @@
         <button id="wrappedNext">Next ▶</button>
       </div>
     </div>
-  </div>
+  </div> <!-- End of wrapped-dialog -->
+
+  <!-- Wrapped Slide Templates -->
+  <template id="tpl-wrapped-1">
+    <div class="wrapped-slide">
+      <h3>Your 13-month year at a glance</h3>
+      <div class="wrapped-kpi-grid">
+        <div class="wrapped-kpi"><small>Logged days</small><b data-w="dayCount"></b></div>
+        <div class="wrapped-kpi"><small>Longest streak</small><b data-w="streak"></b></div>
+        <div class="wrapped-kpi"><small>Busiest month</small><b data-w="busiestMonth"></b><small data-w="busiestMonthDays"></small></div>
+        <div class="wrapped-kpi"><small>Most common weekday</small><b data-w="powerWeekday"></b><small data-w="powerWeekdayCount"></small></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-wrapped-2">
+    <div class="wrapped-slide">
+      <h3>Pattern highlights</h3>
+      <p class="muted" style="margin:0 0 8px" data-w="coverageText"></p>
+      <div class="wrapped-bars" data-w="barsContainer"></div>
+      <p class="muted" style="margin:8px 0 0">Power weekday: <strong data-w="powerWeekday"></strong></p>
+    </div>
+  </template>
+
+  <template id="tpl-wrapped-bar">
+    <div class="wrapped-bar">
+      <span data-w="month"></span>
+      <div class="wrapped-track">
+        <div class="wrapped-fill" data-w="fill"></div>
+        <div class="wrapped-track-label" data-w="label"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-wrapped-3">
+    <div class="wrapped-slide">
+      <h3>Cycle recap</h3>
+      <div class="wrapped-kpi-grid">
+        <div class="wrapped-kpi"><small>Tracked cycles</small><b data-w="trackedCycles"></b></div>
+        <div class="wrapped-kpi"><small>Measured gaps</small><b data-w="measuredGaps"></b></div>
+        <div class="wrapped-kpi"><small>Average cycle</small><b data-w="avgCycle"></b></div>
+        <div class="wrapped-kpi"><small>Shortest / longest</small><b data-w="minMaxCycle"></b></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-wrapped-4">
+    <div class="wrapped-slide">
+      <h3>Words of your year</h3>
+      <div class="wrapped-kpi-grid">
+        <div class="wrapped-kpi"><small>Most used word</small><b data-w="topWord"></b></div>
+        <div class="wrapped-kpi"><small>Most reflective month</small><b data-w="reflectiveMonth"></b><small data-w="reflectiveChars"></small></div>
+        <div class="wrapped-kpi"><small>Longest note</small><b data-w="longestNoteLen"></b></div>
+        <div class="wrapped-kpi"><small>Notes logged</small><b data-w="notesLogged"></b></div>
+      </div>
+      <div class="wrapped-word-cloud mt-8" data-w="wordCloud"></div>
+      <p class="muted mt-8" style="margin-bottom:0" data-w="notePreviewWrap" hidden>
+        <strong>Longest note preview:</strong> <span data-w="notePreview"></span>
+      </p>
+    </div>
+  </template>
+
+  <template id="tpl-wrapped-5">
+    <div class="wrapped-slide">
+      <div class="wrapped-summary">
+        <strong data-w="summaryTitle"></strong><br>
+        • Logged days: <b data-w="dayCount"></b><br>
+        • Longest streak: <b data-w="streak"></b><br>
+        • Busiest month: <b data-w="busiestMonth"></b><br>
+        • Avg cycle: <b data-w="avgCycleText"></b><br>
+        • Next period (est.): <b data-w="nextText"></b><br><br>
+        Thanks for tracking with care — keep being kind to yourself, cutie. UwU 💜
+      </div>
+      <p class="muted" style="margin:8px 0 0">Tip: screenshot this card to share your Wrapped.</p>
+    </div>
+  </template>
+
   <script src="js/app.js"></script>
   <script src="js/bgm.js"></script>
   <script src="js/navi.js"></script>

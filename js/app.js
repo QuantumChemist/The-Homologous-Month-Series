@@ -947,76 +947,98 @@ function buildWrappedSlides(year) {
     nextText = `${monthLabelFromOrdinal(next.getFullYear(), Math.round((Date.UTC(next.getFullYear(), next.getMonth(), next.getDate()) - Date.UTC(next.getFullYear(), 0, 1)) / 86400000) + 1)} · ${formatDateDE(next)}`;
     }
 
+    const renderTpl = (id, fields = {}, setup) => {
+        const box = document.createElement("div");
+        box.appendChild(document.getElementById(id).content.cloneNode(true));
+        for (const [key, val] of Object.entries(fields)) {
+        const target = box.querySelector(`[data-w="${key}"]`);
+        if (target) target.textContent = val;
+        }
+        if (setup) setup(box);
+        return box.innerHTML;
+    };
+
     return [
-    {
+        {
         title: `Slide 1 · Your ${year} in numbers`,
-        html: `<div class="wrapped-slide">
-        <h3>Your 13-month year at a glance</h3>
-        <div class="wrapped-kpi-grid">
-            <div class="wrapped-kpi"><small>Logged days</small><b>${dayCount}</b></div>
-            <div class="wrapped-kpi"><small>Longest streak</small><b>${streak} days</b></div>
-            <div class="wrapped-kpi"><small>Busiest month</small><b>${escapeHtml(busiestMonth)}</b><small>${busiestMonthDays} logged day(s)</small></div>
-            <div class="wrapped-kpi"><small>Most common weekday</small><b>${powerWeekday}</b><small>${powerWeekdayCount} logged day(s)</small></div>
-        </div>
-        </div>`
-    },
-    {
+        html: renderTpl("tpl-wrapped-1", {
+            dayCount,
+            streak: `${streak} days`,
+            busiestMonth,
+            busiestMonthDays: `${busiestMonthDays} logged day(s)`,
+            powerWeekday,
+            powerWeekdayCount: `${powerWeekdayCount} logged day(s)`
+        })
+        },
+        {
         title: "Slide 2 · Year in Pixels pattern",
-        html: `<div class="wrapped-slide">
-        <h3>Pattern highlights</h3>
-        <p class="muted" style="margin:0 0 8px">Coverage: ${coveragePct}% of the homologous year had a logged period day.</p>
-        <div class="wrapped-bars">
-            ${topMonths.length ? topMonths.map((m) => {
+        html: renderTpl("tpl-wrapped-2", {
+            coverageText: `Coverage: ${coveragePct}% of the homologous year had a logged period day.`,
+            powerWeekday
+        }, (box) => {
+            const container = box.querySelector('[data-w="barsContainer"]');
+            if (!topMonths.length) {
+            container.innerHTML = `<div class="muted">No period days logged yet.</div>`;
+            return;
+            }
+            topMonths.forEach((m) => {
             const pct = dayCount ? Math.round((m.count / dayCount) * 100) : 0;
-            return `<div class="wrapped-bar"><span>${escapeHtml(m.month)}</span><div class="wrapped-track"><div class="wrapped-fill" style="width:${pct}%"></div><div class="wrapped-track-label">${m.count} of ${dayCount} days</div></div></div>`;
-            }).join("") : `<div class="muted">No period days logged yet.</div>`}
-        </div>
-        <p class="muted" style="margin:8px 0 0">Power weekday: <strong>${powerWeekday}</strong></p>
-        </div>`
-    },
-    {
+            const bar = document.getElementById("tpl-wrapped-bar").content.cloneNode(true);
+            bar.querySelector('[data-w="month"]').textContent = m.month;
+            bar.querySelector('[data-w="fill"]').style.width = `${pct}%`;
+            bar.querySelector('[data-w="label"]').textContent = `${m.count} of ${dayCount} days`;
+            container.appendChild(bar);
+            });
+        })
+        },
+        {
         title: "Slide 3 · Cycle recap",
-        html: `<div class="wrapped-slide">
-        <h3>Cycle recap</h3>
-        <div class="wrapped-kpi-grid">
-            <div class="wrapped-kpi"><small>Tracked cycles</small><b>${yearEntries.length}</b></div>
-            <div class="wrapped-kpi"><small>Measured gaps</small><b>${cycleDiffs.length}</b></div>
-            <div class="wrapped-kpi"><small>Average cycle</small><b>${avgCycle == null ? "—" : `${avgCycle.toFixed(1)} d`}</b></div>
-            <div class="wrapped-kpi"><small>Shortest / longest</small><b>${minCycle == null ? "—" : `${minCycle} d / ${maxCycle} d`}</b></div>
-        </div>
-        </div>`
-    },
-    {
+        html: renderTpl("tpl-wrapped-3", {
+            trackedCycles: yearEntries.length,
+            measuredGaps: cycleDiffs.length,
+            avgCycle: avgCycle == null ? "—" : `${avgCycle.toFixed(1)} d`,
+            minMaxCycle: minCycle == null ? "—" : `${minCycle} d / ${maxCycle} d`
+        })
+        },
+        {
         title: "Slide 4 · Words of your year",
-        html: `<div class="wrapped-slide">
-        <h3>Words of your year</h3>
-        <div class="wrapped-kpi-grid">
-            <div class="wrapped-kpi"><small>Most used word</small><b>${escapeHtml(topWord)}</b></div>
-            <div class="wrapped-kpi"><small>Most reflective month</small><b>${escapeHtml(reflectiveMonth)}</b><small>${reflectiveChars} chars</small></div>
-            <div class="wrapped-kpi"><small>Longest note</small><b>${longestNote ? `${longestNote.notes.length} chars` : "—"}</b></div>
-            <div class="wrapped-kpi"><small>Notes logged</small><b>${noteEntries.length}</b></div>
-        </div>
-        <div class="wrapped-word-cloud mt-8">
-            ${topWords.length ? topWords.map(([word, count]) => `<span class="wrapped-chip">${escapeHtml(word)} · ${count}</span>`).join("") : `<span class="muted">No note words yet.</span>`}
-        </div>
-        ${longestNote ? `<p class="muted mt-8" style="margin-bottom:0"><strong>Longest note preview:</strong> “${escapeHtml(longestNote.notes.slice(0, 110))}${longestNote.notes.length > 110 ? "…" : ""}”</p>` : ""}
-        </div>`
-    },
-    {
+        html: renderTpl("tpl-wrapped-4", {
+            topWord,
+            reflectiveMonth,
+            reflectiveChars: `${reflectiveChars} chars`,
+            longestNoteLen: longestNote ? `${longestNote.notes.length} chars` : "—",
+            notesLogged: noteEntries.length
+        }, (box) => {
+            const cloud = box.querySelector('[data-w="wordCloud"]');
+            if (!topWords.length) {
+            cloud.innerHTML = `<span class="muted">No note words yet.</span>`;
+            } else {
+            topWords.forEach(([word, count]) => {
+                const chip = document.createElement("span");
+                chip.className = "wrapped-chip";
+                chip.textContent = `${word} · ${count}`;
+                cloud.appendChild(chip);
+            });
+            }
+            if (longestNote) {
+            const wrap = box.querySelector('[data-w="notePreviewWrap"]');
+            wrap.hidden = false;
+            const snippet = longestNote.notes.slice(0, 110) + (longestNote.notes.length > 110 ? "…" : "");
+            box.querySelector('[data-w="notePreview"]').textContent = `“${snippet}”`;
+            }
+        })
+        },
+        {
         title: "Slide 5 · Shareable summary card",
-        html: `<div class="wrapped-slide">
-        <div class="wrapped-summary">
-            <strong>Homologous Month Series Wrapped ${year}</strong><br>
-            • Logged days: <b>${dayCount}</b><br>
-            • Longest streak: <b>${streak} days</b><br>
-            • Busiest month: <b>${escapeHtml(busiestMonth)}</b><br>
-            • Avg cycle: <b>${avgCycle == null ? "—" : `${avgCycle.toFixed(1)} days`}</b><br>
-            • Next period (est.): <b>${escapeHtml(nextText)}</b><br><br>
-            Thanks for tracking with care — keep being kind to yourself, cutie. UwU 💜
-        </div>
-        <p class="muted" style="margin:8px 0 0">Tip: screenshot this card to share your Wrapped.</p>
-        </div>`
-    }
+        html: renderTpl("tpl-wrapped-5", {
+            summaryTitle: `Homologous Month Series Wrapped ${year}`,
+            dayCount,
+            streak: `${streak} days`,
+            busiestMonth,
+            avgCycleText: avgCycle == null ? "—" : `${avgCycle.toFixed(1)} days`,
+            nextText
+        })
+        }
     ];
 }
 
