@@ -48,17 +48,42 @@
 * { box-sizing: border-box; }
 
 body {
+  position: relative;
   margin: 0;
-  min-height: 100vh; /* Streckt den dunklen Farbverlauf über den gesamten Bildschirm */
+  min-height: 100vh;
   padding: 28px 18px;
   color: var(--txt);
   font-family: "Marmelad", "Optima", sans-serif;
-  background:
-    linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%) fixed,
-    url("clouds.jpg") center / cover no-repeat fixed;
   background-color: var(--bg);
+  overflow-x: hidden;
 }
 
+/* Animierte Wolken-Ebene + dunkler Schleier */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -6%;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(42, 48, 72, 0.32) 0%, rgba(28, 33, 54, 0.52) 100%),
+    url("clouds.jpg") center / cover no-repeat;
+  animation: n64-clouds 45s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes n64-clouds {
+  0%   { transform: translate3d(-2.5%, -1.5%, 0) scale(1.06); }
+  50%  { transform: translate3d(1.5%, 1%, 0) scale(1.09); }
+  100% { transform: translate3d(2.5%, -1%, 0) scale(1.06); }
+}
+
+/* Barrierefreiheit: Stoppt Bewegung, falls Nutzer im System "Bewegung reduzieren" aktiv hat */
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+    transform: scale(1.06);
+  }
+}
 
 a { color: #38d6c0; }
 
@@ -69,6 +94,7 @@ h2 { font-size: 1rem; }
 .muted { font-size: 0.9rem; }
 .mt-8  { margin-top: 8px; }
 .mt-10 { margin-top: 10px; }
+
 
 /* 3. Layout --------------------------------------------------------------- */
 .wrap {
