@@ -1386,11 +1386,11 @@ function updateSkyByTimeOfDay() {
 }
 
 updateSkyByTimeOfDay();
-setInterval(updateSkyByTimeOfDay, 60 * 1000);
-
+setInterval(updateSkyByTimeOfDay, 15 * 1000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateSkyByTimeOfDay();
 });
+window.addEventListener("focus", updateSkyByTimeOfDay);
 
 function randomizeTriforcePath() {
   const root = document.documentElement.style;

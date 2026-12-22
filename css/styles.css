@@ -5,6 +5,19 @@
    7. Kalender  8. Jahresübersicht  9. Info-Tip  10. Wrapped-Modal  11. Responsive
    ========================================================================== */
 
+/* Custom properties for sky tint */
+@property --sky-tint-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(92, 128, 186, 0.18);
+}
+
+@property --sky-tint-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(72, 102, 156, 0.24);
+}
+
 /* 1. Tokens --------------------------------------------------------------- */
 :root {
   --bg: #363c54;
@@ -70,7 +83,11 @@ body {
   color: var(--txt);
   font-family: "Marmelad", "Optima", sans-serif;
   background-color: var(--sky-bg);
-  transition: background-color 2s ease;
+  transition:
+    background-color 3s ease,
+    --sky-tint-top 3s ease,
+    --sky-tint-bottom 3s ease,
+    filter 3s ease;
   overflow-x: hidden;
 }
 
