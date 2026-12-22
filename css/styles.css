@@ -47,6 +47,7 @@
     --sky-tint-top: rgba(42, 48, 72, 0.32);
     --sky-tint-bottom: rgba(28, 33, 54, 0.52);
     --sky-filter: brightness(1) saturate(1);
+    --sky-bg: #363c54;
     --stars-opacity: 0;
     --clouds-back-opacity: 1;
     --clouds-front-opacity: 0.72; /* dein bisheriger Standardwert für .wrap::before */
@@ -68,9 +69,11 @@ body {
   padding: 28px 18px;
   color: var(--txt);
   font-family: "Marmelad", "Optima", sans-serif;
-  background-color: var(--bg);
+  background-color: var(--sky-bg);
+  transition: background-color 2s ease;
   overflow-x: hidden;
 }
+
 
 /* Ebene 1: Sprungfreier Endlos-Loop + organisches Zoom-Atmen der Wolken */
 body::before {

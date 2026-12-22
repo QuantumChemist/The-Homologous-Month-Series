@@ -1324,7 +1324,7 @@ function getSunTimes(date, lat, lon) {
 
 function updateSkyByTimeOfDay() {
   if (document.body.classList.contains("zen-sky")) return;
-  
+
   const now = new Date();
   const nowHour = now.getHours() + now.getMinutes() / 60;
   const [lat, lon] = getCoordsFromTimezone(now);
@@ -1335,29 +1335,50 @@ function updateSkyByTimeOfDay() {
   const showStars = nowHour >= sunset + 0.75 || nowHour < sunrise - 0.75;
   root.setProperty("--stars-opacity", showStars ? "0.9" : "0");
 
+  // Jahreszeit berechnen (0 = tiefster Winter, 1 = Hochsommer; Südhalbkugel umgekehrt)
+  const startOfYear = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+  const hemiSign = lat >= 0 ? 1 : -1;
+  const summerFactor = 0.5 + 0.5 * hemiSign * Math.cos(((dayOfYear - 172) / 365) * 2 * Math.PI);
+
+  const isDaytime = nowHour >= sunrise + 1.25 && nowHour < sunset - 0.5;
   // Zwischen 00:00 und 05:00 Uhr: Wolken faden innerhalb von 60s auf einen hauchzarten Schleier weg
   const isClearMidnight = nowHour >= 0 && nowHour < 5;
-  root.setProperty("--clouds-back-opacity", isClearMidnight ? "0.05" : "1");
-  root.setProperty("--clouds-front-opacity", isClearMidnight ? "0.2" : "0.72");
 
+  // Wolken-Deckkraft: Nur tagsüber im Sommer lichter; nachts & im Winter exakt wie bisher
+  let backClouds = "1";
+  let frontClouds = "0.72";
+  if (isClearMidnight) {
+    backClouds = "0.05";
+    frontClouds = "0.2";
+  } else if (isDaytime) {
+    backClouds = (1 - 0.62 * summerFactor).toFixed(2);
+    frontClouds = (0.72 - 0.34 * summerFactor).toFixed(2);
+  }
+  root.setProperty("--clouds-back-opacity", backClouds);
+  root.setProperty("--clouds-front-opacity", frontClouds);
 
   if (nowHour >= sunrise - 0.75 && nowHour < sunrise + 1.25) {
     // Morgenrot rund um Sonnenaufgang
+    root.setProperty("--sky-bg", summerFactor > 0.5 ? "#4668a8" : "#363c54");
     root.setProperty("--sky-tint-top", "rgba(74, 86, 134, 0.18)");
     root.setProperty("--sky-tint-bottom", "rgba(116, 84, 118, 0.28)");
     root.setProperty("--sky-filter", "brightness(1.16) saturate(1.12)");
-  } else if (nowHour >= sunrise + 1.25 && nowHour < sunset - 0.5) {
-    // Tag
-    root.setProperty("--sky-tint-top", "rgba(76, 114, 178, 0.14)");
-    root.setProperty("--sky-tint-bottom", "rgba(56, 84, 138, 0.22)");
-    root.setProperty("--sky-filter", "brightness(1.26) saturate(1.08)");
+  } else if (isDaytime) {
+    // Tag: Im Sommer klares, leuchtendes N64-Himmelblau; im Winter sanfter Dunst
+    root.setProperty("--sky-bg", summerFactor > 0.5 ? "#3b78d8" : "#363c54");
+    root.setProperty("--sky-tint-top", summerFactor > 0.5 ? "rgba(56, 132, 232, 0.22)" : "rgba(76, 114, 178, 0.14)");
+    root.setProperty("--sky-tint-bottom", summerFactor > 0.5 ? "rgba(110, 178, 248, 0.28)" : "rgba(56, 84, 138, 0.22)");
+    root.setProperty("--sky-filter", summerFactor > 0.5 ? "brightness(1.34) saturate(1.18)" : "brightness(1.26) saturate(1.08)");
   } else if (nowHour >= sunset - 0.5 && nowHour < sunset + 0.75) {
     // Abenddämmerung ab kurz vor Sonnenuntergang
+    root.setProperty("--sky-bg", "#363c54");
     root.setProperty("--sky-tint-top", "rgba(42, 48, 72, 0.32)");
     root.setProperty("--sky-tint-bottom", "rgba(28, 33, 54, 0.52)");
     root.setProperty("--sky-filter", "brightness(1) saturate(1)");
   } else {
     // Tiefe Nacht
+    root.setProperty("--sky-bg", "#363c54");
     root.setProperty("--sky-tint-top", "rgba(14, 19, 38, 0.58)");
     root.setProperty("--sky-tint-bottom", "rgba(8, 12, 26, 0.75)");
     root.setProperty("--sky-filter", "brightness(0.68) saturate(0.9)");
