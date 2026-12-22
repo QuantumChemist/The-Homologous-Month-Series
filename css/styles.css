@@ -373,7 +373,11 @@ h2 { font-size: 1rem; }
   transition: opacity 2s ease;
 }
 
-body.zen-sky .wrap {
+.wrap > .card {
+  transition: opacity 2s ease;
+}
+
+body.zen-sky .wrap > .card {
   opacity: 0;
   pointer-events: none;
 }

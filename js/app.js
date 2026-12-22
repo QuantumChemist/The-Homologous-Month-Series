@@ -1394,7 +1394,10 @@ function toggleZenSky() {
   const root = document.documentElement.style;
 
   if (active) {
-    let clear = true;
+    // Startet immer entgegengesetzt zum aktuellen Zustand -> kein Sprung!
+    const currentBack = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--clouds-back-opacity")) || 0;
+    let clear = currentBack > 0.5;
+
     const cycleClouds = () => {
       root.setProperty("--clouds-back-opacity", clear ? "0.05" : "1");
       root.setProperty("--clouds-front-opacity", clear ? "0.2" : "0.72");
