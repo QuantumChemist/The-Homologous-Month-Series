@@ -1,2 +1,72 @@
 <!doctype html>
-<audio src="file-select.mp3" autoplay loop></audio>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Marmelad&display=swap');
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    font-family: "Marmelad", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: #090d1a;
+    -webkit-text-stroke: 0.8px #090d1a;
+    background: linear-gradient(180deg, rgba(116, 140, 196, 0.88) 0%, rgba(66, 86, 136, 0.94) 100%);
+    border: 1px solid rgba(182, 202, 242, 0.65);
+    border-radius: 4px;
+    box-shadow: inset 1px 1px 0 rgba(235, 244, 255, 0.45), inset -1px -1px 2px rgba(10, 15, 32, 0.65);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  button:hover {
+    background: linear-gradient(180deg, rgba(138, 162, 214, 0.94) 0%, rgba(82, 104, 156, 0.96) 100%);
+    border-color: #dff4ff;
+  }
+
+  button.playing {
+    box-shadow: 0 0 8px rgba(185, 228, 255, 0.55), inset 1px 1px 0 rgba(235, 244, 255, 0.45);
+    border-color: #dff4ff;
+  }
+</style>
+</head>
+<body>
+  <button id="toggle" type="button">♪ Off</button>
+  <audio id="bgm" src="file-select.mp3" loop preload="auto"></audio>
+
+  <script>
+    const btn = document.getElementById("toggle");
+    const audio = document.getElementById("bgm");
+    audio.volume = 0.45;
+
+    function updateLabel() {
+      const playing = !audio.paused;
+      btn.textContent = playing ? "♪ On" : "♪ Off";
+      btn.classList.toggle("playing", playing);
+    }
+
+    btn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().then(updateLabel).catch(() => {});
+      } else {
+        audio.pause();
+        updateLabel();
+      }
+    });
+
+    // Versucht Autoplay falls Browser es erlaubt, zeigt sonst sauber "♪ Off"
+    audio.play().then(updateLabel).catch(updateLabel);
+  </script>
+</body>
+</html>
