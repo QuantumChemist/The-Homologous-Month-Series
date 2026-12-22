@@ -369,6 +369,15 @@ h2 { font-size: 1rem; }
   flex-wrap: wrap;
 }
 
+.wrap {
+  transition: opacity 2s ease;
+}
+
+body.zen-sky .wrap {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* 4. Karten (halbtransparent, rechts ausfadend) --------------------------- */
 .card {
   display: flex;

@@ -1323,6 +1323,8 @@ function getSunTimes(date, lat, lon) {
 }
 
 function updateSkyByTimeOfDay() {
+  if (document.body.classList.contains("zen-sky")) return;
+  
   const now = new Date();
   const nowHour = now.getHours() + now.getMinutes() / 60;
   const [lat, lon] = getCoordsFromTimezone(now);
@@ -1385,6 +1387,41 @@ randomizeTriforcePath();
 // Genau nach jeder 30-Minuten-Runde (wenn es links unsichtbar ist) neue Bahn würfeln
 setInterval(randomizeTriforcePath, 1800 * 1000);
 
+let zenInterval = null;
+
+function toggleZenSky() {
+  const active = document.body.classList.toggle("zen-sky");
+  const root = document.documentElement.style;
+
+  if (active) {
+    let clear = true;
+    const cycleClouds = () => {
+      root.setProperty("--clouds-back-opacity", clear ? "0.05" : "1");
+      root.setProperty("--clouds-front-opacity", clear ? "0.2" : "0.72");
+      clear = !clear;
+    };
+    cycleClouds();
+    zenInterval = setInterval(cycleClouds, 75 * 1000);
+  } else {
+    clearInterval(zenInterval);
+    zenInterval = null;
+    updateSkyByTimeOfDay();
+  }
+}
+
+// Aktivieren/Beenden per Taste "Z" (außer man tippt gerade in ein Eingabefeld)
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() === "z" && !["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) {
+    toggleZenSky();
+  }
+});
+
+// Auf dem Handy: Doppeltipp irgendwo auf den freien Himmel startet/beendet Zen-Modus
+document.addEventListener("dblclick", (e) => {
+  if (!e.target.closest(".card, button, input, select, textarea, .wrapped-dialog")) {
+    toggleZenSky();
+  }
+});
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js");
