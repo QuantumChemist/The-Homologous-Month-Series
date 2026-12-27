@@ -298,37 +298,67 @@
   const OV = 2.5; // Überblendung Ende -> Anfang des Loops (Sekunden)
   const SWITCH_FADE = 0.15; // Aus- bzw. Einblenden beim Tag/Nacht-Wechsel
   const SWITCH_TAIL = 0.25; // so lange klingt die alte Fassung in die neue hinein
-  const NIGHT_SLOW = 1.25; // Nachts 25 % langsamer, gleiche Tonhöhe
 
   let song = null;
-  const variants = {}; // eine fertig berechnete Fassung je Tempo
+  const variants = {}; // eine berechnete Fassung je Einstellung
 
-  async function renderChunk(events, k) {
+  // Einstellungen aus dem 🎚️-Panel, pro Gerät gemerkt
+  const DEFAULTS = { mode: "night", track: 3, flute: 1.4, back: 0.6, slow: 1.25 };
+  let cfg = { ...DEFAULTS };
+  try { cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("hms-music")) }; } catch (_) {}
+
+  const fluteOn = (night) => cfg.mode === "always" || (night && cfg.mode === "night");
+  const variantKey = (night) => JSON.stringify(
+    [night, night ? cfg.slow : 1, fluteOn(night) ? [cfg.track, cfg.flute, cfg.back] : 0]);
+
+  function playFlute(ev, when, level) {
+    const d = Math.max(ev.dur, 0.45), end = when + d + 0.35, peak = 0.13 * level;
+    const out = voiceOut(0, 0.6), env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.exponentialRampToValueAtTime(peak, when + 0.09);
+    env.gain.setValueAtTime(peak, when + d);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+    env.connect(out);
+    const o = osc("sine", ev.freq, 0, when, end + 0.05, env);
+    vibCurve(o, 0, when, end + 0.05 - when, 9, 5, 0.3, -20);
+    const h = ctx.createGain(); h.gain.value = 0.12; h.connect(env);
+    osc("sine", ev.freq * 2, 0, when, end + 0.05, h);
+    noise(when, d, env, "bandpass", ev.freq * 2, 0.12);
+  }
+
+  async function renderChunk(events, k, mix) {
     const start = k * CH, evs = events.filter((e) => e.time >= start && e.time < start + CH);
     let len = CH + 3.5;
     for (const e of evs) len = Math.max(len, e.time - start + Math.max(e.dur + 0.8, 3.3) + 1.8);
     const oc = new OfflineAudioContext(2, Math.ceil(len * RATE), RATE);
     setupAudio(oc);
-    for (const e of evs) playNote(e, e.time - start + 0.03);
+    for (const e of evs) {
+      const when = e.time - start + 0.03;
+      if (!mix) playNote(e, when);
+      else if (e.ch === mix.track) playFlute(e, when, mix.flute);
+      else playNote({ ...e, vel: e.vel * mix.back, g: mix.back }, when);
+    }
     return oc.startRendering();
   }
 
   // from: Position (in Sekunden des Originals), ab der zuerst gerechnet wird
   function getVariant(night, from = 0) {
-    if (variants[night]) return variants[night];
-    const f = night ? NIGHT_SLOW : 1;
+    const key = variantKey(night);
+    if (variants[key]) return variants[key];
+    const f = night ? cfg.slow : 1;
+    const mix = fluteOn(night) ? { ...cfg } : null;
     const events = song.events.map((e) => ({ ...e, time: e.time * f, dur: e.dur * f }));
     const total = song.totalDuration * f;
-    const v = { night, f, total, period: total - OV, chunks: [], failed: false };
+    const v = { key, night, f, total, period: total - OV, chunks: [], failed: false };
     v.done = (async () => {
       const n = Math.ceil(total / CH), first = Math.floor((from * f) / CH) % n;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < n && !v.dead; i++) {
         const k = (first + i) % n;
-        v.chunks[k] = await renderChunk(events, k);
+        v.chunks[k] = await renderChunk(events, k, mix);
         await new Promise((r) => setTimeout(r, 0)); // Oberfläche atmen lassen
       }
-    })().catch((err) => { console.error(err); v.failed = true; delete variants[night]; });
-    return (variants[night] = v);
+    })().catch((err) => { console.error(err); v.failed = true; delete variants[key]; });
+    return (variants[key] = v);
   }
 
   let rctx = null, outGain = null, sources = [], timer = null, cyc = null, cur = null;
@@ -385,9 +415,9 @@
 
   // Bei laufender Musik an derselben Stelle im Stück in die andere Fassung überblenden
   function switchIfNeeded() {
-    if (!on || switching || wantsNight() === cur.night) return;
+    if (!on || switching || variantKey(wantsNight()) === cur.key) return;
     // Nicht auf das ganze Stück warten: nur die Stelle, an der wir gerade sind, muss fertig sein
-    const next = getVariant(!cur.night, (Math.max(0, rctx.currentTime - loopStart) % cur.period) / cur.f);
+    const next = getVariant(wantsNight(), (Math.max(0, rctx.currentTime - loopStart) % cur.period) / cur.f);
     // Nacheinander statt übereinander: die neue Fassung setzt dort ein, wo die alte aufhört
     const now = rctx.currentTime + 0.1;
     const at = now + SWITCH_FADE; // ab hier spielt die neue Fassung
@@ -441,6 +471,29 @@
     sleepFade();
   });
   setInterval(sleepFade, 1000);
+
+  // 🎚️-Panel
+  const $ = (id) => document.getElementById(id);
+  const fields = { mode: $("mixMode"), track: $("mixTrack"), flute: $("mixFlute"), back: $("mixBack"), slow: $("mixSlow") };
+  if ($("mixBtn")) {
+    const show = () => { for (const k in fields) fields[k].value = cfg[k]; };
+    const apply = () => {
+      try { localStorage.setItem("hms-music", JSON.stringify(cfg)); } catch (_) {}
+      // Veraltete Fassungen verwerfen; die laufende spielt weiter, bis die neue bereit ist
+      const keep = [variantKey(false), variantKey(true), cur?.key];
+      for (const key in variants) if (!keep.includes(key)) { variants[key].dead = true; delete variants[key]; }
+    };
+    $("mixBtn").onclick = () => {
+      $("mixer").hidden = !$("mixer").hidden;
+      $("mixBtn").setAttribute("aria-expanded", String(!$("mixer").hidden));
+    };
+    for (const k in fields) fields[k].onchange = () => {
+      cfg[k] = k === "mode" ? fields[k].value : Number(fields[k].value);
+      apply();
+    };
+    $("mixReset").onclick = () => { cfg = { ...DEFAULTS }; show(); apply(); };
+    show();
+  }
 
   btn.onclick = async () => {
     if (busy) return;
