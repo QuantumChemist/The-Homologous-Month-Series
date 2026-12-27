@@ -875,3 +875,11 @@ button.info-tip:focus::after {
   transform: scale(0.96);
   transition: transform 0.15s ease, box-shadow 0.3s ease;
 }
+
+/* gleiche Breite für On, Off und "..." */
+#bgmBtn { width: 4.2em; padding-left: 0; padding-right: 0; white-space: nowrap; }
+
+/* Titel am PC immer einzeilig */
+@media (min-width: 800px) {
+  .card h1 { white-space: nowrap; font-size: 1.12rem; }
+}
