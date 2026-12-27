@@ -298,7 +298,7 @@
   const OV = 2.5; // Überblendung Ende -> Anfang des Loops (Sekunden)
   const SWITCH_FADE = 0.15; // Aus- bzw. Einblenden beim Tag/Nacht-Wechsel
   const NIGHT_VOLUME = 0.7; // Nachtfassung insgesamt leiser (1 = wie am Tag)
-  const DAY_NIGHT_FADE = 1; // Tag <-> Nacht: so lange laufen beide und tauschen die Lautstärke
+  const DAY_NIGHT_FADE = 3; // Tag <-> Nacht: so lange laufen beide und tauschen die Lautstärke
   const SWITCH_TAIL = 0.25; // so lange klingt die alte Fassung in die neue hinein
 
   let song = null;
