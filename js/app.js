@@ -1371,6 +1371,14 @@ function skyDate() {
   return new Date(state.year, 0, ord, now.getHours(), now.getMinutes());
 }
 
+// Same rule as for the stars, also used by the music (works in zen mode too)
+window.isNight = () => {
+  const d = skyDate();
+  const hour = d.getHours() + d.getMinutes() / 60;
+  const { sunrise, sunset } = getSunTimes(d, ...getCoordsFromTimezone(d));
+  return hour >= sunset + 0.75 || hour < sunrise - 0.75;
+};
+
 function updateSkyByTimeOfDay() {
   if (document.body.classList.contains("zen-sky")) return;
 
