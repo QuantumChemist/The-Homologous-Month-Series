@@ -1515,3 +1515,38 @@ document.addEventListener("dblclick", (e) => {
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js");
 }
+
+// Keep the screen on: all day, and at night for 15 minutes after the last touch
+const NIGHT_AWAKE_MS = 15 * 60 * 1000;
+let wakeLock = null, wakePending = false, lastWakeTouch = Date.now();
+
+async function updateWakeLock() {
+  if (!("wakeLock" in navigator) || wakePending) return;
+  const hour = new Date().getHours();
+  const isDay = hour >= 6 && hour < 22;
+  const want = !document.hidden && (isDay || Date.now() - lastWakeTouch < NIGHT_AWAKE_MS);
+  wakePending = true;
+  try {
+    if (want && (!wakeLock || wakeLock.released)) {
+      wakeLock = await navigator.wakeLock.request("screen");
+    } else if (!want && wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch (err) {
+    console.warn("Wake Lock:", err);
+  }
+  wakePending = false;
+}
+
+function wakeTouched() {
+  lastWakeTouch = Date.now();
+  updateWakeLock();
+}
+
+document.addEventListener("pointerdown", wakeTouched);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) wakeTouched();
+});
+setInterval(updateWakeLock, 15 * 1000);
+updateWakeLock();

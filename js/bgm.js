@@ -406,7 +406,7 @@
 
     sources = [];
     outGain = rctx.createGain();
-    outGain.connect(rctx.destination);
+    outGain.connect(sleepGain);
     outGain.gain.setValueAtTime(0, at);
     outGain.gain.linearRampToValueAtTime(1, at + SWITCH_FADE);
 
@@ -424,6 +424,27 @@
     setTimeout(() => { switching = false; }, (2 * SWITCH_FADE + 0.5) * 1000); // erst fertig überblenden
   }
 
+  // Einschlaf-Timer: zwischen 22 und 6 Uhr ab dem letzten Antippen immer leiser
+  const SLEEP_MS = 15 * 60 * 1000;
+  let sleepGain = null, lastTouch = Date.now();
+
+  function sleepFade() {
+    if (!on || busy) return;
+    const hour = new Date().getHours();
+    const night = hour >= 22 || hour < 6;
+    if (!night) lastTouch = Date.now();
+    const left = Math.max(0, 1 - (Date.now() - lastTouch) / SLEEP_MS);
+    // quadratisch, weil sich das gleichmäßiger leiser anhört
+    sleepGain.gain.setTargetAtTime(left * left, rctx.currentTime, 0.5);
+    if (left === 0) btn.onclick(); // Musik ganz aus
+  }
+
+  document.addEventListener("pointerdown", () => {
+    lastTouch = Date.now();
+    sleepFade();
+  });
+  setInterval(sleepFade, 1000);
+
   btn.onclick = async () => {
     if (busy) return;
     busy = true;
@@ -432,13 +453,20 @@
         btn.textContent = "🎵 ...";
         if (!rctx) rctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
         await rctx.resume();
+        if (!sleepGain) {
+          sleepGain = rctx.createGain();
+          sleepGain.connect(rctx.destination);
+        }
+        lastTouch = Date.now();
+        sleepGain.gain.cancelScheduledValues(rctx.currentTime);
+        sleepGain.gain.setValueAtTime(1, rctx.currentTime);
         if (!song) song = parseMidi(await (await fetch(MIDI_URL)).arrayBuffer());
         const v = getVariant(wantsNight());
         while (!v.chunks[0] && !v.failed) await new Promise((r) => setTimeout(r, 50));
         if (v.failed) throw new Error("Rendern fehlgeschlagen");
         cur = v;
         outGain = rctx.createGain();
-        outGain.connect(rctx.destination);
+        outGain.connect(sleepGain);
         cyc = { base: rctx.currentTime + 0.1, k: 0, n: 0, gain: null };
         loopStart = cyc.base;
         on = true;
