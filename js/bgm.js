@@ -297,13 +297,14 @@
   const RATE = 22050, CH = 10;
   const OV = 2.5; // Überblendung Ende -> Anfang des Loops (Sekunden)
   const SWITCH_FADE = 0.15; // Aus- bzw. Einblenden beim Tag/Nacht-Wechsel
+  const NIGHT_VOLUME = 0.7; // Nachtfassung insgesamt leiser (1 = wie am Tag)
   const SWITCH_TAIL = 0.25; // so lange klingt die alte Fassung in die neue hinein
 
   let song = null;
   const variants = {}; // eine berechnete Fassung je Einstellung
 
   // Einstellungen aus dem 🎚️-Panel, pro Gerät gemerkt
-  const DEFAULTS = { mode: "night", track: 0, flute: 1.4, back: 0.6, slow: 1.25 };
+  const DEFAULTS = { mode: "night", track: 0, flute: 1.1, back: 0.5, slow: 1.25 };
   let cfg = { ...DEFAULTS };
   try { cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("hms-music")) }; } catch (_) {}
 
@@ -395,15 +396,18 @@
   function newPassGain(base, fadeIn) {
     const g = rctx.createGain();
     g.connect(outGain);
+    g.level = cur.night ? NIGHT_VOLUME : 1;
     if (fadeIn) {
       g.gain.setValueAtTime(0, base);
-      g.gain.linearRampToValueAtTime(1, base + OV);
+      g.gain.linearRampToValueAtTime(g.level, base + OV);
+    } else {
+      g.gain.value = g.level;
     }
     return g;
   }
 
   function fadeOutPass(base) {
-    cyc.gain.gain.setValueAtTime(1, base + cur.total - OV);
+    cyc.gain.gain.setValueAtTime(cyc.gain.level, base + cur.total - OV);
     cyc.gain.gain.linearRampToValueAtTime(0, base + cur.total);
   }
 
