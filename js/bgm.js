@@ -4,7 +4,7 @@
   const btn = document.getElementById("bgmBtn");
   if (!btn) return;
   btn.onclick = null;
- 
+
   function parseMidi(buffer) {
     const view = new DataView(buffer);
     let pos = 0;
@@ -18,17 +18,17 @@
       do { b = view.getUint8(pos++); val = (val << 7) | (b & 0x7f); } while (b & 0x80);
       return val;
     };
- 
+
     if (readStr(4) !== "MThd") throw new Error("Ungültige MIDI-Datei");
     const hdrLen = view.getUint32(pos); pos += 4;
     pos += 2;
     const numTracks = view.getUint16(pos); pos += 2;
     const ticksPerBeat = view.getUint16(pos); pos += 2;
     if (hdrLen > 6) pos += hdrLen - 6;
- 
+
     const tempos = [{ tick: 0, usPerBeat: 500000 }];
     const rawNotes = [];
- 
+
     for (let t = 0; t < numTracks; t++) {
       if (readStr(4) !== "MTrk") break;
       const trackLen = view.getUint32(pos); pos += 4;
@@ -37,7 +37,7 @@
       const chProgram = new Array(16).fill(0);
       const chVol = new Array(16).fill(100), chExp = new Array(16).fill(127), chPan = new Array(16).fill(64);
       const openNotes = new Map();
- 
+
       while (pos < end) {
         tick += readVarLen();
         let status = view.getUint8(pos);
@@ -47,7 +47,7 @@
           pos++;
           if (status < 0xf0) runningStatus = status;
         }
- 
+
         if (status === 0xff) {
           const metaType = view.getUint8(pos++);
           const len = readVarLen();
@@ -85,7 +85,7 @@
         }
       }
     }
- 
+
     tempos.sort((a, b) => a.tick - b.tick);
     const tickToSec = (targetTick) => {
       let sec = 0, lastTick = 0, us = 500000;
@@ -97,7 +97,7 @@
       }
       return sec + ((targetTick - lastTick) / ticksPerBeat) * (us / 1e6);
     };
- 
+
     const events = rawNotes
       .map((n) => ({
         time: tickToSec(n.startTick),
@@ -109,16 +109,16 @@
         note: n.note
       }))
       .sort((a, b) => a.time - b.time);
- 
+
     const totalDuration = events.length ? Math.max(...events.map((e) => e.time + e.dur)) : 0;
     return { events, totalDuration };
   }
- 
+
   const MIDI_URL = "assets/audio/file_select.mid"; 
   let ctx = null, master = null, reverb = null, reverbIn = null, noiseBuf = null;
   const rnd = (a, b) => a + Math.random() * (b - a);
   function trackNode() {}
- 
+
   function setupAudio(c) {
     ctx = c;
     master = ctx.createGain();
@@ -129,7 +129,7 @@
     comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
     const sh = ctx.createBiquadFilter(); sh.type = "highshelf"; sh.frequency.value = 3500; sh.gain.value = -4;
     master.connect(sh).connect(lp).connect(hpm).connect(comp).connect(ctx.destination);
- 
+
     const rate = ctx.sampleRate, len = Math.floor(rate * 1.6), pre = Math.floor(rate * 0.022);
     const impulse = ctx.createBuffer(2, len, rate);
     for (let ch = 0; ch < 2; ch++) {
@@ -149,12 +149,12 @@
     reverb = ctx.createConvolver(); reverb.buffer = impulse;
     const wet = ctx.createGain(); wet.gain.value = 0.34;
     reverbIn.connect(hp).connect(reverb).connect(wet).connect(master);
- 
+
     noiseBuf = ctx.createBuffer(1, rate, rate);
     const nd = noiseBuf.getChannelData(0);
     for (let i = 0; i < rate; i++) nd[i] = Math.random() * 2 - 1;
   }
- 
+
   function voiceOut(pan, send) {
     const out = ctx.createGain();
     let dest = master;
@@ -164,7 +164,7 @@
     out.connect(s).connect(reverbIn);
     return out;
   }
- 
+
   function osc(type, freq, detune, when, stop, dest) {
     const o = ctx.createOscillator();
     o.type = type;
@@ -173,7 +173,7 @@
     o.connect(dest); o.start(when); o.stop(stop);
     return o;
   }
- 
+
   function vibCurve(o, base, when, dur, depth, rate, delay, glide) {
     const n = Math.max(8, Math.ceil(dur * rate * 8)), ph = rnd(0, 6.28), c = new Float32Array(n);
     for (let i = 0; i < n; i++) {
@@ -182,7 +182,7 @@
     }
     o.detune.setValueCurveAtTime(c, when, dur);
   }
- 
+
   function noise(when, dur, out, type, freq, peak) {
     const src = ctx.createBufferSource(); src.buffer = noiseBuf;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
@@ -195,7 +195,7 @@
     src.start(when, rnd(0, 0.5));
     src.stop(when + dur + 0.02);
   }
- 
+
   function playDrum(note, vel, when, out) {
     if (note === 35 || note === 36) {
       const g = ctx.createGain();
@@ -209,16 +209,16 @@
       noise(when, 0.06, out, "highpass", 6000, 0.15 * vel);
     }
   }
- 
+
   function playNote(ev, when) {
     const { freq, dur, program, note, ch } = ev;
     when += rnd(0, 0.015);
     const vel = Math.min(1, ev.vel * rnd(0.92, 1.08) * Math.max(0.5, ev.g));
     const p = Math.max(-0.8, Math.min(0.8, ((ev.pan - 64) / 64) * 0.7 + (note - 66) / 160));
     const isLow = note < 60;
- 
+
     if (ch === 9) return playDrum(note, vel, when, voiceOut(0, 0.2));
- 
+
     if ((program >= 40 && program <= 55) || isLow) {
       const d = Math.max(dur, isLow ? 0.65 : 0.55);
       const atk = Math.min(isLow ? 0.14 : 0.28, d * 0.4);
@@ -254,7 +254,7 @@
       }
       return;
     }
- 
+
     if (program >= 72 && program <= 79) {
       const d = Math.max(dur, 0.35), end = when + d + 0.3;
       const out = voiceOut(p, 0.4), env = ctx.createGain();
@@ -270,7 +270,7 @@
       noise(when, d, env, "bandpass", freq * 2, 0.25);
       return;
     }
- 
+
     const tau = 2.4 * Math.pow(2, -(note - 48) / 16);
     const ring = Math.max(0.7, Math.min(3.2, tau * 1.6));
     const out = voiceOut(p, 0.55);
@@ -290,17 +290,18 @@
     });
     noise(when, 0.03, out, "bandpass", Math.min(freq * 3, 6000), 0.012 * vel);
   }
- 
- 
+
+
   // Das Stück wird in 10-Sekunden-Stücken vorab berechnet (OfflineAudioContext, niedrige Rate).
   // Sobald das erste Stück fertig ist, startet die Musik; der Rest wird nebenbei berechnet.
   const RATE = 22050, CH = 10;
-  const OV = 2.5; // Überblendung (Loop und Tag/Nacht-Wechsel), Sekunden
+  const OV = 2.5; // Überblendung Ende -> Anfang des Loops (Sekunden)
+  const SWITCH_FADE = 0.4; // Aus- bzw. Einblenden beim Tag/Nacht-Wechsel
   const NIGHT_SLOW = 1.25; // Nachts 25 % langsamer, gleiche Tonhöhe
- 
+
   let song = null;
   const variants = {}; // eine fertig berechnete Fassung je Tempo
- 
+
   async function renderChunk(events, k) {
     const start = k * CH, evs = events.filter((e) => e.time >= start && e.time < start + CH);
     let len = CH + 3.5;
@@ -310,7 +311,7 @@
     for (const e of evs) playNote(e, e.time - start + 0.03);
     return oc.startRendering();
   }
- 
+
   // from: Position (in Sekunden des Originals), ab der zuerst gerechnet wird
   function getVariant(night, from = 0) {
     if (variants[night]) return variants[night];
@@ -328,16 +329,16 @@
     })().catch((err) => { console.error(err); v.failed = true; delete variants[night]; });
     return (variants[night] = v);
   }
- 
+
   let rctx = null, outGain = null, sources = [], timer = null, cyc = null, cur = null;
   let on = false, busy = false, switching = false, loopStart = 0;
- 
+
   const wantsNight = () => !!window.isNight?.();
- 
+
   window.bgmLoop = () => on
     ? { length: cur.period, elapsed: Math.max(0, rctx.currentTime - loopStart) }
     : null;
- 
+
   function play(buffer, gain, when, offset = 0) {
     const s = rctx.createBufferSource();
     s.buffer = buffer;
@@ -346,7 +347,7 @@
     sources.push(s);
     s.onended = () => { sources = sources.filter((x) => x !== s); };
   }
- 
+
   // Lautstärke eines Durchlaufs: Ende ausblenden, während der nächste einblendet
   function newPassGain(base, fadeIn) {
     const g = rctx.createGain();
@@ -357,12 +358,12 @@
     }
     return g;
   }
- 
+
   function fadeOutPass(base) {
     cyc.gain.gain.setValueAtTime(1, base + cur.total - OV);
     cyc.gain.gain.linearRampToValueAtTime(0, base + cur.total);
   }
- 
+
   function pump() {
     if (!on) return;
     const n = Math.ceil(cur.total / CH);
@@ -380,36 +381,38 @@
       }
     }
   }
- 
+
   // Bei laufender Musik an derselben Stelle im Stück in die andere Fassung überblenden
   function switchIfNeeded() {
     if (!on || switching || wantsNight() === cur.night) return;
     // Nicht auf das ganze Stück warten: nur die Stelle, an der wir gerade sind, muss fertig sein
     const next = getVariant(!cur.night, (Math.max(0, rctx.currentTime - loopStart) % cur.period) / cur.f);
+    // Nacheinander statt übereinander: die neue Fassung setzt dort ein, wo die alte aufhört
     const now = rctx.currentTime + 0.1;
-    const elapsed = Math.max(0, now - loopStart);
+    const at = now + SWITCH_FADE;
+    const elapsed = Math.max(0, at - loopStart);
     const passes = Math.floor(elapsed / cur.period);
     const pos = ((elapsed % cur.period) / cur.f) * next.f;
     const k = Math.floor(pos / CH);
     const last = Math.ceil(next.total / CH) - 1;
     if (!next.chunks[k] || !next.chunks[Math.min(k + 1, last)]) return; // gleich nochmal
     switching = true;
- 
+
     const oldGain = outGain, oldSources = sources;
     oldGain.gain.setValueAtTime(1, now);
-    oldGain.gain.linearRampToValueAtTime(0, now + OV);
-    setTimeout(() => oldSources.forEach((s) => { try { s.stop(); } catch (_) {} }), (OV + 0.3) * 1000);
- 
+    oldGain.gain.linearRampToValueAtTime(0, at);
+    setTimeout(() => oldSources.forEach((s) => { try { s.stop(); } catch (_) {} }), (SWITCH_FADE + 0.3) * 1000);
+
     sources = [];
     outGain = rctx.createGain();
     outGain.connect(rctx.destination);
-    outGain.gain.setValueAtTime(0, now);
-    outGain.gain.linearRampToValueAtTime(1, now + OV);
- 
+    outGain.gain.setValueAtTime(0, at);
+    outGain.gain.linearRampToValueAtTime(1, at + SWITCH_FADE);
+
     cur = next;
-    loopStart = now - pos - passes * cur.period; // Wolken bleiben im Takt
-    cyc = { base: now - pos, k: k + 1, n: passes, gain: newPassGain(now, false) };
-    play(cur.chunks[k], cyc.gain, now, pos - k * CH + 0.03);
+    loopStart = at - pos - passes * cur.period; // Wolken bleiben im Takt
+    cyc = { base: at - pos, k: k + 1, n: passes, gain: newPassGain(at, false) };
+    play(cur.chunks[k], cyc.gain, at, pos - k * CH + 0.03);
     if (cyc.k >= Math.ceil(cur.total / CH)) {
       fadeOutPass(cyc.base);
       cyc.base += cur.period;
@@ -417,9 +420,9 @@
       cyc.n++;
     }
     pump();
-    setTimeout(() => { switching = false; }, (OV + 0.5) * 1000); // erst fertig überblenden
+    setTimeout(() => { switching = false; }, (2 * SWITCH_FADE + 0.5) * 1000); // erst fertig überblenden
   }
- 
+
   btn.onclick = async () => {
     if (busy) return;
     busy = true;
