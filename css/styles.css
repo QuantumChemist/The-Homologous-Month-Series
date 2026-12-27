@@ -423,6 +423,11 @@ body.zen-sky .wrap > .card {
 }
  
 .card-footer-bottom { margin-top: auto; }
+
+.mixer { display: grid; gap: 8px; margin-bottom: 10px; }
+.mixer[hidden] { display: none; }
+.mixer label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mixer select, .mixer input { width: 55%; }
  
 .entries {
   display: grid;
