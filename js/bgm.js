@@ -296,7 +296,8 @@
   // Sobald das erste Stück fertig ist, startet die Musik; der Rest wird nebenbei berechnet.
   const RATE = 22050, CH = 10;
   const OV = 2.5; // Überblendung Ende -> Anfang des Loops (Sekunden)
-  const SWITCH_FADE = 0.4; // Aus- bzw. Einblenden beim Tag/Nacht-Wechsel
+  const SWITCH_FADE = 0.15; // Aus- bzw. Einblenden beim Tag/Nacht-Wechsel
+  const SWITCH_TAIL = 0.25; // so lange klingt die alte Fassung in die neue hinein
   const NIGHT_SLOW = 1.25; // Nachts 25 % langsamer, gleiche Tonhöhe
 
   let song = null;
@@ -389,7 +390,7 @@
     const next = getVariant(!cur.night, (Math.max(0, rctx.currentTime - loopStart) % cur.period) / cur.f);
     // Nacheinander statt übereinander: die neue Fassung setzt dort ein, wo die alte aufhört
     const now = rctx.currentTime + 0.1;
-    const at = now + SWITCH_FADE;
+    const at = now + SWITCH_FADE; // ab hier spielt die neue Fassung
     const elapsed = Math.max(0, at - loopStart);
     const passes = Math.floor(elapsed / cur.period);
     const pos = ((elapsed % cur.period) / cur.f) * next.f;
@@ -399,9 +400,9 @@
     switching = true;
 
     const oldGain = outGain, oldSources = sources;
-    oldGain.gain.setValueAtTime(1, now);
-    oldGain.gain.linearRampToValueAtTime(0, at);
-    setTimeout(() => oldSources.forEach((s) => { try { s.stop(); } catch (_) {} }), (SWITCH_FADE + 0.3) * 1000);
+    oldGain.gain.setValueAtTime(1, at - SWITCH_FADE);
+    oldGain.gain.linearRampToValueAtTime(0, at + SWITCH_TAIL);
+    setTimeout(() => oldSources.forEach((s) => { try { s.stop(); } catch (_) {} }), (SWITCH_FADE + SWITCH_TAIL + 0.3) * 1000);
 
     sources = [];
     outGain = rctx.createGain();
