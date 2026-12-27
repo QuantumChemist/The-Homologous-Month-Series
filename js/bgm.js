@@ -303,7 +303,7 @@
   const variants = {}; // eine berechnete Fassung je Einstellung
 
   // Einstellungen aus dem 🎚️-Panel, pro Gerät gemerkt
-  const DEFAULTS = { mode: "night", track: 3, flute: 1.4, back: 0.6, slow: 1.25 };
+  const DEFAULTS = { mode: "night", track: 0, flute: 1.4, back: 0.6, slow: 1.25 };
   let cfg = { ...DEFAULTS };
   try { cfg = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("hms-music")) }; } catch (_) {}
 
