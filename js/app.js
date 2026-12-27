@@ -1236,6 +1236,41 @@ if (wantsRememberSignin()) {
     trySilentRestore();
 }
 
+// Keep the "today" marker correct if the page stays open past midnight
+let shownDate = new Date();
+
+function refreshIfDayChanged() {
+    const now = new Date();
+    if (now.toDateString() === shownDate.toDateString()) return;
+
+    // Only follow to the new day if the user was still looking at the old "today"
+    const oldYear = shownDate.getFullYear();
+    let wasViewingToday = false;
+    if (state.year === oldYear) {
+        const oldOrd = Math.round((Date.UTC(oldYear, shownDate.getMonth(), shownDate.getDate()) - Date.UTC(oldYear, 0, 1)) / 86400000) + 1;
+        const info = fromOrdinal(oldOrd);
+        wasViewingToday = state.monthIndex === (info.inter ? 13 : info.m);
+    }
+    shownDate = now;
+
+    if (wasViewingToday) {
+        if (now.getFullYear() !== state.year) applyYearChange(now.getFullYear());
+        const info = fromOrdinal(todayOrdinalInYear(state.year));
+        state.monthIndex = info.inter ? 13 : info.m;
+    }
+
+    updateWrappedButtonVisibility();
+    renderCalendar();
+    renderEntries();
+}
+
+setInterval(refreshIfDayChanged, 15 * 1000);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshIfDayChanged();
+});
+window.addEventListener("focus", refreshIfDayChanged);
+window.addEventListener("pageshow", refreshIfDayChanged);
+
 // Ausreißer (sehr weit nördlich, südlich oder am Äquator)
 const SPECIAL_LAT = {
   "Atlantic/Reykjavik": 64.15,
