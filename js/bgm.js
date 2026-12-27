@@ -425,15 +425,12 @@
   }
 
   // Einschlaf-Timer: zwischen 22 und 6 Uhr ab dem letzten Antippen immer leiser
-  const SLEEP_MS = 15 * 60 * 1000;
   let sleepGain = null, lastTouch = Date.now();
 
   function sleepFade() {
     if (!on || busy) return;
-    const hour = new Date().getHours();
-    const night = hour >= 22 || hour < 6;
-    if (!night) lastTouch = Date.now();
-    const left = Math.max(0, 1 - (Date.now() - lastTouch) / SLEEP_MS);
+    if (!window.SLEEP.isBedtime()) lastTouch = Date.now();
+    const left = Math.max(0, 1 - (Date.now() - lastTouch) / window.SLEEP.ms);
     // quadratisch, weil sich das gleichmäßiger leiser anhört
     sleepGain.gain.setTargetAtTime(left * left, rctx.currentTime, 0.5);
     if (left === 0) btn.onclick(); // Musik ganz aus

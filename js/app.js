@@ -1389,7 +1389,7 @@ function updateSkyByTimeOfDay() {
   const root = document.documentElement.style;
 
   // Sterne & Triforce erscheinen ca. 45 Min. nach Sonnenuntergang bis 45 Min. vor Sonnenaufgang
-  const showStars = nowHour >= sunset + 0.75 || nowHour < sunrise - 0.75;
+  const showStars = window.isNight();
   root.setProperty("--stars-opacity", showStars ? "0.9" : "0");
 
   // Jahreszeit berechnen (0 = tiefster Winter, 1 = Hochsommer; Südhalbkugel umgekehrt)
@@ -1517,14 +1517,17 @@ if ("serviceWorker" in navigator) {
 }
 
 // Keep the screen on only while music plays: all day, and at night for 15 minutes after the last touch
-const NIGHT_AWAKE_MS = 15 * 60 * 1000;
+// Bedtime settings, shared with the sleep fade in bgm.js
+window.SLEEP = {
+  ms: 15 * 60 * 1000,
+  isBedtime: () => { const h = new Date().getHours(); return h >= 22 || h < 6; },
+};
 let wakeLock = null, wakePending = false, lastWakeTouch = Date.now();
 
 async function updateWakeLock() {
   if (!("wakeLock" in navigator) || wakePending) return;
-  const hour = new Date().getHours();
-  const isDay = hour >= 6 && hour < 22;
-  const want = !document.hidden && !!window.bgmLoop?.() && (isDay || Date.now() - lastWakeTouch < NIGHT_AWAKE_MS);
+  const isDay = !window.SLEEP.isBedtime();
+  const want = !document.hidden && !!window.bgmLoop?.() && (isDay || Date.now() - lastWakeTouch < window.SLEEP.ms);
   wakePending = true;
   try {
     if (want && (!wakeLock || wakeLock.released)) {
