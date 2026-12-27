@@ -365,6 +365,13 @@
         outGain = rctx.createGain();
         outGain.connect(rctx.destination);
         cyc = { base: rctx.currentTime + 0.1, k: 0, n: 0, gain: null };
+        const loopStart = cyc.base;
+        window.bgmLoop = () => {
+          if (!on) return null;
+          const length = song.totalDuration - OV;
+          const elapsed = Math.max(0, rctx.currentTime - loopStart);
+          return { length, elapsed };
+        };
         on = true;
         pump();
         timer = setInterval(pump, 250);

@@ -103,7 +103,7 @@ body::before {
   height: 100lvh;
   z-index: -2;
   opacity: var(--clouds-back-opacity);
-  transition: opacity 60s ease, filter 2s ease;
+  transition: opacity var(--cloud-fade, 60s) ease, filter 2s ease;
   pointer-events: none;
   transform-origin: 0 50%; /* Verhindert jeden Sprung beim gleichzeitigen Zoomen & Laufen */
   background: url("../assets/images/clouds.jpg") 0 0 / 50% 100% repeat-x;
@@ -248,7 +248,7 @@ html::after {
   height: 100lvh;
   z-index: -1;
   opacity: var(--clouds-front-opacity);
-  transition: opacity 60s ease, filter 2s ease;
+  transition: opacity var(--cloud-fade, 60s) ease, filter 2s ease;
   pointer-events: none;
   transform-origin: 0 50%;
   background: url("../assets/images/clouds-fg.png") 0 0 / 50% 100% repeat-x;
@@ -868,6 +868,3 @@ button.info-tip:focus::after {
   transform: scale(0.96);
   transition: transform 0.15s ease, box-shadow 0.3s ease;
 }
-
-
-

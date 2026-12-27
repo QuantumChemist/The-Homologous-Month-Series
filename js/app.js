@@ -1466,18 +1466,26 @@ function toggleZenSky() {
   if (active) {
     // Startet immer entgegengesetzt zum aktuellen Zustand -> kein Sprung!
     const currentBack = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--clouds-back-opacity")) || 0;
-    let clear = currentBack > 0.5;
+    const startCloudy = currentBack <= 0.5;
+    const zenStart = Date.now();
 
-    const cycleClouds = () => {
-      root.setProperty("--clouds-back-opacity", clear ? "0.05" : "1");
-      root.setProperty("--clouds-front-opacity", clear ? "0.2" : "0.72");
-      clear = !clear;
+    // With music: clouds gather in the first half of the loop and clear in the second
+    const breathe = () => {
+      const m = window.bgmLoop?.();
+      const half = m ? m.length / 2 : 75;
+      const n = Math.floor((m ? m.elapsed : (Date.now() - zenStart) / 1000) / half);
+      const cloudy = m ? n % 2 === 0 : (n % 2 === 0) === startCloudy;
+
+      root.setProperty("--cloud-fade", (m ? half : 60) + "s");
+      root.setProperty("--clouds-back-opacity", cloudy ? "1" : "0.05");
+      root.setProperty("--clouds-front-opacity", cloudy ? "0.72" : "0.2");
     };
-    cycleClouds();
-    zenInterval = setInterval(cycleClouds, 75 * 1000);
+    breathe();
+    zenInterval = setInterval(breathe, 1000);
   } else {
     clearInterval(zenInterval);
     zenInterval = null;
+    root.removeProperty("--cloud-fade");
     updateSkyByTimeOfDay();
   }
 }
