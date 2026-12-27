@@ -362,7 +362,19 @@
   }
 
   let rctx = null, outGain = null, sources = [], timer = null, cyc = null, cur = null;
-  let on = false, busy = false, switching = false, loopStart = 0;
+  let on = false, busy = false, loopStart = 0;
+  // urgent: Wechsel durch Bedienung (sofort). Sonst erst am nächsten Loop-Anfang.
+  let urgent = false, lastView = "", passStart = 0;
+  const START_TIMEOUT_MS = 8000; // Audio aufwecken, MIDI laden
+  const RENDER_TIMEOUT_MS = 20000; // erstes Stück rechnen (auf langsamen Geräten > 8 s)
+  const viewKey = () => state.year + "-" + state.monthIndex;
+  const ready = (v, k) => v.chunks[k] && v.chunks[Math.min(k + 1, Math.ceil(v.total / CH) - 1)];
+
+  function withTimeout(promise, ms) {
+    let id;
+    const limit = new Promise((_, reject) => { id = setTimeout(() => reject(new Error("Timeout beim Musikstart")), ms); });
+    return Promise.race([promise, limit]).finally(() => clearTimeout(id));
+  }
 
   const wantsNight = () => !!window.isNight?.();
 
@@ -397,14 +409,23 @@
 
   function pump() {
     if (!on) return;
-    const n = Math.ceil(cur.total / CH);
-    while (cur.chunks[cyc.k]) {
+    for (;;) {
+      // Natürlicher Tag/Nacht-Wechsel: neue Fassung beginnt mit dem Harfen-Intro
+      if (cyc.k === 0 && cyc.n > 0 && !urgent && cyc.base <= rctx.currentTime + 2) {
+        const next = variants[variantKey(wantsNight())];
+        if (next && next !== cur && ready(next, 0)) {
+          cur = next;
+          loopStart = cyc.base - cyc.n * cur.period;
+          passStart = cyc.base;
+        }
+      }
+      if (!cur.chunks[cyc.k]) break;
       let t = cyc.base + cyc.k * CH - 0.03;
       if (t < rctx.currentTime) { cyc.base += rctx.currentTime - t + 0.02; t = cyc.base + cyc.k * CH - 0.03; }
       if (t > rctx.currentTime + 2) break;
       if (cyc.k === 0) cyc.gain = newPassGain(cyc.base, cyc.n > 0);
       play(cur.chunks[cyc.k], cyc.gain, t);
-      if (++cyc.k >= n) {
+      if (++cyc.k >= Math.ceil(cur.total / CH)) {
         fadeOutPass(cyc.base);
         cyc.base += cur.period;
         cyc.k = 0;
@@ -415,11 +436,15 @@
 
   // Bei laufender Musik an derselben Stelle im Stück in die andere Fassung überblenden
   function switchIfNeeded() {
-    if (!on || switching || variantKey(wantsNight()) === cur.key) return;
+    if (!on) return;
+    if (viewKey() !== lastView) { lastView = viewKey(); urgent = true; }
+    if (variantKey(wantsNight()) === cur.key) { urgent = false; return; }
+    if (!urgent) { getVariant(wantsNight()); return; } // nur vorbereiten, pump() tauscht
     // Nicht auf das ganze Stück warten: nur die Stelle, an der wir gerade sind, muss fertig sein
     const next = getVariant(wantsNight(), (Math.max(0, rctx.currentTime - loopStart) % cur.period) / cur.f);
     // Nacheinander statt übereinander: die neue Fassung setzt dort ein, wo die alte aufhört
     const now = rctx.currentTime + 0.1;
+    if (now < passStart) return; // ein Loop-Wechsel setzt gerade ein
     const at = now + SWITCH_FADE; // ab hier spielt die neue Fassung
     const elapsed = Math.max(0, at - loopStart);
     const passes = Math.floor(elapsed / cur.period);
@@ -427,10 +452,11 @@
     const k = Math.floor(pos / CH);
     const last = Math.ceil(next.total / CH) - 1;
     if (!next.chunks[k] || !next.chunks[Math.min(k + 1, last)]) return; // gleich nochmal
-    switching = true;
-
     const oldGain = outGain, oldSources = sources;
-    oldGain.gain.setValueAtTime(1, at - SWITCH_FADE);
+    // Laufende Blenden eines früheren Wechsels sauber abbrechen
+    const level = oldGain.gain.value;
+    oldGain.gain.cancelScheduledValues(rctx.currentTime);
+    oldGain.gain.setValueAtTime(level, rctx.currentTime);
     oldGain.gain.linearRampToValueAtTime(0, at + SWITCH_TAIL);
     setTimeout(() => oldSources.forEach((s) => { try { s.stop(); } catch (_) {} }), (SWITCH_FADE + SWITCH_TAIL + 0.3) * 1000);
 
@@ -450,8 +476,8 @@
       cyc.k = 0;
       cyc.n++;
     }
+    urgent = false;
     pump();
-    setTimeout(() => { switching = false; }, (2 * SWITCH_FADE + 0.5) * 1000); // erst fertig überblenden
   }
 
   // Einschlaf-Timer: zwischen 22 und 6 Uhr ab dem letzten Antippen immer leiser
@@ -482,6 +508,8 @@
       // Veraltete Fassungen verwerfen; die laufende spielt weiter, bis die neue bereit ist
       const keep = [variantKey(false), variantKey(true), cur?.key];
       for (const key in variants) if (!keep.includes(key)) { variants[key].dead = true; delete variants[key]; }
+      urgent = true;
+      switchIfNeeded();
     };
     $("mixBtn").onclick = () => {
       $("mixer").hidden = !$("mixer").hidden;
@@ -495,50 +523,69 @@
     show();
   }
 
+  async function start() {
+    btn.textContent = "🎵 ...";
+    if (!rctx) rctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
+    await withTimeout(rctx.resume(), START_TIMEOUT_MS);
+    if (!sleepGain) {
+      sleepGain = rctx.createGain();
+      sleepGain.connect(rctx.destination);
+    }
+    lastTouch = Date.now();
+    sleepGain.gain.cancelScheduledValues(rctx.currentTime);
+    sleepGain.gain.setValueAtTime(1, rctx.currentTime);
+    if (!song) {
+      const load = fetch(MIDI_URL).then((r) => r.arrayBuffer());
+      song = parseMidi(await withTimeout(load, START_TIMEOUT_MS));
+    }
+    // Start immer bei Chunk 0: eine Fassung ohne ihn (mitten im Stück begonnen) neu rechnen
+    const old = variants[variantKey(wantsNight())];
+    if (old && !old.chunks[0]) { old.dead = true; delete variants[old.key]; }
+    const v = getVariant(wantsNight(), 0);
+    const deadline = Date.now() + RENDER_TIMEOUT_MS;
+    while (!v.chunks[0]) {
+      if (v.failed || Date.now() > deadline) {
+        v.dead = true;
+        delete variants[v.key]; // beim nächsten Klick frisch rechnen
+        throw new Error(v.failed ? "Rendern fehlgeschlagen" : "Timeout beim Rendern");
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    cur = v;
+    outGain = rctx.createGain();
+    outGain.connect(sleepGain);
+    cyc = { base: rctx.currentTime + 0.1, k: 0, n: 0, gain: null };
+    loopStart = passStart = cyc.base;
+    urgent = false;
+    lastView = viewKey();
+    on = true;
+    pump();
+    // Die andere Fassung schon mal nebenbei rechnen (ab Chunk 0)
+    v.done.then(() => getVariant(!v.night));
+    timer = setInterval(() => { switchIfNeeded(); pump(); }, 250);
+    btn.textContent = "🎵 On";
+  }
+
+  function stop() {
+    on = false;
+    clearInterval(timer);
+    if (outGain) outGain.gain.setTargetAtTime(0, rctx.currentTime, 0.03);
+    const old = sources; sources = [];
+    setTimeout(() => old.forEach((s) => { try { s.stop(); } catch (_) {} }), 250);
+    btn.textContent = "🎵 Off";
+  }
+
   btn.onclick = async () => {
     if (busy) return;
     busy = true;
     try {
-      if (!on) {
-        btn.textContent = "🎵 ...";
-        if (!rctx) rctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
-        await rctx.resume();
-        if (!sleepGain) {
-          sleepGain = rctx.createGain();
-          sleepGain.connect(rctx.destination);
-        }
-        lastTouch = Date.now();
-        sleepGain.gain.cancelScheduledValues(rctx.currentTime);
-        sleepGain.gain.setValueAtTime(1, rctx.currentTime);
-        if (!song) song = parseMidi(await (await fetch(MIDI_URL)).arrayBuffer());
-        const v = getVariant(wantsNight());
-        while (!v.chunks[0] && !v.failed) await new Promise((r) => setTimeout(r, 50));
-        if (v.failed) throw new Error("Rendern fehlgeschlagen");
-        cur = v;
-        outGain = rctx.createGain();
-        outGain.connect(sleepGain);
-        cyc = { base: rctx.currentTime + 0.1, k: 0, n: 0, gain: null };
-        loopStart = cyc.base;
-        on = true;
-        pump();
-        // Die andere Fassung schon mal nebenbei rechnen, damit der Wechsel sofort klappt
-        v.done.then(() => getVariant(!v.night));
-        timer = setInterval(() => { pump(); switchIfNeeded(); }, 250);
-        btn.textContent = "🎵 On";
-      } else {
-        on = false;
-        clearInterval(timer);
-        outGain.gain.cancelScheduledValues(rctx.currentTime);
-        outGain.gain.setTargetAtTime(0, rctx.currentTime, 0.03);
-        const old = sources; sources = [];
-        setTimeout(() => old.forEach((s) => { try { s.stop(); } catch (_) {} }), 250);
-        btn.textContent = "🎵 Off";
-      }
+      if (on) stop();
+      else await start();
     } catch (err) {
       console.error(err);
-      on = false; clearInterval(timer);
-      btn.textContent = "🎵 Off";
+      stop();
+    } finally {
+      busy = false;
     }
-    busy = false;
   };
 })();
