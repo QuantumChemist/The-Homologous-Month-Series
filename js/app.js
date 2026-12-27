@@ -717,6 +717,8 @@ function renderYearOverview(periodSet, todayOrd) {
 }
 
 function renderCalendar(){
+    // deferred, because the sky constants are declared further down on first load
+    queueMicrotask(updateSkyByTimeOfDay);
     const per = periodSetForView();
     const today = todayOrdinalInYear(state.year);
     renderYearOverview(per, today);
@@ -1357,10 +1359,22 @@ function getSunTimes(date, lat, lon) {
   };
 }
 
+// Current month: today. Any other month: its middle (day 14), with the current clock time
+function skyDate() {
+  const now = new Date();
+  const todayOrd = todayOrdinalInYear(state.year);
+  if (todayOrd) {
+    const info = fromOrdinal(todayOrd);
+    if (state.monthIndex === (info.inter ? 13 : info.m)) return now;
+  }
+  const ord = state.monthIndex === 13 ? 365 : state.monthIndex * 28 + 14;
+  return new Date(state.year, 0, ord, now.getHours(), now.getMinutes());
+}
+
 function updateSkyByTimeOfDay() {
   if (document.body.classList.contains("zen-sky")) return;
 
-  const now = new Date();
+  const now = skyDate();
   const nowHour = now.getHours() + now.getMinutes() / 60;
   const [lat, lon] = getCoordsFromTimezone(now);
   const { sunrise, sunset } = getSunTimes(now, lat, lon);
