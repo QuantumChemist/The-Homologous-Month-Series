@@ -428,6 +428,8 @@ body.zen-sky .wrap > .card {
 .mixer[hidden] { display: none; }
 .mixer label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .mixer select, .mixer input { width: 55%; }
+.mixer input[type="range"] { accent-color: #c3b1e1; } /* lavender */
+#mixBtn { color: #d9c9f5; -webkit-text-stroke: 0; min-width: 2.4em; }
  
 .entries {
   display: grid;
