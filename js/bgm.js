@@ -298,6 +298,7 @@
   const OV = 2.5; // Überblendung Ende -> Anfang des Loops (Sekunden)
   const SWITCH_FADE = 0.15; // Aus- bzw. Einblenden beim Tag/Nacht-Wechsel
   const NIGHT_VOLUME = 0.7; // Nachtfassung insgesamt leiser (1 = wie am Tag)
+  const DAY_NIGHT_FADE = 1; // Tag <-> Nacht: so lange laufen beide und tauschen die Lautstärke
   const SWITCH_TAIL = 0.25; // so lange klingt die alte Fassung in die neue hinein
 
   let song = null;
@@ -449,7 +450,10 @@
     // Nacheinander statt übereinander: die neue Fassung setzt dort ein, wo die alte aufhört
     const now = rctx.currentTime + 0.1;
     if (now < passStart) return; // ein Loop-Wechsel setzt gerade ein
-    const at = now + SWITCH_FADE; // ab hier spielt die neue Fassung
+    const cross = next.night !== cur.night; // Tag <-> Nacht: überblenden statt nacheinander
+    const at = cross ? now : now + SWITCH_FADE; // ab hier spielt die neue Fassung
+    const fadeIn = cross ? DAY_NIGHT_FADE : SWITCH_FADE;
+    const tail = cross ? DAY_NIGHT_FADE : SWITCH_TAIL;
     const elapsed = Math.max(0, at - loopStart);
     const passes = Math.floor(elapsed / cur.period);
     const pos = ((elapsed % cur.period) / cur.f) * next.f;
@@ -461,14 +465,14 @@
     const level = oldGain.gain.value;
     oldGain.gain.cancelScheduledValues(rctx.currentTime);
     oldGain.gain.setValueAtTime(level, rctx.currentTime);
-    oldGain.gain.linearRampToValueAtTime(0, at + SWITCH_TAIL);
-    setTimeout(() => oldSources.forEach((s) => { try { s.stop(); } catch (_) {} }), (SWITCH_FADE + SWITCH_TAIL + 0.3) * 1000);
+    oldGain.gain.linearRampToValueAtTime(0, at + tail);
+    setTimeout(() => oldSources.forEach((s) => { try { s.stop(); } catch (_) {} }), (at - now + tail + 0.4) * 1000);
 
     sources = [];
     outGain = rctx.createGain();
     outGain.connect(sleepGain);
     outGain.gain.setValueAtTime(0, at);
-    outGain.gain.linearRampToValueAtTime(1, at + SWITCH_FADE);
+    outGain.gain.linearRampToValueAtTime(1, at + fadeIn);
 
     cur = next;
     loopStart = at - pos - passes * cur.period; // Wolken bleiben im Takt
