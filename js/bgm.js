@@ -344,6 +344,25 @@
   }
 
   // from: Position (in Sekunden des Originals), ab der zuerst gerechnet wird
+  // Ein Stück rechnen. Der Browser meldet sich dabei manchmal nie zurück,
+  // deshalb gilt ein Auftrag nach 20 Sekunden als verloren und darf neu starten.
+  //watchdog für fehlende Stücke, die nach 20 Sekunden neu berechnet werden müssen 
+  //wenn music chunks stuck sind, werden sie nach 20 Sekunden neu berechnet
+  const CHUNK_TIMEOUT_MS = 20000;
+  function renderInto(v, k) {
+    v.pending[k] = Date.now();
+    const job = renderChunk(v.events, k, v.mix).then((buffer) => { v.chunks[k] = buffer; });
+    const giveUp = new Promise((r) => setTimeout(r, CHUNK_TIMEOUT_MS));
+    return Promise.race([job, giveUp]);
+  }
+
+  // Sicherheitsnetz aus der Abspielschleife: fehlt ein fälliges Stück, gezielt nachrechnen
+  function repair(v, k) {
+    if (Date.now() - (v.pending[k] || 0) < CHUNK_TIMEOUT_MS) return;
+    console.warn("Musik: Stück", k, "fehlt, rechne neu");
+    renderInto(v, k).catch(console.error);
+  }
+
   function getVariant(night, from = 0) {
     const key = variantKey(night);
     if (variants[key]) return variants[key];
@@ -351,12 +370,13 @@
     const mix = fluteOn(night) ? { ...cfg } : null;
     const events = song.events.map((e) => ({ ...e, time: e.time * f, dur: e.dur * f }));
     const total = song.totalDuration * f;
-    const v = { key, night, f, total, period: total - OV, chunks: [], failed: false };
+    const v = { key, night, f, total, period: total - OV, chunks: [], failed: false,
+      events, mix, pending: {} };
     v.done = (async () => {
       const n = Math.ceil(total / CH), first = Math.floor((from * f) / CH) % n;
       for (let i = 0; i < n && !v.dead; i++) {
         const k = (first + i) % n;
-        v.chunks[k] = await renderChunk(events, k, mix);
+        for (let attempt = 0; attempt < 3 && !v.chunks[k]; attempt++) await renderInto(v, k);
         await new Promise((r) => setTimeout(r, 0)); // Oberfläche atmen lassen
       }
     })().catch((err) => { console.error(err); v.failed = true; delete variants[key]; });
@@ -424,7 +444,10 @@
           passStart = cyc.base;
         }
       }
-      if (!cur.chunks[cyc.k]) break;
+      if (!cur.chunks[cyc.k]) {
+        if (cyc.base + cyc.k * CH < rctx.currentTime - 3) repair(cur, cyc.k);
+        break;
+      }
       let t = cyc.base + cyc.k * CH - 0.03;
       if (t < rctx.currentTime) { cyc.base += rctx.currentTime - t + 0.02; t = cyc.base + cyc.k * CH - 0.03; }
       if (t > rctx.currentTime + 2) break;
