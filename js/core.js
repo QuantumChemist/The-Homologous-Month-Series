@@ -33,7 +33,7 @@ const rememberMe = q("rememberMe");
 const state = { year: new Date().getFullYear(), monthIndex: 0, entries: [], profile: { birthdayOrd: null, cycleLength: 28, calendarId: null, nextPeriodEventId: null }, editingEntry: null };
 
 const el = {
-    prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"),
+    prev: q("prev"), next: q("next"), monthLabel: q("monthLabel"), cal: q("calendar"), calLegend: q("calLegend"),
     yearInput: q("yearInput"), jump: q("jump"), todayBtn: q("todayBtn"), overviewBtn: q("overviewBtn"), yearOverview: q("yearOverview"), sm: q("sm"), em: q("em"),
     sd: q("sd"), ed: q("ed"), notes: q("notes"), save: q("save"), cancelEdit: q("cancelEdit"), cycleLength: q("cycleLength"), nextPeriodText: q("nextPeriodText"), entries: q("entries"), clearYear: q("clearYear"), clearAll: q("clearAll"),
     bdm: q("bdm"), bdd: q("bdd"), saveBirthday: q("saveBirthday"), clearBirthday: q("clearBirthday"),
@@ -130,21 +130,25 @@ function setYearInput(year) {
 
 function astroEvent(year, ord) {
     const shift = isLeap(year) ? 1 : 0;
-    const labels = [];
+    const items = [];
     const fixedEvents = {
-    [79 + shift]: "🌱 Equinox",
-    [172 + shift]: "☀ Solstice",
-    [265 + shift]: "🍂 Equinox",
-    [355 + shift]: "❄ Solstice",
-    [365 + shift]: "✨ Sylvester"
+        [79 + shift]:  { icon: "🌱", label: "Equinox" },
+        [172 + shift]: { icon: "☀",  label: "Solstice" },
+        [265 + shift]: { icon: "🍂", label: "Equinox" },
+        [355 + shift]: { icon: "❄",  label: "Solstice" },
+        [365 + shift]: { icon: "✨", label: "Sylvester" }
     };
-    if (fixedEvents[ord]) labels.push(fixedEvents[ord]);
+    if (fixedEvents[ord]) items.push(fixedEvents[ord]);
 
     const bday = state.profile?.birthdayOrd;
     if (bday === ord || (bday === 366 && !isLeap(year) && ord === 365)) {
-    labels.push("🎂 Birthday");
+        items.push({ icon: "🎂", label: "Birthday" });
     }
-    return labels.join(" · ");
+    if (!items.length) return null;
+    return {
+        icons: items.map(x => x.icon).join(""),
+        items
+    };
 }
 
 function formatDateDE(date) {

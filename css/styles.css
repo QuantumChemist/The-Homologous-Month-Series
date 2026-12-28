@@ -643,10 +643,39 @@ button:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; }
 /* Wochenend-Heute behält den helleren Wochenend-Hintergrund */
 .day.weekend.today { background: var(--weekend-bg); }
  
-.astro {
-  margin-top: 2px;
-  font-size: clamp(0.56rem, 2.2vw, 0.68rem);
-  white-space: nowrap;
+/* Emoji oben rechts in der Tageskachel */
+.day-astro-badge {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-size: clamp(0.75rem, 2.8vw, 0.92rem);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Kompakte Legende unter dem Kalender-Grid */
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding: 6px 9px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: var(--slate-tile);
+  border: 1px solid var(--slate-border);
+  border-radius: 4px;
+  box-shadow: var(--bevel);
+}
+
+.cal-legend[hidden] {
+  display: none;
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
  
 /* 8. Jahresübersicht ------------------------------------------------------ */

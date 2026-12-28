@@ -114,63 +114,86 @@ function renderCalendar(){
     renderYearOverview(per, today);
     const isIntercalary = state.monthIndex === 13;
     if (el.wrappedBtn.parentElement !== el.wrappedDock) {
-    el.wrappedBtn.classList.remove("wrapped-cta-day");
-    el.wrappedDock.appendChild(el.wrappedBtn);
+        el.wrappedBtn.classList.remove("wrapped-cta-day");
+        el.wrappedDock.appendChild(el.wrappedBtn);
     }
     const firstOrd = isIntercalary ? 365 : state.monthIndex * 28 + 1;
     const startWeekday = new Date(state.year, 0, firstOrd).getDay();
     const dowCount = isIntercalary ? (isLeap(state.year) ? 2 : 1) : 7;
     const dowHeaders = Array.from({ length: 7 }, (_, i) => {
-    if (i >= dowCount) return `<div class="dow"></div>`;
-    const wdIndex = (startWeekday + i) % 7;
-    const weekendClass = (wdIndex === 0 || wdIndex === 6) ? " weekend-col" : "";
-    return `<div class="dow${weekendClass}">${WD[wdIndex]}</div>`;
+        if (i >= dowCount) return `<div class="dow"></div>`;
+        const wdIndex = (startWeekday + i) % 7;
+        const weekendClass = (wdIndex === 0 || wdIndex === 6) ? " weekend-col" : "";
+        return `<div class="dow${weekendClass}">${WD[wdIndex]}</div>`;
     }).join("");
 
     el.monthLabel.textContent = isIntercalary ? "Intercalary Days" : MONTHS[state.monthIndex];
     fitMonthLabel();
 
+    const legendEntries = [];
+
     if(isIntercalary){
-    const maxI = isLeap(state.year) ? 2 : 1;
-    const wrappedEnabled = !el.wrappedBtn.hidden;
-    let html = `<div class="grid">${dowHeaders}</div><div class="row mt-8">`;
-    for(let i=1;i<=maxI;i++){
-        const ord = 364 + i;
-        const cls = ["day"];
-        const wdIndex = (startWeekday + (i - 1)) % 7;
-        if (wdIndex === 0 || wdIndex === 6) cls.push("weekend");
-        if(per.has(ord)) cls.push("period");
-        if(today===ord) cls.push("today");
-        const weekday = WD[wdIndex];
-        const astro = astroEvent(state.year, ord);
-        html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}</div>`;
-    }
-    html += `<div id="wrappedInlineSlot" class="day wrapped-inline-slot${wrappedEnabled ? "" : " inactive"}">${wrappedEnabled ? "" : "<span>Wrapped</span>"}</div>`;
-    html += `</div>`;
-    el.cal.innerHTML = html;
-    if (wrappedEnabled) {
-        const slot = q("wrappedInlineSlot");
-        if (slot) {
-        el.wrappedBtn.classList.add("wrapped-cta-day");
-        slot.appendChild(el.wrappedBtn);
+        const maxI = isLeap(state.year) ? 2 : 1;
+        const wrappedEnabled = !el.wrappedBtn.hidden;
+        let html = `<div class="grid">${dowHeaders}</div><div class="row mt-8">`;
+        for(let i=1;i<=maxI;i++){
+            const ord = 364 + i;
+            const cls = ["day"];
+            const wdIndex = (startWeekday + (i - 1)) % 7;
+            if (wdIndex === 0 || wdIndex === 6) cls.push("weekend");
+            if(per.has(ord)) cls.push("period");
+            if(today===ord) cls.push("today");
+            const weekday = WD[wdIndex];
+            const astro = astroEvent(state.year, ord);
+            if (astro) {
+                astro.items.forEach(item => legendEntries.push({ icon: item.icon, label: item.label, dayLabel: `Day ${ord}` }));
+            }
+            html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<span class="day-astro-badge" title="${astro.items.map(x => x.label).join(", ")}">${astro.icons}</span>` : ""}</div>`;
         }
-    }
-    return;
+        html += `<div id="wrappedInlineSlot" class="day wrapped-inline-slot${wrappedEnabled ? "" : " inactive"}">${wrappedEnabled ? "" : "<span>Wrapped</span>"}</div>`;
+        html += `</div>`;
+        el.cal.innerHTML = html;
+        if (wrappedEnabled) {
+            const slot = q("wrappedInlineSlot");
+            if (slot) {
+                el.wrappedBtn.classList.add("wrapped-cta-day");
+                slot.appendChild(el.wrappedBtn);
+            }
+        }
+        renderCalendarLegend(legendEntries);
+        return;
     }
 
     let html = `<div class="grid">${dowHeaders}`;
     for(let d=1; d<=28; d++){
-    const ord = toOrdinal(state.monthIndex, d);
-    const wdIndex = (startWeekday + (d - 1)) % 7;
-    const cls = ["day"];
-    if (wdIndex === 0 || wdIndex === 6) cls.push("weekend");
-    if(per.has(ord)) cls.push("period");
-    if(today===ord) cls.push("today");
-    const astro = astroEvent(state.year, ord);
-    html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${astro ? `<div class="astro">${astro}</div>` : ""}</div>`;
+        const ord = toOrdinal(state.monthIndex, d);
+        const wdIndex = (startWeekday + (d - 1)) % 7;
+        const cls = ["day"];
+        if (wdIndex === 0 || wdIndex === 6) cls.push("weekend");
+        if(per.has(ord)) cls.push("period");
+        if(today===ord) cls.push("today");
+        const astro = astroEvent(state.year, ord);
+        if (astro) {
+            astro.items.forEach(item => legendEntries.push({ icon: item.icon, label: item.label, dayLabel: `${d} (Day ${ord})` }));
+        }
+        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${astro ? `<span class="day-astro-badge" title="${astro.items.map(x => x.label).join(", ")}">${astro.icons}</span>` : ""}</div>`;
     }
     html += `</div>`;
     el.cal.innerHTML = html;
+    renderCalendarLegend(legendEntries);
+}
+
+function renderCalendarLegend(entries) {
+    if (!el.calLegend) return;
+    if (!entries.length) {
+        el.calLegend.hidden = true;
+        el.calLegend.innerHTML = "";
+        return;
+    }
+    el.calLegend.hidden = false;
+    el.calLegend.innerHTML = entries
+        .map(ev => `<span class="cal-legend-item"><span>${ev.icon}</span><span>${ev.label} (${ev.dayLabel})</span></span>`)
+        .join("");
 }
 
 function renderEntries(){
