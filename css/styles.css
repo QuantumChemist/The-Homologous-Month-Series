@@ -434,7 +434,7 @@ body.zen-sky .wrap > .card {
 .entries {
   display: grid;
   gap: 8px;
-  max-height: 200px;
+  max-height: 203px;
   margin-top: 10px;
   overflow: auto;
 }
