@@ -643,7 +643,11 @@ button:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; }
 /* Wochenend-Heute behält den helleren Wochenend-Hintergrund */
 .day.weekend.today { background: var(--weekend-bg); }
  
-.astro { margin-top: 2px; font-size: 0.68rem; color: #f9a825; }
+.astro {
+  margin-top: 2px;
+  font-size: clamp(0.56rem, 2.2vw, 0.68rem);
+  white-space: nowrap;
+}
  
 /* 8. Jahresübersicht ------------------------------------------------------ */
 .year-overview {
