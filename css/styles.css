@@ -940,10 +940,7 @@ button.info-tip:focus::after {
 /* gleiche Breite für On, Off und "..." */
 #bgmBtn { width: 4.2em; padding-left: 0; padding-right: 0; white-space: nowrap; }
 
-/* Titel am PC immer einzeilig */
-@media (min-width: 800px) {
-  .card h1 { white-space: nowrap; font-size: 1.12rem; }
-}
+
 
 /* DE | EN wie ein Sprachmenü auf dem N64: der gelbe Cursor zeigt die Wahl */
 #langBtn { display: inline-flex; gap: 5px; align-items: center; padding-left: 6px; padding-right: 6px; font-size: 0.78rem; white-space: nowrap; }
@@ -951,5 +948,10 @@ button.info-tip:focus::after {
 #langBtn span.active { opacity: 1; }
 #langBtn span.active::before { content: "▶"; font-size: 0.7em; margin-right: 1px; color: #ffd75e; -webkit-text-stroke: 0; }
 
-/* Passt der Titel nicht neben die drei Knöpfe, rutschen die Knöpfe darunter */
-@media (min-width: 800px) { .card h1 { min-width: max-content !important; } }
+/* Die Knöpfe bleiben immer oben rechts, nur der Titel bricht um */
+.card > .row:first-child:has(h1) { flex-wrap: nowrap !important; }
+.card h1 { flex: 1 1 0 !important; min-width: 0 !important; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 420px) {
+  .card h1 { font-size: 1.05rem; }
+  #bgmBtn, #mixBtn, #langBtn { padding-left: 4px; padding-right: 4px; }
+}
