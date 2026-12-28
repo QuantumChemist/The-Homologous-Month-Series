@@ -1,7 +1,7 @@
 // Rendering: calendar, entries, year overview and Wrapped
 function monthOptions(){
     const monthOpts = MONTHS.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
-    const intercalaryOpt = `<option value="13">Intercalary day</option>`;
+    const intercalaryOpt = `<option value="13">${t("Intercalary day")}</option>`;
     const opts = monthOpts + intercalaryOpt;
 
     const bindMonthSelect = (monthSelect, daySelect, defaultValue = 0) => {
@@ -15,6 +15,14 @@ function monthOptions(){
     bindMonthSelect(el.sm, el.sd, 0);
     bindMonthSelect(el.em, el.ed, 0);
     bindMonthSelect(el.bdm, el.bdd, 0);
+}
+
+// beim Sprachwechsel nur die Beschriftung tauschen, die Auswahl bleibt
+function monthOptionLabels() {
+    for (const select of [el.sm, el.em, el.bdm]) {
+        const option = select.querySelector('option[value="13"]');
+        if (option) option.textContent = t("Intercalary day");
+    }
 }
 
 function syncBirthdayInputsFromState() {
@@ -53,7 +61,7 @@ function resetPeriodFormToToday() {
 function renderNextPeriodEstimate() {
     const latest = getLatestPeriodStart();
     if (!latest) {
-    el.nextPeriodText.textContent = "Next period (est.): —";
+    el.nextPeriodText.textContent = t("Next period (est.): {date}", { date: "—" });
     return;
     }
 
@@ -61,7 +69,7 @@ function renderNextPeriodEstimate() {
     const base = new Date(latest.year, 0, latest.start);
     const next = new Date(base);
     next.setDate(next.getDate() + cycle);
-    el.nextPeriodText.textContent = `Next period (est.): ${formatDateDE(next)}`;
+    el.nextPeriodText.textContent = t("Next period (est.): {date}", { date: formatDateDE(next) });
 }
 
 function periodSetForView(){
@@ -85,7 +93,7 @@ function renderYearOverview(periodSet, todayOrd) {
         if (wd === 0 || wd === 6) cls.push("weekend");
         if (periodSet.has(ord)) cls.push("period");
         if (todayOrd === ord) cls.push("today");
-        cells.push(`<div class="${cls.join(" ")}" title="${MONTHS[m]} ${d} (Day ${ord})"></div>`);
+        cells.push(`<div class="${cls.join(" ")}" title="${MONTHS[m]} ${d} (${t("Day")} ${ord})"></div>`);
     }
     rows.push(`<div class="yo-row"><div class="yo-label">${MONTHS[m]}</div><div class="yo-days">${cells.join("")}</div></div>`);
     }
@@ -99,9 +107,9 @@ function renderYearOverview(periodSet, todayOrd) {
     if (wd === 0 || wd === 6) cls.push("weekend");
     if (periodSet.has(ord)) cls.push("period");
     if (todayOrd === ord) cls.push("today");
-    interCells.push(`<div class="${cls.join(" ")}" title="Intercalary ${i} (Day ${ord})"></div>`);
+    interCells.push(`<div class="${cls.join(" ")}" title="${t("Intercalary")} ${i} (${t("Day")} ${ord})"></div>`);
     }
-    rows.push(`<div class="yo-row"><div class="yo-label">Intercalary</div><div class="yo-days intercalary">${interCells.join("")}</div></div>`);
+    rows.push(`<div class="yo-row"><div class="yo-label">${t("Intercalary")}</div><div class="yo-days intercalary">${interCells.join("")}</div></div>`);
 
     el.yearOverview.innerHTML = rows.join("");
 }
@@ -127,7 +135,7 @@ function renderCalendar(){
         return `<div class="dow${weekendClass}">${WD[wdIndex]}</div>`;
     }).join("");
 
-    el.monthLabel.textContent = isIntercalary ? "Intercalary Days" : MONTHS[state.monthIndex];
+    el.monthLabel.textContent = isIntercalary ? t("Intercalary Days") : MONTHS[state.monthIndex];
     fitMonthLabel();
 
     const legendEntries = [];
@@ -146,9 +154,9 @@ function renderCalendar(){
             const weekday = WD[wdIndex];
             const astro = astroEvent(state.year, ord);
             if (astro) {
-                astro.items.forEach(item => legendEntries.push({ icon: item.icon, label: item.label, dayLabel: `Day ${ord}` }));
+                astro.items.forEach(item => legendEntries.push({ icon: item.icon, label: t(item.label), dayLabel: `${t("Day")} ${ord}` }));
             }
-            html += `<div class="${cls.join(" ")}" style="width:140px"><div>Intercalary ${i} (${weekday})</div><small>Day ${ord}</small>${astro ? `<span class="day-astro-badge" title="${astro.items.map(x => x.label).join(", ")}">${astro.icons}</span>` : ""}</div>`;
+            html += `<div class="${cls.join(" ")}" style="width:140px"><div>${t("Intercalary")} ${i} (${weekday})</div><small>${t("Day")} ${ord}</small>${astro ? `<span class="day-astro-badge" title="${astro.items.map(x => t(x.label)).join(", ")}">${astro.icons}</span>` : ""}</div>`;
         }
         html += `<div id="wrappedInlineSlot" class="day wrapped-inline-slot${wrappedEnabled ? "" : " inactive"}">${wrappedEnabled ? "" : "<span>Wrapped</span>"}</div>`;
         html += `</div>`;
@@ -174,9 +182,9 @@ function renderCalendar(){
         if(today===ord) cls.push("today");
         const astro = astroEvent(state.year, ord);
         if (astro) {
-            astro.items.forEach(item => legendEntries.push({ icon: item.icon, label: item.label, dayLabel: `${d} (Day ${ord})` }));
+            astro.items.forEach(item => legendEntries.push({ icon: item.icon, label: t(item.label), dayLabel: `${d} (${t("Day")} ${ord})` }));
         }
-        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>Day ${ord}</small>${astro ? `<span class="day-astro-badge" title="${astro.items.map(x => x.label).join(", ")}">${astro.icons}</span>` : ""}</div>`;
+        html += `<div class="${cls.join(" ")}"><div>${d}</div><small>${t("Day")} ${ord}</small>${astro ? `<span class="day-astro-badge" title="${astro.items.map(x => t(x.label)).join(", ")}">${astro.icons}</span>` : ""}</div>`;
     }
     html += `</div>`;
     el.cal.innerHTML = html;
@@ -198,12 +206,12 @@ function renderCalendarLegend(entries) {
 
 function renderEntries(){
     const yearEntries = getEntriesForYear();
-    if(!yearEntries.length){ el.entries.innerHTML = `<div class="muted">No entries yet.</div>`; renderNextPeriodEstimate(); return; }
+    if(!yearEntries.length){ el.entries.innerHTML = `<div class="muted">${t("No entries yet.")}</div>`; renderNextPeriodEstimate(); return; }
     el.entries.innerHTML = yearEntries.map((e,idx)=>{
-    const s = fromOrdinal(e.start), t = fromOrdinal(e.end);
-    const a = s.inter ? `Intercalary ${s.d}` : `${MONTHS[s.m]} ${s.d}`;
-    const b = t.inter ? `Intercalary ${t.d}` : `${MONTHS[t.m]} ${t.d}`;
-    return `<div class="entry"><strong>${a} → ${b}</strong><div class="muted">Day ${e.start}–${e.end}</div>${e.notes?`<div>${escapeHtml(e.notes)}</div>`:""}<div style="margin-top:6px"><button data-edit="${idx}">Edit</button> <button data-del="${idx}">Delete</button></div></div>`;
+    const s = fromOrdinal(e.start), last = fromOrdinal(e.end);
+    const a = s.inter ? `${t("Intercalary")} ${s.d}` : `${MONTHS[s.m]} ${s.d}`;
+    const b = last.inter ? `${t("Intercalary")} ${last.d}` : `${MONTHS[last.m]} ${last.d}`;
+    return `<div class="entry"><strong>${a} → ${b}</strong><div class="muted">${t("Day")} ${e.start}–${e.end}</div>${e.notes?`<div>${escapeHtml(e.notes)}</div>`:""}<div style="margin-top:6px"><button data-edit="${idx}">${t("Edit")}</button> <button data-del="${idx}">${t("Delete")}</button></div></div>`;
     }).join("");
     el.entries.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
     const victim = yearEntries[Number(b.dataset.edit)];
@@ -218,7 +226,8 @@ function renderEntries(){
     el.ed.value = String(endInfo.d);
     el.notes.value = victim.notes || "";
     state.editingEntry = victim;
-    el.save.textContent = "Update";
+    el.save.dataset.key = "Update";
+    el.save.textContent = t("Update");
     el.cancelEdit.hidden = false;
     });
     el.entries.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
@@ -274,7 +283,7 @@ function longestStreak(sortedDays) {
 
 function monthLabelFromOrdinal(year, ord) {
     const mapped = fromOrdinal(Math.min(Math.max(ord, 1), maxOrdinal(year)));
-    return mapped.inter ? `Intercalary ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
+    return mapped.inter ? `${t("Intercalary")} ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
 }
 
 function buildWrappedSlides(year) {
@@ -336,7 +345,7 @@ function buildWrappedSlides(year) {
     const noteMonthChars = new Map();
     for (const entry of noteEntries) {
     const mapped = fromOrdinal(entry.start);
-    const key = mapped.inter ? `Intercalary ${mapped.d}` : MONTHS[mapped.m];
+    const key = mapped.inter ? `${t("Intercalary")} ${mapped.d}` : MONTHS[mapped.m];
     noteMonthChars.set(key, (noteMonthChars.get(key) || 0) + entry.notes.length);
     }
     let reflectiveMonth = "—";
@@ -375,25 +384,25 @@ function buildWrappedSlides(year) {
 
     return [
         {
-        title: `Slide 1 · Your ${year} in numbers`,
+        title: t("Slide 1 · Your {year} in numbers", { year }),
         html: renderTpl("tpl-wrapped-1", {
             dayCount,
-            streak: `${streak} days`,
+            streak: t("{n} days", { n: streak }),
             busiestMonth,
-            busiestMonthDays: `${busiestMonthDays} logged day(s)`,
+            busiestMonthDays: t("{n} logged day(s)", { n: busiestMonthDays }),
             powerWeekday,
-            powerWeekdayCount: `${powerWeekdayCount} logged day(s)`
+            powerWeekdayCount: t("{n} logged day(s)", { n: powerWeekdayCount })
         })
         },
         {
-        title: "Slide 2 · Year in Pixels pattern",
+        title: t("Slide 2 · Year in Pixels pattern"),
         html: renderTpl("tpl-wrapped-2", {
-            coverageText: `Coverage: ${coveragePct}% of the homologous year had a logged period day.`,
+            coverageText: t("Coverage: {n}% of the homologous year had a logged period day.", { n: coveragePct }),
             powerWeekday
         }, (box) => {
             const container = box.querySelector('[data-w="barsContainer"]');
             if (!topMonths.length) {
-            container.innerHTML = `<div class="muted">No period days logged yet.</div>`;
+            container.innerHTML = `<div class="muted">${t("No period days logged yet.")}</div>`;
             return;
             }
             topMonths.forEach((m) => {
@@ -401,32 +410,32 @@ function buildWrappedSlides(year) {
             const bar = document.getElementById("tpl-wrapped-bar").content.cloneNode(true);
             bar.querySelector('[data-w="month"]').textContent = m.month;
             bar.querySelector('[data-w="fill"]').style.width = `${pct}%`;
-            bar.querySelector('[data-w="label"]').textContent = `${m.count} of ${dayCount} days`;
+            bar.querySelector('[data-w="label"]').textContent = t("{a} of {b} days", { a: m.count, b: dayCount });
             container.appendChild(bar);
             });
         })
         },
         {
-        title: "Slide 3 · Cycle recap",
+        title: t("Slide 3 · Cycle recap"),
         html: renderTpl("tpl-wrapped-3", {
             trackedCycles: yearEntries.length,
             measuredGaps: cycleDiffs.length,
-            avgCycle: avgCycle == null ? "—" : `${avgCycle.toFixed(1)} d`,
-            minMaxCycle: minCycle == null ? "—" : `${minCycle} d / ${maxCycle} d`
+            avgCycle: avgCycle == null ? "—" : t("{n} d", { n: avgCycle.toFixed(1) }),
+            minMaxCycle: minCycle == null ? "—" : t("{a} d / {b} d", { a: minCycle, b: maxCycle })
         })
         },
         {
-        title: "Slide 4 · Words of your year",
+        title: t("Slide 4 · Words of your year"),
         html: renderTpl("tpl-wrapped-4", {
             topWord,
             reflectiveMonth,
-            reflectiveChars: `${reflectiveChars} chars`,
-            longestNoteLen: longestNote ? `${longestNote.notes.length} chars` : "—",
+            reflectiveChars: t("{n} chars", { n: reflectiveChars }),
+            longestNoteLen: longestNote ? t("{n} chars", { n: longestNote.notes.length }) : "—",
             notesLogged: noteEntries.length
         }, (box) => {
             const cloud = box.querySelector('[data-w="wordCloud"]');
             if (!topWords.length) {
-            cloud.innerHTML = `<span class="muted">No note words yet.</span>`;
+            cloud.innerHTML = `<span class="muted">${t("No note words yet.")}</span>`;
             } else {
             topWords.forEach(([word, count]) => {
                 const chip = document.createElement("span");
@@ -444,13 +453,13 @@ function buildWrappedSlides(year) {
         })
         },
         {
-        title: "Slide 5 · Shareable summary card",
+        title: t("Slide 5 · Shareable summary card"),
         html: renderTpl("tpl-wrapped-5", {
-            summaryTitle: `Homologous Month Series Wrapped ${year}`,
+            summaryTitle: `${t("Homologous Month Series Wrapped")} ${year}`,
             dayCount,
-            streak: `${streak} days`,
+            streak: t("{n} days", { n: streak }),
             busiestMonth,
-            avgCycleText: avgCycle == null ? "—" : `${avgCycle.toFixed(1)} days`,
+            avgCycleText: avgCycle == null ? "—" : t("{n} days", { n: avgCycle.toFixed(1) }),
             nextText
         })
         }
@@ -460,7 +469,7 @@ function buildWrappedSlides(year) {
 function renderWrappedSlide() {
     if (!wrappedSlides.length) return;
     const slide = wrappedSlides[wrappedIndex];
-    el.wrappedTitle.textContent = `Homologous Month Series Wrapped · ${state.year}`;
+    el.wrappedTitle.textContent = `${t("Homologous Month Series Wrapped")} · ${state.year}`;
     el.wrappedBody.innerHTML = `${slide.html}`;
     el.wrappedStep.textContent = `${wrappedIndex + 1} / ${wrappedSlides.length} · ${slide.title}`;
     el.wrappedPrev.disabled = wrappedIndex === 0;
@@ -469,7 +478,7 @@ function renderWrappedSlide() {
 
 function openWrapped() {
     if (!isIntercalaryToday()) {
-    alert("Wrapped unlocks on Intercalary Day (or both Intercalary days in leap years).");
+    alert(t("Wrapped unlocks on Intercalary Day (or both Intercalary days in leap years)."));
     return;
     }
     wrappedSlides = buildWrappedSlides(state.year);

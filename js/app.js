@@ -90,11 +90,11 @@ el.save.onclick = async () => {
     const maxD1 = maxDayForMonth(m1, state.year);
     const maxD2 = maxDayForMonth(m2, state.year);
     if (d1 < 1 || d1 > maxD1 || d2 < 1 || d2 > maxD2) {
-    return alert(`Day range invalid for selected month (max ${Math.max(maxD1, maxD2)}).`);
+    return alert(t("Day range invalid for selected month (max {n}).", { n: Math.max(maxD1, maxD2) }));
     }
     let start = selectionToOrdinal(m1, d1, state.year), end = selectionToOrdinal(m2, d2, state.year);
     if (start > end) [start, end] = [end, start];
-    if (end > maxOrdinal(state.year)) return alert("Range exceeds this year's day count.");
+    if (end > maxOrdinal(state.year)) return alert(t("Range exceeds this year's day count."));
     const updated = { year: state.year, start, end, notes: el.notes.value.trim() };
     const wasEditing = Boolean(state.editingEntry);
     if (state.editingEntry) {
@@ -114,7 +114,7 @@ el.saveBirthday.onclick = async () => {
     const m = Number(el.bdm.value);
     const d = Number(el.bdd.value);
     const maxD = maxDayForMonth(m, state.year, true);
-    if (d < 1 || d > maxD) return alert(`Birthday day must be 1..${maxD}.`);
+    if (d < 1 || d > maxD) return alert(t("Birthday day must be 1..{n}.", { n: maxD }));
     state.profile.birthdayOrd = selectionToOrdinal(m, d, state.year);
     await persistToDrive();
     renderCalendar();
@@ -128,7 +128,7 @@ el.clearBirthday.onclick = async () => {
 };
 
 el.clearYear.onclick = async () => {
-    if (!confirm(`Delete all entries for ${state.year}?`)) return;
+    if (!confirm(t("Delete all entries for {year}?", { year: state.year }))) return;
     state.entries = state.entries.filter(e => e.year !== state.year);
     resetEditState();
     await persistToDrive();
@@ -137,7 +137,7 @@ el.clearYear.onclick = async () => {
 };
 
 el.clearAll.onclick = async () => {
-    if (!confirm("Delete all entries for all years?")) return;
+    if (!confirm(t("Delete all entries for all years?"))) return;
     state.entries = [];
     resetEditState();
     await persistToDrive(); renderCalendar(); renderEntries();

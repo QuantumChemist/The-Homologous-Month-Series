@@ -1,6 +1,6 @@
-const CACHE = "hms-v7";
+const CACHE = "hms-v8";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
-  "./css/styles.css", "./js/core.js", "./js/drive.js", "./js/calendar.js", "./js/sky.js", "./js/app.js", "./js/wake.js", "./js/bgm.js", "./js/navi.js", "./js/ui.js",
+  "./css/styles.css", "./js/lang.js", "./js/core.js", "./js/drive.js", "./js/calendar.js", "./js/sky.js", "./js/app.js", "./js/wake.js", "./js/bgm.js", "./js/navi.js", "./js/ui.js",
   "./assets/icons/icon-192.png", "./assets/icons/icon-512.png",
   "./assets/images/clouds.jpg", "./assets/images/clouds-fg.png", 
   "./assets/audio/file_select.mid"];

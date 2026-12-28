@@ -28,11 +28,12 @@
   </svg>
   <div class="wrap">
     <section class="card">
-      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:6px">
-  <h1 style="margin:0;flex:1;min-width:0">The Homologous Month Series Calendar</h1>
-  <div style="display:flex;gap:6px;flex-shrink:0">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+  <h1 style="margin:0;flex:1 1 11em;min-width:0">The Homologous Month Series Calendar</h1>
+  <div style="display:flex;gap:6px;flex-shrink:0;margin-left:auto">
     <button id="bgmBtn" type="button" title="Toggle N64 File Select Music">🎵 Off</button>
     <button id="mixBtn" type="button" title="Music settings" aria-label="Music settings" aria-expanded="false" aria-controls="mixer">✦</button>
+    <button id="langBtn" type="button" aria-label="Sprache wechseln / switch language"><span data-lang="de">DE</span><span data-lang="en">EN</span></button>
   </div>
 </div>
       <div id="mixer" class="mixer" hidden>
@@ -232,6 +233,7 @@
     </div>
   </template>
 
+  <script src="js/lang.js"></script>
   <script src="js/core.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/calendar.js"></script>

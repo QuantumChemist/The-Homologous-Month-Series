@@ -944,3 +944,12 @@ button.info-tip:focus::after {
 @media (min-width: 800px) {
   .card h1 { white-space: nowrap; font-size: 1.12rem; }
 }
+
+/* DE | EN wie ein Sprachmenü auf dem N64: der gelbe Cursor zeigt die Wahl */
+#langBtn { display: inline-flex; gap: 5px; align-items: center; padding-left: 6px; padding-right: 6px; font-size: 0.78rem; white-space: nowrap; }
+#langBtn span { opacity: 0.55; }
+#langBtn span.active { opacity: 1; }
+#langBtn span.active::before { content: "▶"; font-size: 0.7em; margin-right: 1px; color: #ffd75e; -webkit-text-stroke: 0; }
+
+/* Passt der Titel nicht neben die drei Knöpfe, rutschen die Knöpfe darunter */
+@media (min-width: 800px) { .card h1 { min-width: max-content !important; } }

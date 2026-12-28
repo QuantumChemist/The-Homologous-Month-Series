@@ -42,13 +42,16 @@ const el = {
     wrappedClose: q("wrappedClose"), wrappedPrev: q("wrappedPrev"), wrappedNext: q("wrappedNext"), wrappedStep: q("wrappedStep")
 };
 
-function setStatus(msg) {
-    syncStatus.textContent = msg;
+let lastStatus = ["Not signed in"];
+function setStatus(msg, vars) {
+    lastStatus = [msg, vars];
+    syncStatus.textContent = t(msg, vars);
 }
 
 function resetEditState() {
     state.editingEntry = null;
-    el.save.textContent = "Save";
+    el.save.dataset.key = "Save";
+    el.save.textContent = t("Save");
     el.cancelEdit.hidden = true;
 }
 
@@ -171,7 +174,7 @@ function formatHmsDateFromDate(date) {
     const utcJan1 = Date.UTC(year, 0, 1);
     const ord = Math.round((utcDate - utcJan1) / 86400000) + 1;
     const mapped = fromOrdinal(Math.min(Math.max(ord, 1), maxOrdinal(year)));
-    return mapped.inter ? `Intercalary ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
+    return mapped.inter ? `${t("Intercalary")} ${mapped.d}` : `${MONTHS[mapped.m]} ${mapped.d}`;
 }
 
 function getLatestPeriodStart() {

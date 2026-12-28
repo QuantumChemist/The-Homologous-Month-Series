@@ -157,7 +157,7 @@ async function loadFromDrive() {
 async function persistToDrive(options = {}) {
     const { skipCalendarSync = false } = options;
     if (!accessToken) {
-    alert("Please sign in with Google first to save entries.");
+    alert(t("Please sign in with Google first to save entries."));
     return;
     }
     setStatus("Saving to Drive & Calendar...");
@@ -218,7 +218,7 @@ function initGoogleAuth() {
             setStatus("Not signed in");
             return;
         }
-        setStatus(`Sign-in failed: ${resp.error}`);
+        setStatus("Sign-in failed: {error}", { error: resp.error });
         return;
         }
         accessToken = resp.access_token;
@@ -230,7 +230,7 @@ function initGoogleAuth() {
         await loadFromDrive();
         } catch (err) {
         console.error("Drive sync failed:", err);
-        setStatus(`Sync error: ${err.message || err}`);
+        setStatus("Sync error: {error}", { error: err.message || err });
         syncBirthdayInputsFromState();
         renderCalendar();
         renderEntries();
@@ -365,8 +365,8 @@ async function syncNextPeriodCalendarEvent() {
     const nextDateDE = formatDateDE(nextStart);
 
     const eventPayload = {
-    summary: `🩸 Next period (est. — ${hmsLabel})`,
-    description: `Heads up, cutie! Your next period is estimated to start around ${nextDateDE}. Time to stock up on cozy snacks, hot tea & extra self-care — you got this! UwU 💖✨`,
+    summary: t("🩸 Next period (est. — {date})", { date: hmsLabel }),
+    description: t("Heads up, cutie! Your next period is estimated to start around {date}. Time to stock up on cozy snacks, hot tea & extra self-care — you got this! UwU 💖✨", { date: nextDateDE }),
     start: { date: formatDateISO(nextStart) },
     end: { date: formatDateISO(nextEnd) },
     reminders: {
