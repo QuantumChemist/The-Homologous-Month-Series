@@ -91,7 +91,16 @@ body {
     filter 3s ease;
   overflow-x: hidden;
 }
- 
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
  
 /* Ebene 1: Sprungfreier Endlos-Loop + organisches Zoom-Atmen der Wolken */
 body::before {
@@ -407,11 +416,13 @@ body.zen-sky .wrap > .card {
 .card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding: 11px;
   background: linear-gradient(135deg,
     rgba(66, 86, 138, 0.72) 0%,
     rgba(36, 48, 86, 0.56) 60%,
     rgba(28, 38, 70, 0.28) 100%);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   border: 1px solid var(--slate-edge);
   border-right-color: rgba(175, 194, 236, 0.16);
@@ -568,14 +579,31 @@ button:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; }
 .calendar-utility { display: none; justify-content: flex-end; margin-top: 8px; }
  
 /* 7. Kalender ------------------------------------------------------------- */
-.cal-nav { flex-wrap: nowrap; gap: 4px; margin-bottom: 10px; }
+.cal-nav {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
 .cal-nav button { padding: 6px 8px; }
- 
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   margin-top: 8px;
+}
+
+.day {
+  position: relative;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 5px;
+  font-size: clamp(0.75rem, 2.8vw, 0.88rem);
+  background: var(--slate-tile);
+  border: 1px solid var(--slate-border);
+  border-radius: 4px;
+  box-shadow: var(--bevel);
+  overflow-wrap: break-word;
 }
  
 .dow {
@@ -590,17 +618,6 @@ button:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; }
 }
 .dow.weekend-col {
   background: linear-gradient(180deg, rgba(145, 168, 220, 0.75), rgba(92, 114, 166, 0.8));
-}
- 
-.day {
-  position: relative;
-  min-height: 48px;
-  padding: 4px 5px;
-  font-size: 0.88rem;
-  background: var(--slate-tile);
-  border: 1px solid var(--slate-border);
-  border-radius: 4px;
-  box-shadow: var(--bevel);
 }
  
 .day.weekend {
@@ -834,7 +851,13 @@ button.info-tip:focus::after {
     image-rendering: pixelated;
   }
 }
- 
+
+@media (max-width: 480px) {
+  select {
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+}
  
 /* Navi-Fee Hinweis-Animation --------------------------------------------- */
 #naviFairy {
