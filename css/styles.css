@@ -473,8 +473,9 @@ label, .day, .yo-label, .wrapped-step, .wrapped-track-label, .wrapped-chip, .mut
  
 /* 6. Formularfelder & Buttons -------------------------------------------- */
 input, select, textarea {
-  padding: 7px 9px;
-  font: inherit;
+  padding: clamp(5px, 1.5vw, 7px) clamp(6px, 2vw, 9px);
+  font-family: inherit;
+  font-size: clamp(0.82rem, 3.2vw, 1rem);
   color: var(--txt-strong);
   background: rgba(18, 26, 52, 0.72);
   border: 1px solid rgba(136, 158, 208, 0.45);
@@ -518,9 +519,9 @@ button, .dow {
 }
  
 button {
-  padding: 7px 9px;
+  padding: clamp(5px, 1.5vw, 7px) clamp(6px, 2vw, 9px);
   font-family: inherit;
-  font-size: inherit;
+  font-size: clamp(0.82rem, 3.2vw, 1rem);
   cursor: pointer;
   background: var(--slate-btn);
   border: 1px solid rgba(182, 202, 242, 0.55);
@@ -584,7 +585,10 @@ button:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; }
   gap: 4px;
   margin-bottom: 10px;
 }
-.cal-nav button { padding: 6px 8px; }
+
+.cal-nav button {
+  padding: clamp(4px, 1.3vw, 6px) clamp(5px, 1.6vw, 8px);
+}
 
 .grid {
   display: grid;
