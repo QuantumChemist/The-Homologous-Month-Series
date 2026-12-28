@@ -950,8 +950,13 @@ button.info-tip:focus::after {
 
 /* Die Knöpfe bleiben immer oben rechts, nur der Titel bricht um */
 .card > .row:first-child:has(h1) { flex-wrap: nowrap !important; }
-.card h1 { flex: 1 1 0 !important; min-width: 0 !important; overflow-wrap: break-word; hyphens: auto; }
+.card h1 { flex: 1 1 0 !important; min-width: 0 !important; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
 @media (max-width: 420px) {
-  .card h1 { font-size: 1.05rem; }
+  .card h1 { font-size: 1rem; }
   #bgmBtn, #mixBtn, #langBtn { padding-left: 4px; padding-right: 4px; }
+}
+/* Auf schmalen Handys etwas kleiner, damit ganze Wörter neben die Knöpfe passen */
+@media (max-width: 370px) {
+  .card h1 { font-size: 0.86rem; }
+  #bgmBtn, #mixBtn, #langBtn { font-size: 0.72rem; }
 }
