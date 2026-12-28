@@ -47,7 +47,7 @@ Sign in with Google and your entries are stored privately in your own Drive. The
 
 Year in Pixels shows the whole year at a glance. On Intercalary Days, Wrapped unlocks with five slides: your year in numbers, patterns, cycle recap, the words from your notes and a summary card to screenshot.
 
-Then there is sound. Buttons answer with soft chimes, and the music button rings like a tiny glockenspiel. The music is an N64 file select theme, synthesized live in your browser. You choose when the flute plays and which part it takes, how loud it and the backing are and how slow the night should be, all with lavender sliders.
+Then there is sound. Buttons answer with soft chimes, and the music button rings like a tiny glockenspiel. The music is an N64 file select theme, synthesized live in your browser. You choose if a flute plays and which instrument it replaces, how loud it and the backing are and how slow the night should be, all with lavender sliders.
 
 The best part is that sky and music live together. When day turns into night, the sky darkens, the stars come out and the music slows down, gets softer and a flute steps in. When this happens on its own, the music waits for the loop to begin again, so the night starts with its intro. Browse through the months and both follow along: the sky takes on the light of that season at your current time of day, and if that hour is dark there but bright today, the music changes right with it. Return to today and everything is back to the present.
 
