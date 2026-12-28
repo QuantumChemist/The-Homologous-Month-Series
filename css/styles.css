@@ -20,6 +20,7 @@
  
 /* 1. Tokens --------------------------------------------------------------- */
 :root {
+   color-scheme: only light;
   --bg: #363c54;
   --txt: #f5f7ff;
   --txt-strong: #f7f9ff;
