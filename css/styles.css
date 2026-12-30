@@ -977,13 +977,15 @@ button.info-tip:focus::after {
 }
 #loginWait[hidden] { display: none; }
 
-/* Navi im Wartehinweis: kleine Achter-Schleife über dem Text */
-#loginWait { flex-direction: column; }
+/* Navi im Wartehinweis: fliegt dort, wo vorher das ✨ war, eine aufrechte 8
+   (aufrecht, damit sie auch auf schmalen Handys neben den Text passt) */
+#loginWait { gap: 24px; padding: 16px; }
+#loginWait p { white-space: nowrap; font-size: min(1em, 6.2vw); }
 .login-fairy {
-  order: -1;
+  flex: none;
   overflow: visible;
   filter: drop-shadow(0 0 8px rgba(124, 232, 255, 0.9));
-  animation: login-fairy-fly 2.4s ease-in-out infinite;
+  animation: login-fairy-fly 2.8s linear infinite;
 }
 .login-fairy .navi-wing-l {
   transform-origin: 12px 10px;
@@ -994,14 +996,23 @@ button.info-tip:focus::after {
   animation: navi-flap-r 0.14s ease-in-out infinite alternate;
 }
 @keyframes login-fairy-fly {
-  0%, 100% { transform: translate(0, 0); }
-  12.5% { transform: translate(24px, -10px); }
-  25% { transform: translate(36px, 0); }
-  37.5% { transform: translate(24px, 10px); }
-  50% { transform: translate(0, 0); }
-  62.5% { transform: translate(-24px, -10px); }
-  75% { transform: translate(-36px, 0); }
-  87.5% { transform: translate(-24px, 10px); }
+  0% { transform: translate(0px, 0px); }
+  6.25% { transform: translate(10px, 16px); }
+  12.5% { transform: translate(14px, 30px); }
+  18.75% { transform: translate(10px, 39px); }
+  25% { transform: translate(0px, 42px); }
+  31.25% { transform: translate(-10px, 39px); }
+  37.5% { transform: translate(-14px, 30px); }
+  43.75% { transform: translate(-10px, 16px); }
+  50% { transform: translate(0px, 0px); }
+  56.25% { transform: translate(10px, -16px); }
+  62.5% { transform: translate(14px, -30px); }
+  68.75% { transform: translate(10px, -39px); }
+  75% { transform: translate(0px, -42px); }
+  81.25% { transform: translate(-10px, -39px); }
+  87.5% { transform: translate(-14px, -30px); }
+  93.75% { transform: translate(-10px, -16px); }
+  100% { transform: translate(0px, 0px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .login-fairy, .login-fairy ellipse { animation: none; }
