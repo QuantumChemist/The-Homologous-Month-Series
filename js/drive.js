@@ -220,7 +220,7 @@ function showLoginWait() {
     box.appendChild(document.createElement("p"));
     document.body.appendChild(box);
     }
-    box.firstChild.textContent = t("Hang on a sec, girlie ✨");
+    box.firstChild.textContent = t("Hang on a sec, gurlie ✨");
     box.hidden = false;
     clearTimeout(loginWaitTimer);
     loginWaitTimer = setTimeout(hideLoginWait, 20000);
