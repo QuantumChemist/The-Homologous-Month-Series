@@ -985,7 +985,7 @@ button.info-tip:focus::after {
   flex: none;
   overflow: visible;
   filter: drop-shadow(0 0 8px rgba(124, 232, 255, 0.9));
-  animation: login-fairy-fly 2.8s linear infinite;
+  animation: login-fairy-fly 1.6s linear infinite;
 }
 .login-fairy .navi-wing-l {
   transform-origin: 12px 10px;
@@ -997,21 +997,21 @@ button.info-tip:focus::after {
 }
 @keyframes login-fairy-fly {
   0% { transform: translate(0px, 0px); }
-  6.25% { transform: translate(10px, 16px); }
-  12.5% { transform: translate(14px, 30px); }
-  18.75% { transform: translate(10px, 39px); }
-  25% { transform: translate(0px, 42px); }
-  31.25% { transform: translate(-10px, 39px); }
-  37.5% { transform: translate(-14px, 30px); }
-  43.75% { transform: translate(-10px, 16px); }
+  6.25% { transform: translate(10px, -16px); }
+  12.5% { transform: translate(14px, -30px); }
+  18.75% { transform: translate(10px, -39px); }
+  25% { transform: translate(0px, -42px); }
+  31.25% { transform: translate(-10px, -39px); }
+  37.5% { transform: translate(-14px, -30px); }
+  43.75% { transform: translate(-10px, -16px); }
   50% { transform: translate(0px, 0px); }
-  56.25% { transform: translate(10px, -16px); }
-  62.5% { transform: translate(14px, -30px); }
-  68.75% { transform: translate(10px, -39px); }
-  75% { transform: translate(0px, -42px); }
-  81.25% { transform: translate(-10px, -39px); }
-  87.5% { transform: translate(-14px, -30px); }
-  93.75% { transform: translate(-10px, -16px); }
+  56.25% { transform: translate(10px, 16px); }
+  62.5% { transform: translate(14px, 30px); }
+  68.75% { transform: translate(10px, 39px); }
+  75% { transform: translate(0px, 42px); }
+  81.25% { transform: translate(-10px, 39px); }
+  87.5% { transform: translate(-14px, 30px); }
+  93.75% { transform: translate(-10px, 16px); }
   100% { transform: translate(0px, 0px); }
 }
 @media (prefers-reduced-motion: reduce) {
