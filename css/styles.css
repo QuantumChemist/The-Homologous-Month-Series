@@ -976,3 +976,33 @@ button.info-tip:focus::after {
   text-shadow: var(--text-shadow);
 }
 #loginWait[hidden] { display: none; }
+
+/* Navi im Wartehinweis: kleine Achter-Schleife über dem Text */
+#loginWait { flex-direction: column; }
+.login-fairy {
+  order: -1;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(124, 232, 255, 0.9));
+  animation: login-fairy-fly 2.4s ease-in-out infinite;
+}
+.login-fairy .navi-wing-l {
+  transform-origin: 12px 10px;
+  animation: navi-flap-l 0.14s ease-in-out infinite alternate;
+}
+.login-fairy .navi-wing-r {
+  transform-origin: 14px 10px;
+  animation: navi-flap-r 0.14s ease-in-out infinite alternate;
+}
+@keyframes login-fairy-fly {
+  0%, 100% { transform: translate(0, 0); }
+  12.5% { transform: translate(24px, -10px); }
+  25% { transform: translate(36px, 0); }
+  37.5% { transform: translate(24px, 10px); }
+  50% { transform: translate(0, 0); }
+  62.5% { transform: translate(-24px, -10px); }
+  75% { transform: translate(-36px, 0); }
+  87.5% { transform: translate(-24px, 10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-fairy, .login-fairy ellipse { animation: none; }
+}
