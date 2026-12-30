@@ -207,13 +207,40 @@ async function persistToDrive(options = {}) {
     }
 }
 
+// Wartehinweis hinter dem Google-Fenster und während die Daten laden
+let loginWaitTimer = null;
+
+function showLoginWait() {
+    let box = q("loginWait");
+    if (!box) {
+    box = document.createElement("div");
+    box.id = "loginWait";
+    box.setAttribute("role", "status");
+    box.onclick = hideLoginWait; // Antippen schließt, falls etwas hängt
+    box.appendChild(document.createElement("p"));
+    document.body.appendChild(box);
+    }
+    box.firstChild.textContent = t("Hang on a sec, girlie ✨");
+    box.hidden = false;
+    clearTimeout(loginWaitTimer);
+    loginWaitTimer = setTimeout(hideLoginWait, 20000);
+}
+
+function hideLoginWait() {
+    clearTimeout(loginWaitTimer);
+    const box = q("loginWait");
+    if (box) box.hidden = true;
+}
+
 function initGoogleAuth() {
     if (!window.google || !google.accounts) return;
     tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: CLIENT_ID,
     scope: DRIVE_SCOPE,
+    error_callback: hideLoginWait, // Fenster geschlossen oder blockiert
     callback: async (resp) => {
         if (resp.error) {
+        hideLoginWait();
         if (authPromptMode === "") {
             setStatus("Not signed in");
             return;
@@ -226,14 +253,16 @@ function initGoogleAuth() {
         loginBtn.style.display = "none";
         logoutBtn.style.display = "inline-block";
         try {
-        await persistLoginHintFromGoogle();
-        await loadFromDrive();
+        // parallel, damit die Daten nicht auf die E-Mail-Abfrage warten
+        await Promise.all([persistLoginHintFromGoogle(), loadFromDrive()]);
         } catch (err) {
         console.error("Drive sync failed:", err);
         setStatus("Sync error: {error}", { error: err.message || err });
         syncBirthdayInputsFromState();
         renderCalendar();
         renderEntries();
+        } finally {
+        hideLoginWait();
         }
     }
     });
@@ -251,6 +280,7 @@ function requestGoogleToken(promptMode) {
     const hint = getLoginHint();
     if (hint) request.login_hint = hint;
     }
+    showLoginWait();
     tokenClient.requestAccessToken(request);
 }
 

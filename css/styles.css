@@ -960,3 +960,19 @@ button.info-tip:focus::after {
   .card h1 { font-size: 0.86rem; }
   #bgmBtn, #mixBtn, #langBtn { font-size: 0.72rem; }
 }
+/* Wartehinweis beim Anmelden */
+#loginWait {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(9, 13, 26, 0.78);
+  color: var(--txt-strong);
+  font-size: 1.5rem;
+  text-align: center;
+  text-shadow: var(--text-shadow);
+}
+#loginWait[hidden] { display: none; }
