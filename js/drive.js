@@ -290,12 +290,15 @@ function hasCalendarScope() {
 }
 
 function trySilentRestore(attempt = 0) {
+    if (attempt === 0) showLoginWait();
     if (window.google && google.accounts && google.accounts.oauth2) {
     requestGoogleToken("");
     return;
     }
     if (attempt < 20) {
     setTimeout(() => trySilentRestore(attempt + 1), 150);
+    } else {
+    hideLoginWait();
     }
 }
 
