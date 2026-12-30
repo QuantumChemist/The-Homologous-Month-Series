@@ -239,7 +239,11 @@ function showLoginWait() {
 function hideLoginWait() {
     clearTimeout(loginWaitTimer);
     const box = q("loginWait");
-    if (box) box.hidden = true;
+    if (!box || box.hidden) return;
+    // Position merken, damit navi.js die Fee von hier weiterfliegen lassen kann
+    const fairy = box.querySelector(".login-fairy").getBoundingClientRect();
+    box.hidden = true;
+    document.dispatchEvent(new CustomEvent("loginwaitend", { detail: fairy }));
 }
 
 function initGoogleAuth() {

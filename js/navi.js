@@ -3,8 +3,9 @@
   const btn = document.getElementById("bgmBtn");
   if (!btn) return;
 
-  setTimeout(() => {
-    // Falls die Userin den Button innerhalb der ersten Sekunde schon selbst geklickt hat, nichts tun
+  // from: Position der Fee aus dem Wartehinweis, sonst Anflug von rechts oben
+  function flyToButton(from) {
+    // Falls die Userin den Button schon selbst geklickt hat, nichts tun
     if (btn.textContent !== "🎵 Off") return;
 
     const rect = btn.getBoundingClientRect();
@@ -28,10 +29,19 @@
     const targetX = rect.left + rect.width / 2 - 13;
     const targetY = rect.top + rect.height / 2 - 13;
 
-    navi.style.transform = `translate(${startX}px, ${startY}px)`;
+    if (from) {
+      // Nahtlos übernehmen: gleiche Stelle, gleiche Größe, sofort sichtbar
+      navi.style.transition = "none";
+      navi.style.opacity = "1";
+      navi.style.transform = `translate(${from.left + from.width / 2 - 13}px, ${from.top + from.height / 2 - 13}px) scale(${from.width / 26})`;
+      navi.getBoundingClientRect(); // Startzustand anwenden, bevor geflogen wird
+      navi.style.transition = "";
+    } else {
+      navi.style.transform = `translate(${startX}px, ${startY}px)`;
+    }
     requestAnimationFrame(() => {
       navi.style.opacity = "1";
-      navi.style.transform = `translate(${targetX}px, ${targetY}px)`;
+      navi.style.transform = `translate(${targetX}px, ${targetY}px) scale(1)`;
     });
 
     // Kurzes Antippen des Buttons als visueller Hinweis, danach schwebt Navi weg
@@ -45,5 +55,20 @@
         setTimeout(() => navi.remove(), 450);
       }, 350);
     }, 900);
+  }
+
+  let done = false;
+  const once = (from) => {
+    if (done) return;
+    done = true;
+    flyToButton(from);
+  };
+
+  document.addEventListener("loginwaitend", (e) => once(e.detail), { once: true });
+
+  // Ohne Wartehinweis (nicht angemeldet) wie bisher nach einer Sekunde
+  setTimeout(() => {
+    const box = document.getElementById("loginWait");
+    if (!box || box.hidden) once();
   }, 1000);
 })();
