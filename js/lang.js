@@ -24,7 +24,7 @@ const DE = {
   "repo": "Repo",
   "Privacy & Terms": "Datenschutz & Bedingungen",
   "Not signed in": "Nicht angemeldet",
-  "Hang on a sec, gurlie": "Kurz Geduld, Gurlie",
+  "Hang on a sec, gurlie...": "Kurz Geduld, Gurlie...",
   "Stay signed in": "Angemeldet bleiben",
   "Sign in with Google": "Mit Google anmelden",
   "Sign out": "Abmelden",
