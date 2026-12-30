@@ -218,6 +218,16 @@ function showLoginWait() {
     box.setAttribute("role", "status");
     box.onclick = hideLoginWait; // Antippen schließt, falls etwas hängt
     box.appendChild(document.createElement("p"));
+    // Navi schwebt über dem Text (CSS: .login-fairy)
+    box.insertAdjacentHTML("beforeend", `
+        <svg class="login-fairy" viewBox="0 0 26 26" width="52" height="52" aria-hidden="true">
+        <ellipse class="navi-wing-l" cx="7" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+        <ellipse class="navi-wing-r" cx="19" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+        <ellipse cx="8" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+        <ellipse cx="18" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+        <circle cx="13" cy="13" r="5" fill="#7ce8ff" />
+        <circle cx="13" cy="13" r="3" fill="#ffffff" />
+        </svg>`);
     document.body.appendChild(box);
     }
     box.firstChild.textContent = t("Hang on a sec, gurlie ✨");
