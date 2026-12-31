@@ -1,4 +1,4 @@
-// Sky, day/night, triforce and zen mode
+// Sky, day/night, triforce and sei mode
 // Ausreißer (sehr weit nördlich, südlich oder am Äquator)
 const SPECIAL_LAT = {
   "Atlantic/Reykjavik": 64.15,
@@ -97,7 +97,7 @@ function skyDate() {
   return new Date(state.year, 0, ord, now.getHours(), now.getMinutes());
 }
 
-// Same rule as for the stars, also used by the music (works in zen mode too)
+// Same rule as for the stars, also used by the music (works in sei mode too)
 window.isNight = () => {
   const d = skyDate();
   const hour = d.getHours() + d.getMinutes() / 60;
@@ -106,7 +106,7 @@ window.isNight = () => {
 };
 
 function updateSkyByTimeOfDay() {
-  if (document.body.classList.contains("zen-sky")) return;
+  if (document.body.classList.contains("sei-sky")) return;
 
   const now = skyDate();
   const nowHour = now.getHours() + now.getMinutes() / 60;
@@ -191,23 +191,23 @@ randomizeTriforcePath();
 // Genau nach jeder 30-Minuten-Runde (wenn es links unsichtbar ist) neue Bahn würfeln
 setInterval(randomizeTriforcePath, 1800 * 1000);
 
-let zenInterval = null;
+let seiInterval = null;
 
-function toggleZenSky() {
-  const active = document.body.classList.toggle("zen-sky");
+function toggleSeiSky() {
+  const active = document.body.classList.toggle("sei-sky");
   const root = document.documentElement.style;
 
   if (active) {
     // Startet immer entgegengesetzt zum aktuellen Zustand -> kein Sprung!
     const currentBack = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--clouds-back-opacity")) || 0;
     const startCloudy = currentBack <= 0.5;
-    const zenStart = Date.now();
+    const seiStart = Date.now();
 
     // With music: clouds gather in the first half of the loop and clear in the second
     const breathe = () => {
       const m = window.bgmLoop?.();
       const half = m ? m.length / 2 : 75;
-      const n = Math.floor((m ? m.elapsed : (Date.now() - zenStart) / 1000) / half);
+      const n = Math.floor((m ? m.elapsed : (Date.now() - seiStart) / 1000) / half);
       const cloudy = m ? n % 2 === 0 : (n % 2 === 0) === startCloudy;
 
       root.setProperty("--cloud-fade", (m ? half : 60) + "s");
@@ -215,10 +215,10 @@ function toggleZenSky() {
       root.setProperty("--clouds-front-opacity", cloudy ? "0.72" : "0.2");
     };
     breathe();
-    zenInterval = setInterval(breathe, 1000);
+    seiInterval = setInterval(breathe, 1000);
   } else {
-    clearInterval(zenInterval);
-    zenInterval = null;
+    clearInterval(seiInterval);
+    seiInterval = null;
     root.removeProperty("--cloud-fade");
     updateSkyByTimeOfDay();
   }
@@ -227,13 +227,13 @@ function toggleZenSky() {
 // Aktivieren/Beenden per Taste "Z" (außer man tippt gerade in ein Eingabefeld)
 document.addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "z" && !["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) {
-    toggleZenSky();
+    toggleSeiSky();
   }
 });
 
-// Auf dem Handy: Doppeltipp irgendwo auf den freien Himmel startet/beendet Zen-Modus
+// Auf dem Handy: Doppeltipp irgendwo auf den freien Himmel startet/beendet Sei-Modus
 document.addEventListener("dblclick", (e) => {
   if (!e.target.closest(".card, button, input, select, textarea, .wrapped-dialog")) {
-    toggleZenSky();
+    toggleSeiSky();
   }
 });

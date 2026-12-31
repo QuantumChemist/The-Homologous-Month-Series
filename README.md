@@ -51,7 +51,7 @@ Then there is sound. Buttons answer with soft chimes, and the music button rings
 
 The best part is that sky and music live together. When day turns into night, the sky darkens, the stars come out and the music slows down, gets softer and a flute steps in. When this happens on its own, the music waits for the loop to begin again, so the night starts with its intro. Browse through the months and both follow along: the sky takes on the light of that season at your current time of day, and if that hour is dark there but bright today, the music changes right with it. Return to today and everything is back to the present.
 
-Press Z or double tap the open sky and everything else disappears into Zen Mode, where the clouds gather and clear along with the music.
+Press Z or double tap the open sky and everything else disappears into Sei (晴 / 清少納言) Mode, where the clouds gather and clear along with the music.
 
 Finally, bedtime. From ten at night to six in the morning, the music fades out over fifteen minutes after your last tap, switches itself off and lets your screen rest. Until then, the screen stays awake only while music is playing.
 
