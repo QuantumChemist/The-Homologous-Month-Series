@@ -94,7 +94,7 @@ const DE = {
   "{n} d": "{n} T",
   "{a} d / {b} d": "{a} T / {b} T",
   "{n} chars": "{n} Zeichen",
-  "No note words yet.": "Noch keine Wörter aus Notisei.",
+  "No note words yet.": "Noch keine Wörter aus Notizen.",
   "Slide 1 · Your {year} in numbers": "Folie 1 · Dein {year} in Zahlen",
   "Slide 2 · Year in Pixels pattern": "Folie 2 · Muster in Pixeln",
   "Slide 3 · Cycle recap": "Folie 3 · Zyklus-Rückblick",
