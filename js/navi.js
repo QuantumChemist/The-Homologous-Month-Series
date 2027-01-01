@@ -50,6 +50,8 @@
       setTimeout(() => btn.classList.remove("bgm-navi-hint"), 280);
 
       setTimeout(() => {
+        // Mit Maus: vom Button zum Zeiger gleiten. Sonst wie bisher davonschweben
+        if (window.naviGlideFrom?.(targetX + 13, targetY + 13)) return navi.remove();
         navi.style.transform = `translate(${targetX - 35}px, ${Math.max(4, targetY - 26)}px)`;
         navi.style.opacity = "0";
         setTimeout(() => navi.remove(), 450);
@@ -79,7 +81,7 @@
   const root = document.documentElement;
   // Über Eingabefeldern bleibt der normale Zeiger
   const FIELDS = "textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range])";
-  let navi, dot, x = 0, y = 0, nx = 0, ny = 0, raf = 0, last = 0;
+  let navi, dot, x = 0, y = 0, nx = 0, ny = 0, raf = 0, last = 0, tau = 45;
 
   function create() {
     navi = document.createElement("div");
@@ -101,16 +103,28 @@
   const place = (el, px, py) => { el.style.transform = `translate(${px}px, ${py}px)`; };
 
   function follow(time) {
-    const k = 1 - Math.exp(-(time - last) / 45);
+    const k = 1 - Math.exp(-Math.max(0, time - last) / tau);
     last = time;
     nx += (x - nx) * k;
     ny += (y - ny) * k;
     place(navi, nx - 13, ny - 13);
+    if (Math.abs(x - nx) + Math.abs(y - ny) < 6) tau = 45; // Gleiten beendet
     // Angekommen: Schleife anhalten
     raf = Math.abs(x - nx) + Math.abs(y - ny) > 0.3 ? requestAnimationFrame(follow) : 0;
   }
 
   const hide = () => root.classList.remove("navi-visible");
+
+  // Übernahme vom Anflug: startet dort und gleitet gemächlich zur Maus
+  window.naviGlideFrom = (fromX, fromY) => {
+    if (!navi || !root.classList.contains("navi-visible")) return false;
+    nx = fromX;
+    ny = fromY;
+    tau = 220;
+    place(navi, nx - 13, ny - 13);
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
+    return true;
+  };
 
   function track(e) {
     if (e.pointerType !== "mouse") return;
