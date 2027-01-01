@@ -53,7 +53,7 @@ The best part is that sky and music live together. When day turns into night, th
 
 Press Z or double tap the open sky and everything else disappears into Sei (晴 / 清少納言) Mode, where the clouds gather and clear along with the music.
 
-Finally, bedtime. From ten at night to six in the morning, the music fades out over fifteen minutes after your last tap, switches itself off and lets your screen rest. Until then, the screen stays awake only while music is playing.
+Finally, bedtime. From ten at night to six in the morning, the music fades out over fifteen minutes after your last tap, switches itself off and lets your screen rest. During the day it plays on for an hour and a half after your last tap before it fades out the same way. The screen stays awake only while music is playing.
 
 It installs on your phone like an app. You may come for the tracking, but you will probably stay a little longer for the sky.
 
