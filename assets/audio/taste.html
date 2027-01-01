@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopfhörertaste-Test</title>
+<style>
+  body { font: 18px system-ui, sans-serif; padding: 16px; }
+  button { font-size: 22px; padding: 12px 20px; margin: 0 8px 8px 0; }
+  pre { background: #eee; padding: 10px; white-space: pre-wrap; }
+</style>
+<h3>Kopfhörertaste-Test</h3>
+<p>Die Melodie kommt wie in der App aus Web Audio. Nebenbei läuft ein unhörbar leiser Ton im Audio-Element.</p>
+<p><label><input type="radio" name="v" value="33" checked> Variante A (sehr leise)</label><br>
+<label><input type="radio" name="v" value="330"> Variante B (etwas weniger leise)</label></p>
+<button id="btn">🎵 Off</button>
+<p>Vor dem Wechsel der Variante die Seite neu laden.</p>
+<pre id="log"></pre>
+<script>
+let ctx, src, keeper, on = false;
+const btn = document.getElementById("btn");
+const log = (t) => document.getElementById("log").textContent += new Date().toLocaleTimeString() + "  " + t + "\n";
+
+// 10 s WAV mit 20-Hz-Ton in winziger Lautstärke
+function quietWav(amp) {
+  const rate = 8000, bytes = rate * 10 * 2;
+  const d = new DataView(new ArrayBuffer(44 + bytes));
+  const text = (at, t) => [...t].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF"); d.setUint32(4, 36 + bytes, true); text(8, "WAVEfmt ");
+  d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true);
+  d.setUint16(32, 2, true); d.setUint16(34, 16, true);
+  text(36, "data"); d.setUint32(40, bytes, true);
+  for (let i = 0; i < bytes / 2; i++) d.setInt16(44 + i * 2, Math.round(amp * Math.sin(2 * Math.PI * 20 * i / rate)), true);
+  return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
+}
+
+function melody() {
+  const notes = [523, 659, 784, 659], rate = ctx.sampleRate, len = rate / 2;
+  const buf = ctx.createBuffer(1, len * notes.length, rate);
+  const data = buf.getChannelData(0);
+  notes.forEach((f, n) => {
+    for (let i = 0; i < len; i++) data[n * len + i] = 0.15 * (1 - i / len) * Math.sin(2 * Math.PI * f * i / rate);
+  });
+  const s = ctx.createBufferSource();
+  s.buffer = buf; s.loop = true; s.connect(ctx.destination);
+  return s;
+}
+
+function start() {
+  if (!ctx) ctx = new AudioContext();
+  ctx.resume();
+  if (!keeper) {
+    keeper = new Audio(quietWav(Number(document.querySelector("input[name=v]:checked").value)));
+    keeper.loop = true;
+    keeper.onpause = () => { log("Audio-Element pausiert"); if (on && keeper.paused) stop(); };
+    keeper.onplay = () => log("Audio-Element spielt");
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "Tastentest" });
+      navigator.mediaSession.setActionHandler("play", () => { log("Taste/Steuerung: play"); if (!on) start(); });
+      navigator.mediaSession.setActionHandler("pause", () => { log("Taste/Steuerung: pause"); if (on) stop(); });
+    }
+  }
+  keeper.play().catch((e) => log("Fehler: " + e.message));
+  src = melody(); src.start(); on = true;
+  btn.textContent = "🎵 On";
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+}
+
+function stop() {
+  on = false;
+  src.stop(); keeper.pause();
+  btn.textContent = "🎵 Off";
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+}
+
+btn.onclick = () => (on ? stop() : start());
+</script>
