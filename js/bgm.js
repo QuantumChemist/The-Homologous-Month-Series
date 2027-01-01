@@ -554,8 +554,53 @@
     show();
   }
 
+  // Kopfhörertaste und Sperrbildschirm (Media Session API). Web Audio allein bekommt die Medientasten
+  // nicht, dafür läuft nebenbei ein stilles <audio> in Schleife mit.
+  const media = "mediaSession" in navigator ? navigator.mediaSession : null;
+  let keeper = null;
+
+  function silentWav(seconds) {
+    const rate = 8000, bytes = rate * seconds * 2;
+    const d = new DataView(new ArrayBuffer(44 + bytes)); // Samples bleiben 0 = Stille
+    const text = (at, t) => [...t].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+    text(0, "RIFF"); d.setUint32(4, 36 + bytes, true); text(8, "WAVEfmt ");
+    d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+    d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true);
+    d.setUint16(32, 2, true); d.setUint16(34, 16, true);
+    text(36, "data"); d.setUint32(40, bytes, true);
+    return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
+  }
+
+  function keeperPlay() {
+    if (!media) return;
+    if (!keeper) {
+      keeper = new Audio(silentWav(10)); // unter 5 s zeigt Chrome keine Steuerung
+      keeper.loop = true;
+      // Pausiert das System (Anruf, andere App), geht auch die Musik aus
+      keeper.onpause = () => { if (on && keeper.paused) stop(); };
+      media.metadata = new MediaMetadata({
+        title: "File Select",
+        artist: "The Homologous Month Series",
+        artwork: [{ src: "assets/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
+      });
+      const handle = (action, fn) => { try { media.setActionHandler(action, fn); } catch (_) {} };
+      handle("play", () => { if (!on) btn.onclick(); });
+      handle("pause", () => { if (on) btn.onclick(); });
+      handle("stop", () => { if (on) btn.onclick(); });
+    }
+    keeper.play().catch((err) => console.warn(err));
+    media.playbackState = "playing";
+  }
+
+  function keeperPause() {
+    if (!keeper) return;
+    keeper.pause();
+    media.playbackState = "paused";
+  }
+
   async function start() {
     btn.textContent = "🎵 ...";
+    keeperPlay(); // gleich beim Tippen, noch vor dem ersten await
     if (!rctx) rctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
     await withTimeout(rctx.resume(), START_TIMEOUT_MS);
     if (!sleepGain) {
@@ -601,6 +646,7 @@
     on = false;
     clearInterval(timer);
     if (outGain) outGain.gain.setTargetAtTime(0, rctx.currentTime, 0.03);
+    keeperPause();
     const old = sources; sources = [];
     setTimeout(() => old.forEach((s) => { try { s.stop(); } catch (_) {} }), 250);
     btn.textContent = "🎵 Off";
