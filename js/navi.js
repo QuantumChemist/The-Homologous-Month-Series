@@ -112,7 +112,7 @@
 
   const hide = () => root.classList.remove("navi-visible");
 
-  document.addEventListener("pointermove", (e) => {
+  function track(e) {
     if (e.pointerType !== "mouse") return;
     if (!navi) { create(); nx = e.clientX; ny = e.clientY; }
     x = e.clientX;
@@ -122,7 +122,10 @@
     root.classList.toggle("navi-visible", !overField);
     place(dot, x - 2, y - 2);
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
-  });
+  }
+  document.addEventListener("pointermove", track);
+  // kommt auch ohne Bewegung, z.B. wenn der Wartehinweis unter der Maus verschwindet
+  document.addEventListener("pointerover", track);
   document.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse") { root.classList.remove("navi-cursor"); hide(); }
   });

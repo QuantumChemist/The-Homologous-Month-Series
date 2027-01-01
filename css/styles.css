@@ -1019,7 +1019,9 @@ button.info-tip:focus::after {
 }
 
 /* Navi als Mauszeiger ---------------------------------------------------- */
-html.navi-cursor, html.navi-cursor * { cursor: none !important; }
+/* Immer nur eine Navi: solange die im Wartehinweis oder beim Anflug zu sehen ist, normaler Zeiger */
+html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))), html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))) * { cursor: none !important; }
+html:has(#naviFairy, #loginWait:not([hidden])) :is(#naviCursor, #naviDot) { visibility: hidden !important; }
 html.navi-cursor :is(textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])) { cursor: text !important; }
 html.navi-cursor select { cursor: default !important; }
 #naviCursor, #naviDot {
