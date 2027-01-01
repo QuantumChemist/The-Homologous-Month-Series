@@ -5,6 +5,23 @@ window.SLEEP = {
   ms: 15 * 60 * 1000,
   isBedtime: () => { const h = new Date().getHours(); return h >= 22 || h < 6; },
 };
+
+// Einschlaf-Timer ab dem letzten Antippen, Ergebnis: Lautstärke von 1 (normal) bis 0 (aus)
+// 6-22 Uhr: 1,5 h normal, dann 15 min leiser und aus. 22-6 Uhr: sofort 15 min leiser und aus.
+window.SLEEP.volume = (now, lastTouch) => {
+  const date = new Date(now);
+  const hour = date.getHours();
+  const night = hour >= 22 || hour < 6;
+  let since = lastTouch;
+  if (night) {
+    // um 22 Uhr fangen die 15 Minuten erst an
+    if (hour < 6) date.setDate(date.getDate() - 1);
+    since = Math.max(lastTouch, date.setHours(22, 0, 0, 0));
+  }
+  const hold = night ? 0 : 90 * 60 * 1000;
+  return Math.min(1, Math.max(0, (hold + window.SLEEP.ms - (now - since)) / window.SLEEP.ms));
+};
+
 let wakeLock = null, wakePending = false, lastWakeTouch = Date.now();
 
 async function updateWakeLock() {

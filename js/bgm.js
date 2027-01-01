@@ -511,24 +511,12 @@
     pump();
   }
 
-  // Einschlaf-Timer ab dem letzten Antippen:
-  // 6-22 Uhr: 1,5 h normal, dann 15 min leiser und aus. 22-6 Uhr: sofort 15 min leiser und aus.
+  // Einschlaf-Timer (Regeln: sleepVolume in wake.js)
   let sleepGain = null, lastTouch = Date.now();
-
-  const DAY_HOLD = 90 * 60 * 1000;
-
-  // Beginn der laufenden Nacht, damit um 22 Uhr die 15 Minuten erst anfangen
-  function nightStart() {
-    const d = new Date();
-    if (d.getHours() < 6) d.setDate(d.getDate() - 1);
-    return d.setHours(22, 0, 0, 0);
-  }
 
   function sleepFade() {
     if (!on || busy) return;
-    const night = window.SLEEP.isBedtime();
-    const idle = Date.now() - (night ? Math.max(lastTouch, nightStart()) : lastTouch);
-    const left = Math.min(1, Math.max(0, ((night ? 0 : DAY_HOLD) + window.SLEEP.ms - idle) / window.SLEEP.ms));
+    const left = window.SLEEP.volume(Date.now(), lastTouch);
     // quadratisch, weil sich das gleichmäßiger leiser anhört
     sleepGain.gain.setTargetAtTime(left * left, rctx.currentTime, 0.5);
     if (left === 0) btn.onclick(); // Musik ganz aus
