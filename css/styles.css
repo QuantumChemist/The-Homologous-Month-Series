@@ -1064,3 +1064,9 @@ html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))) :is(textarea, i
 .navi-link #naviCursor circle { fill: #ecd993; }
 .navi-link #naviCursor circle:last-child { fill: #fffaf0; }
 .navi-link #naviDot { background: #fffaf0; box-shadow: 0 0 3px 1px #c9b26a; }
+/* Sei-Modus: Navi golden-silbern und etwas durchscheinend */
+body.sei-sky #naviCursor { opacity: 0.6; filter: drop-shadow(0 0 7px #f3e3ae) drop-shadow(0 0 14px #c9b26a); }
+body.sei-sky #naviCursor ellipse { fill: rgba(232, 236, 244, 0.9); }
+body.sei-sky #naviCursor circle { fill: #ecd993; }
+body.sei-sky #naviCursor circle:last-child { fill: #fffaf0; }
+body.sei-sky #naviDot { opacity: 0.6; background: #fffaf0; box-shadow: 0 0 3px 1px #c9b26a; }
