@@ -79,9 +79,9 @@
 // Der helle Punkt sitzt genau auf dem Klickpunkt, Navi schwebt leicht hinterher.
 (() => {
   const root = document.documentElement;
-  // Über Eingabefeldern bleibt der normale Zeiger
-  const FIELDS = "textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range])";
-  let navi, dot, x = 0, y = 0, nx = 0, ny = 0, raf = 0, last = 0, tau = 45;
+  // Über Textfeldern: Textstrich, Navi sitzt klein links oben davon
+  const TEXT = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])";
+  let navi, dot, x = 0, y = 0, nx = 0, ny = 0, raf = 0, last = 0, tau = 45, off = 0;
 
   function create() {
     navi = document.createElement("div");
@@ -105,12 +105,14 @@
   function follow(time) {
     const k = 1 - Math.exp(-Math.max(0, time - last) / tau);
     last = time;
-    nx += (x - nx) * k;
-    ny += (y - ny) * k;
+    const tx = x + off, ty = y + off;
+    nx += (tx - nx) * k;
+    ny += (ty - ny) * k;
     place(navi, nx - 13, ny - 13);
-    if (Math.abs(x - nx) + Math.abs(y - ny) < 6) tau = 45; // Gleiten beendet
+    const rest = Math.abs(tx - nx) + Math.abs(ty - ny);
+    if (rest < 6) tau = 45; // Gleiten beendet
     // Angekommen: Schleife anhalten
-    raf = Math.abs(x - nx) + Math.abs(y - ny) > 0.3 ? requestAnimationFrame(follow) : 0;
+    raf = rest > 0.3 ? requestAnimationFrame(follow) : 0;
   }
 
   const hide = () => root.classList.remove("navi-visible");
@@ -131,9 +133,14 @@
     if (!navi) { create(); nx = e.clientX; ny = e.clientY; }
     x = e.clientX;
     y = e.clientY;
-    const overField = !!e.target.closest?.(FIELDS);
+    const overText = !!e.target.closest?.(TEXT);
+    if (overText !== root.classList.contains("navi-text")) {
+      root.classList.toggle("navi-text", overText);
+      off = overText ? -14 : 0;
+      tau = 120; // sanft hin- und zurückgleiten
+    }
     root.classList.add("navi-cursor");
-    root.classList.toggle("navi-visible", !overField);
+    root.classList.add("navi-visible");
     place(dot, x - 2, y - 2);
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
   }

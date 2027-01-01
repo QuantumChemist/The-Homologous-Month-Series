@@ -1022,8 +1022,11 @@ button.info-tip:focus::after {
 /* Immer nur eine Navi: solange die im Wartehinweis oder beim Anflug zu sehen ist, normaler Zeiger */
 html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))), html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))) * { cursor: none !important; }
 html:has(#naviFairy, #loginWait:not([hidden])) :is(#naviCursor, #naviDot) { visibility: hidden !important; }
-html.navi-cursor :is(textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])) { cursor: text !important; }
-html.navi-cursor select { cursor: default !important; }
+/* Textfelder: muss nach der Regel oben stehen und mindestens so spezifisch sein */
+html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))) :is(textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])) { cursor: text !important; }
+#naviCursor svg { transition: transform 0.25s ease; }
+.navi-text #naviCursor svg { transform: scale(0.55); }
+.navi-text #naviDot { visibility: hidden !important; }
 #naviCursor, #naviDot {
   position: fixed;
   top: 0;
