@@ -141,6 +141,7 @@
     }
     root.classList.add("navi-cursor");
     root.classList.add("navi-visible");
+    root.classList.toggle("navi-link", !!e.target.closest?.("a[href]"));
     place(dot, x - 2, y - 2);
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
   }

@@ -1056,3 +1056,11 @@ html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))) :is(textarea, i
   transform-origin: 14px 13px;
   animation: navi-flap-r 0.14s ease-in-out infinite alternate;
 }
+/* Über Links wird Navi golden-silbern, wie beim Anvisieren im Spiel */
+#naviCursor { transition: filter 0.25s ease; }
+#naviCursor ellipse, #naviCursor circle, #naviDot { transition: fill 0.25s ease, background-color 0.25s ease; }
+.navi-link #naviCursor { filter: drop-shadow(0 0 7px #f3e3ae) drop-shadow(0 0 14px #c9b26a); }
+.navi-link #naviCursor ellipse { fill: rgba(232, 236, 244, 0.9); }
+.navi-link #naviCursor circle { fill: #ecd993; }
+.navi-link #naviCursor circle:last-child { fill: #fffaf0; }
+.navi-link #naviDot { background: #fffaf0; box-shadow: 0 0 3px 1px #c9b26a; }
