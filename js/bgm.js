@@ -566,26 +566,29 @@
   }
 
   // Kopfhörertaste und Sperrbildschirm (Media Session API). Web Audio allein bekommt die Medientasten
-  // nicht, dafür läuft nebenbei ein stilles <audio> in Schleife mit.
+  // nicht, dafür läuft nebenbei ein <audio> mit einem unhörbar leisen Ton in Schleife mit.
+  // Ganz stumm reicht nicht: Firefox blendet unhörbare Medien aus.
   const media = "mediaSession" in navigator ? navigator.mediaSession : null;
   let keeper = null;
 
-  function silentWav(seconds) {
+  function quietWav(seconds) {
     const rate = 8000, bytes = rate * seconds * 2;
-    const d = new DataView(new ArrayBuffer(44 + bytes)); // Samples bleiben 0 = Stille
+    const d = new DataView(new ArrayBuffer(44 + bytes));
     const text = (at, t) => [...t].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
     text(0, "RIFF"); d.setUint32(4, 36 + bytes, true); text(8, "WAVEfmt ");
     d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
     d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true);
     d.setUint16(32, 2, true); d.setUint16(34, 16, true);
     text(36, "data"); d.setUint32(40, bytes, true);
+    // 20 Hz bei ca. -60 dB
+    for (let i = 0; i < bytes / 2; i++) d.setInt16(44 + i * 2, Math.round(33 * Math.sin(2 * Math.PI * 20 * i / rate)), true);
     return URL.createObjectURL(new Blob([d], { type: "audio/wav" }));
   }
 
   function keeperPlay() {
     if (!media) return;
     if (!keeper) {
-      keeper = new Audio(silentWav(10)); // unter 5 s zeigt Chrome keine Steuerung
+      keeper = new Audio(quietWav(10)); // unter 5 s zeigt Chrome keine Steuerung
       keeper.loop = true;
       // Pausiert das System (Anruf, andere App), geht auch die Musik aus
       keeper.onpause = () => { if (on && keeper.paused) stop(); };
