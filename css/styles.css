@@ -1057,8 +1057,10 @@ html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))) :is(textarea, i
   animation: navi-flap-r 0.14s ease-in-out infinite alternate;
 }
 /* Über Links wird Navi golden-silbern, wie beim Anvisieren im Spiel */
-#naviCursor { transition: filter 0.25s ease; }
-#naviCursor ellipse, #naviCursor circle, #naviDot { transition: fill 0.25s ease, background-color 0.25s ease; }
+#naviCursor { transition: filter 2s ease, opacity 2s ease; }
+#naviCursor ellipse, #naviCursor circle, #naviDot { transition: fill 2s ease, background-color 2s ease, opacity 2s ease; }
+.navi-link #naviCursor { transition: filter 0.25s ease; }
+.navi-link #naviCursor ellipse, .navi-link #naviCursor circle, .navi-link #naviDot { transition: fill 0.25s ease, background-color 0.25s ease; }
 .navi-link #naviCursor { filter: drop-shadow(0 0 7px #f3e3ae) drop-shadow(0 0 14px #c9b26a); }
 .navi-link #naviCursor ellipse { fill: rgba(232, 236, 244, 0.9); }
 .navi-link #naviCursor circle { fill: #ecd993; }
@@ -1070,5 +1072,3 @@ body.sei-sky #naviCursor ellipse { fill: rgba(232, 236, 244, 0.9); }
 body.sei-sky #naviCursor circle { fill: #ecd993; }
 body.sei-sky #naviCursor circle:last-child { fill: #fffaf0; }
 body.sei-sky #naviDot { opacity: 0.6; background: #fffaf0; box-shadow: 0 0 3px 1px #c9b26a; }
-body.sei-sky #naviCursor { transition: filter 2s ease, opacity 2s ease; }
-body.sei-sky #naviCursor ellipse, body.sei-sky #naviCursor circle, body.sei-sky #naviDot { transition: fill 2s ease, background-color 2s ease, opacity 2s ease; }
