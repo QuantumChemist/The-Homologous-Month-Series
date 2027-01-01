@@ -1,4 +1,15 @@
 // Constants, state, DOM references and date helpers
+
+// Navi, die Fee: für Wartehinweis, Anflug und Mauszeiger
+const naviSvg = (size = 26, className = "") => `
+  <svg class="navi-svg ${className}" viewBox="0 0 26 26" width="${size}" height="${size}" aria-hidden="true">
+    <ellipse class="navi-wing-l" cx="7" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+    <ellipse class="navi-wing-r" cx="19" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+    <ellipse cx="8" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+    <ellipse cx="18" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+    <circle cx="13" cy="13" r="5" fill="#7ce8ff" />
+    <circle cx="13" cy="13" r="3" fill="#ffffff" />
+  </svg>`;
 const MONTHS = ["Monober","Diober","Triober","Tetrober","Pentober","Hexober","September","October","November","December","Undecember","Duodecember","Tredecember"];
 const WD = ["D7","D1","D2","D3","D4","D5","D6"];
 

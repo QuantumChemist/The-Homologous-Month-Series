@@ -910,12 +910,12 @@ button.info-tip:focus::after {
   filter: drop-shadow(0 0 8px #7ce8ff) drop-shadow(0 0 14px #38b6ff);
 }
  
-#naviFairy .navi-wing-l {
+/* Flügelschlag, für alle Navis */
+.navi-svg .navi-wing-l {
   transform-origin: 12px 13px;
   animation: navi-flap-l 0.14s ease-in-out infinite alternate;
 }
- 
-#naviFairy .navi-wing-r {
+.navi-svg .navi-wing-r {
   transform-origin: 14px 13px;
   animation: navi-flap-r 0.14s ease-in-out infinite alternate;
 }
@@ -987,14 +987,8 @@ button.info-tip:focus::after {
   filter: drop-shadow(0 0 8px rgba(124, 232, 255, 0.9));
   animation: login-fairy-fly 1.6s linear infinite;
 }
-.login-fairy .navi-wing-l {
-  transform-origin: 12px 10px;
-  animation: navi-flap-l 0.14s ease-in-out infinite alternate;
-}
-.login-fairy .navi-wing-r {
-  transform-origin: 14px 10px;
-  animation: navi-flap-r 0.14s ease-in-out infinite alternate;
-}
+.login-fairy .navi-wing-l { transform-origin: 12px 10px; }
+.login-fairy .navi-wing-r { transform-origin: 14px 10px; }
 @keyframes login-fairy-fly {
   0% { transform: translate(0px, 0px); }
   6.25% { transform: translate(10px, -16px); }
@@ -1048,27 +1042,16 @@ html.navi-cursor:not(:has(#naviFairy, #loginWait:not([hidden]))) :is(textarea, i
   background: #fff;
   box-shadow: 0 0 3px 1px #38b6ff;
 }
-#naviCursor .navi-wing-l {
-  transform-origin: 12px 13px;
-  animation: navi-flap-l 0.14s ease-in-out infinite alternate;
-}
-#naviCursor .navi-wing-r {
-  transform-origin: 14px 13px;
-  animation: navi-flap-r 0.14s ease-in-out infinite alternate;
-}
 /* Über Links wird Navi golden-silbern, wie beim Anvisieren im Spiel */
 #naviCursor { transition: filter 2s ease, opacity 2s ease; }
 #naviCursor ellipse, #naviCursor circle, #naviDot { transition: fill 2s ease, background-color 2s ease, opacity 2s ease; }
 .navi-link #naviCursor { transition: filter 0.25s ease; }
 .navi-link #naviCursor ellipse, .navi-link #naviCursor circle, .navi-link #naviDot { transition: fill 0.25s ease, background-color 0.25s ease; }
-.navi-link #naviCursor { filter: drop-shadow(0 0 7px #f3e3ae) drop-shadow(0 0 14px #c9b26a); }
-.navi-link #naviCursor ellipse { fill: rgba(232, 236, 244, 0.9); }
-.navi-link #naviCursor circle { fill: #ecd993; }
-.navi-link #naviCursor circle:last-child { fill: #fffaf0; }
-.navi-link #naviDot { background: #fffaf0; box-shadow: 0 0 3px 1px #c9b26a; }
-/* Sei-Modus: Navi golden-silbern und etwas durchscheinend */
-body.sei-sky #naviCursor { opacity: 0.6; filter: drop-shadow(0 0 7px #f3e3ae) drop-shadow(0 0 14px #c9b26a); }
-body.sei-sky #naviCursor ellipse { fill: rgba(232, 236, 244, 0.9); }
-body.sei-sky #naviCursor circle { fill: #ecd993; }
-body.sei-sky #naviCursor circle:last-child { fill: #fffaf0; }
-body.sei-sky #naviDot { opacity: 0.6; background: #fffaf0; box-shadow: 0 0 3px 1px #c9b26a; }
+/* golden-silbern: über Links und im Sei-Modus */
+.navi-link #naviCursor, body.sei-sky #naviCursor { filter: drop-shadow(0 0 7px #f3e3ae) drop-shadow(0 0 14px #c9b26a); }
+.navi-link #naviCursor ellipse, body.sei-sky #naviCursor ellipse { fill: rgba(232, 236, 244, 0.9); }
+.navi-link #naviCursor circle, body.sei-sky #naviCursor circle { fill: #ecd993; }
+.navi-link #naviCursor circle:last-child, body.sei-sky #naviCursor circle:last-child { fill: #fffaf0; }
+.navi-link #naviDot, body.sei-sky #naviDot { background: #fffaf0; box-shadow: 0 0 3px 1px #c9b26a; }
+/* Sei-Modus zusätzlich etwas durchscheinend */
+body.sei-sky #naviCursor, body.sei-sky #naviDot { opacity: 0.6; }
