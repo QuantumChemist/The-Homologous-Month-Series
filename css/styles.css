@@ -1017,3 +1017,37 @@ button.info-tip:focus::after {
 @media (prefers-reduced-motion: reduce) {
   .login-fairy, .login-fairy ellipse { animation: none; }
 }
+
+/* Navi als Mauszeiger ---------------------------------------------------- */
+html.navi-cursor, html.navi-cursor * { cursor: none !important; }
+html.navi-cursor :is(textarea, input:not([type=checkbox]):not([type=radio]):not([type=range])) { cursor: text !important; }
+html.navi-cursor select { cursor: default !important; }
+#naviCursor, #naviDot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  visibility: hidden;
+}
+.navi-visible #naviCursor, .navi-visible #naviDot { visibility: visible; }
+#naviCursor {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 0 8px #7ce8ff) drop-shadow(0 0 14px #38b6ff);
+}
+#naviDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 3px 1px #38b6ff;
+}
+#naviCursor .navi-wing-l {
+  transform-origin: 12px 13px;
+  animation: navi-flap-l 0.14s ease-in-out infinite alternate;
+}
+#naviCursor .navi-wing-r {
+  transform-origin: 14px 13px;
+  animation: navi-flap-r 0.14s ease-in-out infinite alternate;
+}

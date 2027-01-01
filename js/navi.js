@@ -72,3 +72,59 @@
     if (!box || box.hidden) once();
   }, 1000);
 })();
+
+// Navi als Mauszeiger (nur mit echter Maus, auf dem Handy passiert nichts).
+// Der helle Punkt sitzt genau auf dem Klickpunkt, Navi schwebt leicht hinterher.
+(() => {
+  const root = document.documentElement;
+  // Über Eingabefeldern bleibt der normale Zeiger
+  const FIELDS = "textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range])";
+  let navi, dot, x = 0, y = 0, nx = 0, ny = 0, raf = 0, last = 0;
+
+  function create() {
+    navi = document.createElement("div");
+    navi.id = "naviCursor";
+    navi.innerHTML = `
+      <svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true">
+        <ellipse class="navi-wing-l" cx="7" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+        <ellipse class="navi-wing-r" cx="19" cy="10" rx="5.5" ry="3" fill="rgba(220,248,255,0.85)" />
+        <ellipse cx="8" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+        <ellipse cx="18" cy="16" rx="4" ry="2.2" fill="rgba(200,240,255,0.75)" />
+        <circle cx="13" cy="13" r="5" fill="#7ce8ff" />
+        <circle cx="13" cy="13" r="3" fill="#ffffff" />
+      </svg>`;
+    dot = document.createElement("div");
+    dot.id = "naviDot";
+    document.body.append(navi, dot);
+  }
+
+  const place = (el, px, py) => { el.style.transform = `translate(${px}px, ${py}px)`; };
+
+  function follow(time) {
+    const k = 1 - Math.exp(-(time - last) / 45);
+    last = time;
+    nx += (x - nx) * k;
+    ny += (y - ny) * k;
+    place(navi, nx - 13, ny - 13);
+    // Angekommen: Schleife anhalten
+    raf = Math.abs(x - nx) + Math.abs(y - ny) > 0.3 ? requestAnimationFrame(follow) : 0;
+  }
+
+  const hide = () => root.classList.remove("navi-visible");
+
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    if (!navi) { create(); nx = e.clientX; ny = e.clientY; }
+    x = e.clientX;
+    y = e.clientY;
+    const overField = !!e.target.closest?.(FIELDS);
+    root.classList.add("navi-cursor");
+    root.classList.toggle("navi-visible", !overField);
+    place(dot, x - 2, y - 2);
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(follow); }
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse") { root.classList.remove("navi-cursor"); hide(); }
+  });
+  document.addEventListener("pointerout", (e) => { if (!e.relatedTarget) hide(); });
+})();
