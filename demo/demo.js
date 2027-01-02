@@ -82,10 +82,13 @@ function demo() {
       const y = new Date().getFullYear();
       const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
       const notes = ["hot water bottle and tea", "cramps, lots of tea", "all relaxed", "very tired, early to bed",
-        "headache, water and rest", "chocolate was needed", "cozy blanket day", "short walk helped", "moody but fine"];
-      const cycle = rnd(24, 34), length = rnd(2, 8);
+        "headache, water and rest", "chocolate was needed", "cozy blanket day", "short walk helped", "moody but fine",
+        "warm shower did wonders", "slept in, no regrets", "ginger tea to the rescue", "quiet evening with a book"];
+      const count = rnd(3, 11), length = rnd(2, 8);
+      // With many entries the cycle has to be shorter so that all of them fit into the year
+      const cycle = rnd(24, Math.min(34, Math.floor(340 / (count - 1)) - 3));
       state.entries = [];
-      for (let i = 0, start = rnd(1, 14), count = rnd(4, 8); i < count; i++, start += cycle + rnd(-3, 3)) {
+      for (let i = 0, start = rnd(1, 14); i < count; i++, start += cycle + rnd(-3, 3)) {
         const days = Math.max(2, length + rnd(-1, 1));
         state.entries.push({ year: y, start, end: start + days - 1, notes: "Demo: " + notes[rnd(0, notes.length - 1)] });
       }
@@ -233,3 +236,15 @@ frame.onload = () => {
   frame.contentDocument.body.appendChild(script);
 };
 frame.src = "../index.html";
+
+// Keep the greeting "Hang on a sec, gurlie..." but only for 5 seconds (the app waits up to 20)
+let greetedAt = 0;
+const greeting = setInterval(() => {
+  const box = frame.contentDocument?.getElementById("loginWait");
+  if (!box || box.hidden) return;
+  greetedAt ||= Date.now();
+  if (Date.now() - greetedAt >= 5000) {
+    clearInterval(greeting);
+    frame.contentWindow.hideLoginWait();
+  }
+}, 200);
