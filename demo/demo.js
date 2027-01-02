@@ -3,7 +3,7 @@ function demo() {
 
   const panel = document.createElement("div");
   panel.id = "demoPanel";
-  panel.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:2000;max-width:340px;padding:12px;" +
+  panel.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:990;max-width:340px;padding:12px;" +
     "background:#0b1020ee;color:#fff;border:2px solid #f8b818;border-radius:8px;font:14px sans-serif";
   const text = document.createElement("div");
   text.textContent = "Demo ready. About 4 minutes, sound on.";
