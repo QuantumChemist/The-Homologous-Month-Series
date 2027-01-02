@@ -173,73 +173,42 @@ html::after {
   opacity: var(--stars-opacity);
   transition: opacity 2s ease;
   background:
-    /* --- ERSTE HÄLFTE: Orion, echte Sternpositionen --- */
+    /* Orion, echte Sternpositionen */
     /* Beteigeuze */
-    radial-gradient(2px 2px at calc(22.6% - 12.9vh) calc(32% - 20.8vh), rgba(180, 205, 245, 1) 45%, transparent 100%),
+    radial-gradient(2px 2px at calc(40% - 12.9vh) calc(32% - 20.8vh), rgba(180, 205, 245, 1) 45%, transparent 100%),
     /* Bellatrix */
-    radial-gradient(1.5px 1.5px at calc(22.6% + 6.5vh) calc(32% - 18.1vh), rgba(165, 190, 235, 0.95) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% + 6.5vh) calc(32% - 18.1vh), rgba(165, 190, 235, 0.95) 50%, transparent 100%),
     /* Meissa */
-    radial-gradient(1px 1px at calc(22.6% + 0.0vh) calc(32% - 27.4vh), rgba(165, 190, 235, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at calc(40% + 0.0vh) calc(32% - 27.4vh), rgba(165, 190, 235, 0.85) 50%, transparent 100%),
     /* Alnitak */
-    radial-gradient(1.5px 1.5px at calc(22.6% - 3.6vh) calc(32% + 3.5vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% - 3.6vh) calc(32% + 3.5vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
     /* Alnilam */
-    radial-gradient(1.5px 1.5px at calc(22.6% - 0.7vh) calc(32% + 1.6vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% - 0.7vh) calc(32% + 1.6vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
     /* Mintaka */
-    radial-gradient(1.5px 1.5px at calc(22.6% + 2.1vh) calc(32% - 0.8vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% + 2.1vh) calc(32% - 0.8vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
     /* Saiph */
-    radial-gradient(1.5px 1.5px at calc(22.6% - 8.0vh) calc(32% + 23.6vh), rgba(160, 185, 230, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% - 8.0vh) calc(32% + 23.6vh), rgba(160, 185, 230, 0.55) 50%, transparent 100%),
     /* Rigel */
-    radial-gradient(2px 2px at calc(22.6% + 13.3vh) calc(32% + 19.8vh), rgba(180, 205, 245, 0.8) 45%, transparent 100%),
+    radial-gradient(2px 2px at calc(40% + 13.3vh) calc(32% + 19.8vh), rgba(180, 205, 245, 0.8) 45%, transparent 100%),
     /* Schwert oben */
-    radial-gradient(1.5px 1.5px at calc(22.6% - 0.1vh) calc(32% + 11.0vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% - 0.1vh) calc(32% + 11.0vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
     /* Schwert Mitte */
-    radial-gradient(1.5px 1.5px at calc(22.6% - 0.0vh) calc(32% + 12.5vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% - 0.0vh) calc(32% + 12.5vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
     /* Schwert unten */
-    radial-gradient(1.5px 1.5px at calc(22.6% - 0.1vh) calc(32% + 13.8vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at calc(40% - 0.1vh) calc(32% + 13.8vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
     /* Orionnebel, nur ein Hauch */
-    radial-gradient(22px 16px at calc(22.6% - 0.0vh) calc(32% + 12.5vh), rgba(190, 160, 230, 0.09) 0%, rgba(150, 170, 230, 0.04) 55%, transparent 100%),
+    radial-gradient(22px 16px at calc(40% - 0.0vh) calc(32% + 12.5vh), rgba(190, 160, 230, 0.09) 0%, rgba(150, 170, 230, 0.04) 55%, transparent 100%),
     /* sieben lose Sterne */
-    radial-gradient(1.5px 1.5px at 33% 14%, rgba(170, 195, 240, 0.95) 50%, transparent 100%),
-    radial-gradient(1px 1px at 13% 24%, rgba(140, 165, 215, 0.85) 50%, transparent 100%),
-    radial-gradient(1px 1px at 34% 25%, rgba(145, 170, 220, 0.85) 50%, transparent 100%),
-    radial-gradient(1px 1px at 31% 41%, rgba(140, 165, 215, 0.5) 50%, transparent 100%),
-    radial-gradient(1px 1px at 15% 46%, rgba(140, 165, 215, 0.5) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 27% 68%, rgba(160, 185, 230, 0.35) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 12% 71%, rgba(155, 180, 225, 0.32) 50%, transparent 100%),
- 
-    /* --- ZWEITE HÄLFTE (+50% für nahtlosen Loop): Orion, echte Sternpositionen --- */
-    /* Beteigeuze */
-    radial-gradient(2px 2px at calc(72.6% - 12.9vh) calc(32% - 20.8vh), rgba(180, 205, 245, 1) 45%, transparent 100%),
-    /* Bellatrix */
-    radial-gradient(1.5px 1.5px at calc(72.6% + 6.5vh) calc(32% - 18.1vh), rgba(165, 190, 235, 0.95) 50%, transparent 100%),
-    /* Meissa */
-    radial-gradient(1px 1px at calc(72.6% + 0.0vh) calc(32% - 27.4vh), rgba(165, 190, 235, 0.85) 50%, transparent 100%),
-    /* Alnitak */
-    radial-gradient(1.5px 1.5px at calc(72.6% - 3.6vh) calc(32% + 3.5vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
-    /* Alnilam */
-    radial-gradient(1.5px 1.5px at calc(72.6% - 0.7vh) calc(32% + 1.6vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
-    /* Mintaka */
-    radial-gradient(1.5px 1.5px at calc(72.6% + 2.1vh) calc(32% - 0.8vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
-    /* Saiph */
-    radial-gradient(1.5px 1.5px at calc(72.6% - 8.0vh) calc(32% + 23.6vh), rgba(160, 185, 230, 0.55) 50%, transparent 100%),
-    /* Rigel */
-    radial-gradient(2px 2px at calc(72.6% + 13.3vh) calc(32% + 19.8vh), rgba(180, 205, 245, 0.8) 45%, transparent 100%),
-    /* Schwert oben */
-    radial-gradient(1.5px 1.5px at calc(72.6% - 0.1vh) calc(32% + 11.0vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
-    /* Schwert Mitte */
-    radial-gradient(1.5px 1.5px at calc(72.6% - 0.0vh) calc(32% + 12.5vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
-    /* Schwert unten */
-    radial-gradient(1.5px 1.5px at calc(72.6% - 0.1vh) calc(32% + 13.8vh), rgba(165, 190, 235, 0.8) 50%, transparent 100%),
-    /* Orionnebel, nur ein Hauch */
-    radial-gradient(22px 16px at calc(72.6% - 0.0vh) calc(32% + 12.5vh), rgba(190, 160, 230, 0.09) 0%, rgba(150, 170, 230, 0.04) 55%, transparent 100%),
-    /* sieben lose Sterne */
-    radial-gradient(1.5px 1.5px at 83% 14%, rgba(170, 195, 240, 0.95) 50%, transparent 100%),
-    radial-gradient(1px 1px at 63% 24%, rgba(140, 165, 215, 0.85) 50%, transparent 100%),
-    radial-gradient(1px 1px at 84% 25%, rgba(145, 170, 220, 0.85) 50%, transparent 100%),
-    radial-gradient(1px 1px at 81% 41%, rgba(140, 165, 215, 0.5) 50%, transparent 100%),
-    radial-gradient(1px 1px at 65% 46%, rgba(140, 165, 215, 0.5) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 77% 68%, rgba(160, 185, 230, 0.35) 50%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 62% 71%, rgba(155, 180, 225, 0.32) 50%, transparent 100%);
+    radial-gradient(1px 1px at 8% 14%, rgba(140, 165, 215, 0.85) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 74% 9%, rgba(170, 195, 240, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 27%, rgba(145, 170, 220, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 6% 46%, rgba(140, 165, 215, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 81% 43%, rgba(140, 165, 215, 0.5) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 71% 68%, rgba(160, 185, 230, 0.35) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 17% 73%, rgba(155, 180, 225, 0.32) 50%, transparent 100%);
+  /* Eine Kachel pro Bildschirmbreite, damit immer Sterne nachkommen (PC und Handy) */
+  background-size: 100vw 100%;
+  background-repeat: repeat-x;
  
   /* Funkel-Spots jetzt über den gesamten Bildschirm verteilt */
   -webkit-mask-image:
